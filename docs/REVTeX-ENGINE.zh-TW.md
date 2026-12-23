@@ -8,9 +8,9 @@ EKdelta 不會因為你只是寫 Markdown，就先載入一大包 TeX runtime。
 
 只有真的要讓 EKdelta 編譯 REVTeX / LaTeX、產生右側那份真實 TeX PDF 時，才需要 Engine Pack。
 
-## EKdelta 1.2.3 鎖定的版本
+## EKdelta 鎖定的版本
 
-1.2.3 Core 鎖定：
+EKdelta 1.2.3 以後都鎖定：
 
 ```text
 texlyre-busytex 1.2.3
@@ -37,7 +37,7 @@ texlive-recommended.data
 
 上游建置專案在 <https://github.com/TeXlyre/texlyre-busytex-build>。
 
-## EKdelta 1.2.3 的精確驗證值
+## EKdelta 的精確驗證值
 
 | File | Size (bytes) | SHA-256 |
 | --- | ---: | --- |

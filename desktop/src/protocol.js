@@ -1,27 +1,18 @@
-/* ============================================================================
- * protocol.js — ekdeta:// 自訂協定
- *
- * 這支存在的唯一理由：讓產品裡既有的 __CP169A_TEX_PROOF__.autoLoad() 能動。
- *   autoLoad 用的是 fetch(base + 檔名)，而 file:// 下 fetch 一律被 Chromium 擋
- *   （opaque origin）。註冊一個 standard + secure + supportFetchAPI + stream 的
- *   自訂協定，fetch 就完全正常，引擎因此可以「開 app 就自己載好」。
- *
- * 附帶好處（不是次要的）：
- *   origin 固定是 ekdeta://app，所以 localStorage / IndexedDB 的資料**不會**
- *   因為換一份 HTML 就跟著換 origin 而消失。用 file:// 載入的話，
- *   換檔＝換路徑＝換 origin＝使用者的文件全部不見。
- *
- * 路由：
- *   ekdeta://app/            → 目前選定的 HTML
- *   ekdeta://app/app.html    → 同上
- *   ekdeta://app/engine/<檔> → <userData>/engine/<檔>（串流，記憶體佔用是常數）
- * ========================================================================== */
+/* protocol.js — ekdeta:// 自訂協定，供應 App 內附的畫面程式與 LaTeX 引擎。
+
+   不用 file:// 有兩個原因：file:// 不能 fetch，引擎載不起來；而且來源固定是 ekdeta://app，
+   使用者的文件與設定（存在瀏覽器資料庫）不會因為 App 換位置或更新就讀不到。
+
+   路由：
+     ekdeta://app/            → 內附的 index.html
+     ekdeta://app/<檔名>      → 內附的程式檔
+     ekdeta://app/engine/<檔> → <使用者資料夾>/engine/<檔>（串流，不會整個讀進記憶體） */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const { Readable } = require('node:stream');
-const { protocol } = require('electron');
+const { app, protocol } = require('electron');
 const store = require('./store');
 
 /* 1.2.7：協定由 profile.js 依使用者資料夾決定（新安裝 ekdeta，舊 Typora HTML 資料夾沿用 typora），
@@ -29,6 +20,8 @@ const store = require('./store');
 let SCHEME = 'ekdeta';
 function setScheme(s) { if (/^[a-z][a-z0-9+.-]*$/.test(String(s || ''))) SCHEME = String(s); }
 const HOST = 'app';
+/* 打包後在 App 的 resources/app/；開發時直接用根目錄建置好的 dist/desktop/ */
+const PAGE = app.isPackaged ? path.join(process.resourcesPath, 'app') : path.join(__dirname, '..', '..', 'dist', 'desktop');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -100,14 +93,14 @@ function registerScheme() {
       supportFetchAPI: true, // ★ autoLoad 的 fetch 靠這個
       stream: true,          // 大檔串流
       corsEnabled: true,
+      codeCache: true,       // 記住編譯過的程式，第二次起開得更快
       bypassCSP: false
     }
   }]);
 }
 
 /* 必須在 app ready **之後**呼叫 */
-function install(logger) {
-  const log = logger || (() => {});
+function install() {
   protocol.handle(SCHEME, (request) => {
     let url;
     try { url = new URL(request.url); } catch (e) { return textResponse(400, '網址格式錯誤'); }
@@ -115,34 +108,12 @@ function install(logger) {
     if (url.hostname !== HOST) return textResponse(404, '未知的 host：' + url.hostname);
 
     let rel = decodeURIComponent(url.pathname || '/');
-    if (rel === '/' || rel === '') rel = '/app.html';
+    if (rel === '/' || rel === '/app.html') rel = '/index.html';
 
-    /* 1) 主程式 */
-    if (rel === '/app.html' || rel === '/index.html') {
-      const p = store.currentHtmlPath();
-      if (!p) {
-        return new Response(
-          '<!doctype html><meta charset="utf-8"><body style="font:14px -apple-system;padding:40px">' +
-          '<h2>還沒有可用的 HTML</h2><p>請用選單「桌面殼 → HTML 版本 → 匯入新版 HTML…」選一份產物。</p></body>',
-          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
-      }
-      log('serve html: ' + p);
-      return fileResponse(p, request.method);
-    }
-
-    /* 2) 引擎 */
-    if (rel.startsWith('/engine/')) {
-      const target = safeJoin(store.engineDir(), rel.slice('/engine/'.length));
-      if (!target) return textResponse(403, '路徑不合法');
-      return fileResponse(target, request.method);
-    }
-
-    /* 3) 與 HTML 同目錄的相對資源（圖片等） */
-    const cur = store.currentHtmlPath();
-    if (cur) {
-      const target = safeJoin(path.dirname(cur), rel);
-      if (target && fs.existsSync(target)) return fileResponse(target, request.method);
-    }
+    const engine = rel.startsWith('/engine/');
+    const target = engine ? safeJoin(store.engineDir(), rel.slice('/engine/'.length)) : safeJoin(PAGE, rel);
+    if (!target) return textResponse(403, '路徑不合法');
+    if (engine || fs.existsSync(target)) return fileResponse(target, request.method);
 
     return textResponse(404, '找不到：' + rel);
   });

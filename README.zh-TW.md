@@ -12,7 +12,7 @@
 
 <p align="center">
   一套把 Markdown、臺灣碩博士論文與 REVTeX 4.2 放在同一個寫作環境裡的工具。<br>
-  <strong>v1.2.8 · 單檔 HTML + Electron 桌面版 · Jason Chen</strong>
+  <strong>v2.0.1 · 單檔 HTML + Electron 桌面版 · Jason Chen</strong>
 </p>
 
 <table align="center">
@@ -43,13 +43,17 @@ EKdelta 不是把 Markdown「畫得像論文」而已。Markdown 是真正的來
 
 ### 平常寫作就是 Markdown
 
-![EKdelta 主畫面](docs/screenshots/ekdeta-main.png)
+![EKdelta 主畫面](docs/screenshots/ekdelta-main.png)
 
 左邊是文件、搜尋與大綱，中間是接近 Typora 的 Markdown 編輯區。大部分時間可以直接看排版後的內容；需要時再切完整原始碼。表格、公式、臺灣論文工具與 REVTeX 工具都在同一個工作環境裡。
 
+### 臺灣論文：邊寫邊看到 A4 頁面
+
+![EKdelta 臺灣論文模式](docs/screenshots/ekdelta-thesis.png)
+
 ### REVTeX：左邊寫 Markdown，右邊看真正編譯出的 PDF
 
-![EKdelta REVTeX 4.2：Markdown 與真實 TeX PDF 左右分屏](docs/screenshots/ekdeta-revtex.png)
+![EKdelta REVTeX 4.2：Markdown 與真實 TeX PDF 左右分屏](docs/screenshots/ekdelta-revtex.png)
 
 這張圖最能說明 EKdelta 的期刊工作流。右邊不是 HTML 模擬出來的論文預覽；載入 TeX Engine Pack 之後，EKdelta 會跑真正的 REVTeX / pdfLaTeX 編譯流程。雙欄、公式、引用、浮動物件和最後的換行，可以在投稿前直接看實際結果。停筆後右邊會自動重新編譯；內容還沒打完或編譯失敗時，右邊保留上一份正確的 PDF，只用一行字提示，改好就自動恢復。
 
@@ -60,7 +64,7 @@ EKdelta 不是把 Markdown「畫得像論文」而已。Markdown 是真正的來
 從 GitHub Release 下載：
 
 ```text
-EKdelta-1.2.8.html
+EKdelta-2.0.1.html
 ```
 
 用 Chrome 或 Edge 開啟即可。這個 HTML 就是完整 Core，不是 demo。一般 Markdown、MathLive、圖片、表格和臺灣論文流程都能直接使用。
@@ -69,13 +73,9 @@ EKdelta-1.2.8.html
 
 ### 想要一般 App 的使用感：Electron 桌面版
 
-Repository 裡的 `desktop/` 是同一份 EKdelta Core 的 Electron 外殼，不是另一套編輯器。
+Apple 晶片的 Mac，從同一個 Release 下載 `EKdelta-Desktop-2.0.1-mac-arm64.dmg`。這個 App 沒有 Apple 開發者簽章，第一次開啟會被擋，請到「系統設定 → 隱私權與安全性」允許。
 
-- macOS 維護者可以建出 `.dmg`、`.pkg`、`.zip`。
-- Windows x64 可以建 NSIS 安裝版。
-- Windows 還有一條免 Node.js 的 portable 建置流程：下載固定 Electron runtime，先驗證官方 SHA-256，再把 EKdelta 打成可攜版。
-
-完整步驟見 [`docs/DESKTOP.zh-TW.md`](docs/DESKTOP.zh-TW.md)。GitHub Release 也會附上 `EKdelta-Electron-Desktop-1.2.8.zip` 桌面建置包。1.2.8 起桌面 App 叫 EKdelta Desktop（1.2.7 叫 EKdelta，更早叫 Ekdeta），使用墨藍圖示；已有 Ekdeta 或 Typora HTML 的使用者資料夾會原地沿用，文件與設定不必搬。
+這一版還沒有 Windows 安裝檔，Windows 請直接用單一 HTML。要自己建桌面版，見 [desktop/README.md](desktop/README.md)。已有 EKdelta、Ekdeta 或 Typora HTML 的使用者資料夾會原地沿用，文件與設定不必搬。
 
 ## 臺灣碩博士論文：Markdown → PDF
 
@@ -88,6 +88,8 @@ EKdelta 內建中英文臺灣論文模板，也有 Digital / Print 版面。正�
 3. 正文照平常方式用 Markdown 寫。
 4. 用論文工具補封面、目錄、引用與前後置內容。
 5. 匯出向量／可搜尋 PDF，最後逐頁檢查。
+
+中文論文的換行與換頁不受電腦和螢幕倍率影響，Chrome 與 Safari 的換頁也相同。版型、字級與字型寫在論文檔案裡，換電腦打開也相同。中文使用電腦裡的楷體，所以字的樣子可能略有差別。
 
 EKdelta 可以把寫作到 PDF 的流程接起來，但不會替學校規章做決定。正式送件前，還是要用當年度的校方格式要求檢查最後 PDF。
 
@@ -115,7 +117,7 @@ PDF + main.tex + REVTeX project ZIP
 
 一般 Markdown、MathLive、臺灣論文 PDF 都**不需要**大型 TeX Engine Pack。
 
-只有真的要讓 EKdelta 執行 REVTeX / LaTeX 編譯時才需要。EKdelta 1.2.8 使用 BusyTeX 1.2.3 / TeX Live 2026 recommended，會驗證下面五個檔案的大小與 SHA-256：
+只有真的要讓 EKdelta 執行 REVTeX / LaTeX 編譯時才需要。EKdelta 2.0.1 使用 BusyTeX 1.2.3 / TeX Live 2026 recommended，會驗證下面五個檔案的大小與 SHA-256：
 
 ```text
 busytex.js
@@ -150,43 +152,33 @@ texlive-recommended.data
 EKdelta.html
 ```
 
-不過如果 GitHub 只留一個 5 MB 左右的 HTML，未來會很難維護。所以公開 repo 同時保留「可以確定重建同一產品」需要的精簡 source，以及真正有用的 Desktop / 文件：
+它由這個 repository 的原始碼產生：
 
 ```text
 EKdelta/
-├── EKdelta.html              # 可直接使用的單檔 Core
-├── source/                  # deterministic Core source + tests
-├── desktop/                 # Electron macOS / Windows 外殼
-├── assets/                  # App icon
-├── docs/                    # 截圖與安裝說明
-├── third_party/             # 第三方授權 / 來源紀錄
-├── README.md                # English
-└── README.zh-TW.md          # 繁體中文
+├── EKdelta.html     # 可直接使用的單一檔案，由原始碼產生
+├── src/             # TypeScript 原始碼，分七層
+├── desktop/         # Electron 桌面外殼
+├── templates/       # 論文與期刊模板
+├── docs/            # 說明書、架構、截圖
+├── tests/           # 自動測試
+└── licenses/        # 第三方授權
 ```
 
-原始交接包裡的大量 AI 對話、checkpoint 證據、舊 patch、研究素材與中間驗證產物不會原封不動放進公開 repo。那些資料對續接開發有用，但不是一般使用者需要下載的產品內容。
+## 自己建置
 
-## 從公開 source 重建 EKdelta.html
+需要 Node.js 22.18 以上。
 
 ```bash
-python3 source/build.py --output EKdelta.html
+npm ci
+npm run build      # 產出 dist/EKdelta.html
+npm run check      # 型別與分層檢查，幾秒鐘
 ```
 
-目前 1.2.8 的公開 source 已經驗證，可以重建出和正式交接產品逐位元組相同的 `EKdelta.html`。
-
-核心驗證：
-
-```bash
-node source/tests/behavior.mjs EKdelta.html
-node source/tests/semantic_checks.cjs source/src/scripts
-node source/tests/ui_content_checks.cjs EKdelta.html
-python3 source/tests/audit_product.py EKdelta.html --name EKdelta --version 1.2.8
-```
-
-更多重現資訊見 [`VALIDATION.md`](VALIDATION.md)。
+測試與桌面版見 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 作者與授權
 
-EKdelta 1.2.8 由 **Jason Chen** 開發。
+EKdelta 2.0.1 由 **Jason Chen** 開發。
 
 第一方原始碼與文件採 MIT License。KaTeX、MathLive、PDF.js、REVTeX、Electron、字型與外部 BusyTeX Engine Pack 依各自授權。詳細資訊見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

@@ -1,0 +1,1060 @@
+[
+ {
+  "module": "ui/statusbar.js",
+  "name": "onEditedBase",
+  "final": "onEdited",
+  "capture": [
+   "saveOnEdited"
+  ],
+  "base": true
+ },
+ {
+  "module": "storage/workspace.js",
+  "name": "onEditedLayer1",
+  "final": "onEdited",
+  "capture": [
+   "cp162Orig.onEdited"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "onEdited",
+  "final": "onEdited",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/inline-render.js",
+  "name": "inlineMDBase",
+  "final": "inlineMD",
+  "capture": [
+   "cp163InlineMDBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "inlineMDLayer1",
+  "final": "inlineMD",
+  "capture": [
+   "cp162DBaseInlineMD"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "inlineMDLayer2",
+  "final": "inlineMD",
+  "capture": [
+   "cp163BBaseInlineMD"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/inline-tolerance.js",
+  "name": "inlineMDLayer3",
+  "final": "inlineMD",
+  "capture": [
+   "baseInline"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/profiles.js",
+  "name": "inlineMDLayer4",
+  "final": "inlineMD",
+  "capture": [
+   "baseInline"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/smart-typography.js",
+  "name": "inlineMDLayer5",
+  "final": "inlineMD",
+  "capture": [
+   "cp165BaseInlineMD"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/composite-containers.js",
+  "name": "inlineMD",
+  "final": "inlineMD",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/block-render.js",
+  "name": "renderBlockHTMLBase",
+  "final": "renderBlockHTML",
+  "capture": [
+   "cp163RenderBlockBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "renderBlockHTMLLayer1",
+  "final": "renderBlockHTML",
+  "capture": [
+   "rvxBaseRenderBlockHTML"
+  ],
+  "base": false
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "renderBlockHTMLLayer2",
+  "final": "renderBlockHTML",
+  "capture": [
+   "cp162DBaseRenderBlockHTML"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "renderBlockHTMLLayer3",
+  "final": "renderBlockHTML",
+  "capture": [
+   "baseRenderBlockHTML"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/profiles.js",
+  "name": "renderBlockHTMLLayer4",
+  "final": "renderBlockHTML",
+  "capture": [
+   "baseRenderBlockHTML"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/smart-typography.js",
+  "name": "renderBlockHTMLLayer5",
+  "final": "renderBlockHTML",
+  "capture": [
+   "cp168RenderBlockBase"
+  ],
+  "base": false
+ },
+ {
+  "module": "journal/legacy/calibration.js",
+  "name": "renderBlockHTML",
+  "final": "renderBlockHTML",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "document/mount.js",
+  "name": "mountDocBase",
+  "final": "mountDoc",
+  "capture": [
+   "cp163MountDocBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "mountDocLayer1",
+  "final": "mountDoc",
+  "capture": [
+   "cp162Orig.mountDoc"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "mountDoc",
+  "final": "mountDoc",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/theme.js",
+  "name": "applyThemeBase",
+  "final": "applyTheme",
+  "capture": [
+   "cp163ApplyThemeBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "applyThemeLayer1",
+  "final": "applyTheme",
+  "capture": [
+   "coreApplyTheme"
+  ],
+  "base": false
+ },
+ {
+  "module": "ui/mode.js",
+  "name": "applyTheme",
+  "final": "applyTheme",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/theme.js",
+  "name": "setThemeBase",
+  "final": "setTheme",
+  "capture": [
+   "cp163SetThemeBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "setThemeLayer1",
+  "final": "setTheme",
+  "capture": [
+   "coreSetTheme"
+  ],
+  "base": false
+ },
+ {
+  "module": "ui/mode.js",
+  "name": "setTheme",
+  "final": "setTheme",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/theme.js",
+  "name": "applyThemeFromSettingsBase",
+  "final": "applyThemeFromSettings",
+  "capture": [
+   "cp163ApplyThemeFromSettingsBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "applyThemeFromSettingsLayer1",
+  "final": "applyThemeFromSettings",
+  "capture": [
+   "coreApplyThemeFromSettings"
+  ],
+  "base": false
+ },
+ {
+  "module": "ui/mode.js",
+  "name": "applyThemeFromSettings",
+  "final": "applyThemeFromSettings",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/preferences.js",
+  "name": "showPrefsBase",
+  "final": "showPrefs",
+  "capture": [
+   "cp164ShowPrefsBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "showPrefsLayer1",
+  "final": "showPrefs",
+  "capture": [
+   "baseShowPrefs"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/profiles.js",
+  "name": "showPrefs",
+  "final": "showPrefs",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "export/tex.js",
+  "name": "exportTexBase",
+  "final": "exportTex",
+  "capture": [
+   "cp163ExportTexBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "exportTex",
+  "final": "exportTex",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "revtexRenderFrontmatterBase",
+  "final": "revtexRenderFrontmatter",
+  "capture": [
+   "rvxBaseRenderFrontmatter"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "revtexRenderFrontmatterLayer1",
+  "final": "revtexRenderFrontmatter",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "journal/legacy/calibration.js",
+  "name": "revtexRenderFrontmatter",
+  "final": "revtexRenderFrontmatter",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/paginate.js",
+  "name": "paginatePaperBase",
+  "final": "paginatePaper",
+  "capture": [
+   "rvxBasePaginatePaper"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "paginatePaper",
+  "final": "paginatePaper",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "revtexApplyThemeProfileBase",
+  "final": "revtexApplyThemeProfile",
+  "capture": [
+   "rvxBaseApplyThemeProfile"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "revtexApplyThemeProfileLayer1",
+  "final": "revtexApplyThemeProfile",
+  "capture": [
+   "cp168ApplyThemeBase"
+  ],
+  "base": false
+ },
+ {
+  "module": "journal/legacy/calibration.js",
+  "name": "revtexApplyThemeProfile",
+  "final": "revtexApplyThemeProfile",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/page-edit.js",
+  "name": "positionPePanelBase",
+  "final": "positionPePanel",
+  "capture": [
+   "rvxBasePositionPePanel"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "positionPePanel",
+  "final": "positionPePanel",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/page-edit.js",
+  "name": "openPaperEditBase",
+  "final": "openPaperEdit",
+  "capture": [
+   "rvxBaseOpenPaperEdit"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "openPaperEdit",
+  "final": "openPaperEdit",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/page-edit.js",
+  "name": "paperEditSyncFromTextareaBase",
+  "final": "paperEditSyncFromTextarea",
+  "capture": [
+   "rvxBasePaperEditSyncFromTextarea"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "paperEditSyncFromTextarea",
+  "final": "paperEditSyncFromTextarea",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/page-edit.js",
+  "name": "finishPaperEditBase",
+  "final": "finishPaperEdit",
+  "capture": [
+   "rvxBaseFinishPaperEdit"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/pages.js",
+  "name": "finishPaperEditLayer1",
+  "final": "finishPaperEdit",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "finishPaperEdit",
+  "final": "finishPaperEdit",
+  "capture": null,
+  "block": [
+   [
+    "o",
+    "finishPaperEditLayer1"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "editor/structured-edit.js",
+  "name": "handleStructuredEditEnterBase",
+  "final": "handleStructuredEditEnter",
+  "capture": [
+   "cp162C2OrigStructuredEnter"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "handleStructuredEditEnter",
+  "final": "handleStructuredEditEnter",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/structured-edit.js",
+  "name": "structuredBoundaryDeleteBase",
+  "final": "structuredBoundaryDelete",
+  "capture": [
+   "cp162C2OrigStructuredBoundary"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "structuredBoundaryDelete",
+  "final": "structuredBoundaryDelete",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/keyboard.js",
+  "name": "handleEnterBase",
+  "final": "handleEnter",
+  "capture": [
+   "cp162C2OrigEnter"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "handleEnter",
+  "final": "handleEnter",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/keyboard.js",
+  "name": "handleBackspaceBase",
+  "final": "handleBackspace",
+  "capture": [
+   "cp162C2OrigBackspace"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "handleBackspace",
+  "final": "handleBackspace",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/list-compat.js",
+  "name": "listCompatApplyBase",
+  "final": "listCompatApply",
+  "capture": [
+   "cp162OrigListCompatApply"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "listCompatApply",
+  "final": "listCompatApply",
+  "capture": null,
+  "block": [],
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "activateBase",
+  "final": "activate",
+  "capture": [
+   "cp162Orig.activate"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "activate",
+  "final": "activate",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "deactivateBase",
+  "final": "deactivate",
+  "capture": [
+   "cp162Orig.deactivate"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "deactivate",
+  "final": "deactivate",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "rerenderBase",
+  "final": "rerender",
+  "capture": [
+   "cp162Orig.rerender"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "rerender",
+  "final": "rerender",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "insertBlockAfterBase",
+  "final": "insertBlockAfter",
+  "capture": [
+   "cp162Orig.insertBlockAfter"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "insertBlockAfter",
+  "final": "insertBlockAfter",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "removeBlockAtBase",
+  "final": "removeBlockAt",
+  "capture": [
+   "cp162Orig.removeBlockAt"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "removeBlockAt",
+  "final": "removeBlockAt",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/activation.js",
+  "name": "onSelectionChangeBase",
+  "final": "onSelectionChange",
+  "capture": [
+   "cp162Orig.onSelectionChange"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "onSelectionChange",
+  "final": "onSelectionChange",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "commands/rendered-format.js",
+  "name": "runInlineTransformBase",
+  "final": "runInlineTransform",
+  "capture": [
+   "cp162Orig.runInlineTransform"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "runInlineTransform",
+  "final": "runInlineTransform",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "commands/rendered-format.js",
+  "name": "cmdCopyMDBase",
+  "final": "cmdCopyMD",
+  "capture": [
+   "cp162Orig.cmdCopyMD"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "cmdCopyMD",
+  "final": "cmdCopyMD",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "commands/copy-as.js",
+  "name": "caSourceForCopyBase",
+  "final": "caSourceForCopy",
+  "capture": [
+   "cp162Orig.caSourceForCopy"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "caSourceForCopy",
+  "final": "caSourceForCopy",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "source/source-view.js",
+  "name": "srcRenderedPointRectBase",
+  "final": "srcRenderedPointRect",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "srcRenderedPointRect",
+  "final": "srcRenderedPointRect",
+  "capture": null,
+  "block": [
+   [
+    "orig",
+    "srcRenderedPointRectBase"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "thesis/page-edit.js",
+  "name": "deletePaperEditBlockBase",
+  "final": "deletePaperEditBlock",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "deletePaperEditBlock",
+  "final": "deletePaperEditBlock",
+  "capture": null,
+  "block": [
+   [
+    "o",
+    "deletePaperEditBlockBase"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "tables/table-columns.js",
+  "name": "exitTableEditBase",
+  "final": "exitTableEdit",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "exitTableEditLayer1",
+  "final": "exitTableEdit",
+  "capture": [
+   "cp162DBaseExitTable"
+  ],
+  "block": [
+   [
+    "o",
+    "exitTableEditBase"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "tables/exact-table.js",
+  "name": "exitTableEdit",
+  "final": "exitTableEdit",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "editor/inline-math-edit.js",
+  "name": "commitMathEditBase",
+  "final": "commitMathEdit",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/containers/editing.js",
+  "name": "commitMathEdit",
+  "final": "commitMathEdit",
+  "capture": null,
+  "block": [
+   [
+    "o",
+    "commitMathEditBase"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "document/raw-integrity.js",
+  "name": "rawIntegrityRepairForFileBase",
+  "final": "rawIntegrityRepairForFile",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "rawIntegrityRepairForFile",
+  "final": "rawIntegrityRepairForFile",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/indent.js",
+  "name": "blockTypeBase",
+  "final": "blockType",
+  "capture": [
+   "cp162DBaseBlockType"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "blockTypeLayer1",
+  "final": "blockType",
+  "capture": [
+   "baseBlockType"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/profiles.js",
+  "name": "blockTypeLayer2",
+  "final": "blockType",
+  "capture": [
+   "baseBlockType"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/smart-typography.js",
+  "name": "blockType",
+  "final": "blockType",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/parse.js",
+  "name": "cp162IsAtomicBase",
+  "final": "cp162IsAtomic",
+  "capture": [
+   "cp162DBaseIsAtomic"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "cp162IsAtomic",
+  "final": "cp162IsAtomic",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/parse.js",
+  "name": "cp162ParseAtomicBase",
+  "final": "cp162ParseAtomic",
+  "capture": [
+   "cp162DBaseParseAtomic"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/definitions.js",
+  "name": "cp162ParseAtomicLayer1",
+  "final": "cp162ParseAtomic",
+  "capture": [
+   "cp165BaseParseAtomic"
+  ],
+  "base": false
+ },
+ {
+  "module": "markdown/composite-containers.js",
+  "name": "cp162ParseAtomic",
+  "final": "cp162ParseAtomic",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "tables/table-model.js",
+  "name": "enterTableEditBase",
+  "final": "enterTableEdit",
+  "capture": [
+   "cp162DBaseEnterTableEdit"
+  ],
+  "base": true
+ },
+ {
+  "module": "tables/exact-table.js",
+  "name": "enterTableEdit",
+  "final": "enterTableEdit",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "tables/table-columns.js",
+  "name": "syncTableFromDOMBase",
+  "final": "syncTableFromDOM",
+  "capture": [
+   "cp162DBaseSyncTable"
+  ],
+  "base": true
+ },
+ {
+  "module": "tables/exact-table.js",
+  "name": "syncTableFromDOM",
+  "final": "syncTableFromDOM",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "tables/table-columns.js",
+  "name": "rebuildTableEditBase",
+  "final": "rebuildTableEdit",
+  "capture": [
+   "cp162DBaseRebuildTable"
+  ],
+  "base": true
+ },
+ {
+  "module": "tables/exact-table.js",
+  "name": "rebuildTableEdit",
+  "final": "rebuildTableEdit",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "tables/table-columns.js",
+  "name": "twTableAtBase",
+  "final": "twTableAt",
+  "capture": [
+   "cp162DBaseTwTableAt"
+  ],
+  "base": true
+ },
+ {
+  "module": "tables/exact-table.js",
+  "name": "twTableAt",
+  "final": "twTableAt",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/render.js",
+  "name": "cp162RenderNodeBase",
+  "final": "cp162RenderNode",
+  "capture": [
+   "cp162DBaseRenderNode"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/definition-editor.js",
+  "name": "cp162RenderNode",
+  "final": "cp162RenderNode",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/projection.js",
+  "name": "cp162PointToRawBase",
+  "final": "cp162PointToRaw",
+  "capture": [
+   "cp162DBasePointToRaw"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/definition-editor.js",
+  "name": "cp162PointToRaw",
+  "final": "cp162PointToRaw",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/parse.js",
+  "name": "cp162ParseParagraphBase",
+  "final": "cp162ParseParagraph",
+  "capture": [
+   "cp165BaseParseParagraph"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/composite-containers.js",
+  "name": "cp162ParseParagraph",
+  "final": "cp162ParseParagraph",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "markdown/containers/parse.js",
+  "name": "cp162ParseSequenceBase",
+  "final": "cp162ParseSequence",
+  "capture": [
+   "cp165BaseParseSequence"
+  ],
+  "base": true
+ },
+ {
+  "module": "markdown/composite-containers.js",
+  "name": "cp162ParseSequence",
+  "final": "cp162ParseSequence",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "thesis/split-tall.js",
+  "name": "splitTallBlockBase",
+  "final": "splitTallBlock",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "markdown/containers/setup.js",
+  "name": "splitTallBlock",
+  "final": "splitTallBlock",
+  "capture": null,
+  "block": [
+   [
+    "baseSplitTallBlock",
+    "splitTallBlockBase"
+   ]
+  ],
+  "base": false
+ },
+ {
+  "module": "journal/legacy/projection.js",
+  "name": "revtexEffectiveColumnsBase",
+  "final": "revtexEffectiveColumns",
+  "capture": [
+   "cp168EffectiveColumnsBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/calibration.js",
+  "name": "revtexEffectiveColumns",
+  "final": "revtexEffectiveColumns",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "pdf/print-dialog.js",
+  "name": "exportPDFVectorBase",
+  "final": "exportPDFVector",
+  "capture": [
+   "cp168ExportPdfBase"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/legacy/calibration.js",
+  "name": "exportPDFVector",
+  "final": "exportPDFVector",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "pdf/print-guard.js",
+  "name": "exportPDFBase",
+  "final": "exportPDF",
+  "capture": [
+   "baseExportPDF"
+  ],
+  "base": true
+ },
+ {
+  "module": "journal/pdf-export.js",
+  "name": "exportPDF",
+  "final": "exportPDF",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/theme.js",
+  "name": "toggleDarkBase",
+  "final": "toggleDark",
+  "capture": null,
+  "base": true
+ },
+ {
+  "module": "ui/mode.js",
+  "name": "toggleDark",
+  "final": "toggleDark",
+  "capture": null,
+  "base": false
+ },
+ {
+  "module": "ui/menus.js",
+  "name": "menuDefsBase",
+  "final": "menuDefs",
+  "capture": [
+   "coreMenuDefs"
+  ],
+  "base": true
+ },
+ {
+  "module": "ui/mode.js",
+  "name": "menuDefs",
+  "final": "menuDefs",
+  "capture": null,
+  "base": false
+ }
+]

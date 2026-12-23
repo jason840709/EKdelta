@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="github" data-cp169-r6-html-calibration="1">
+<head>
+<!-- ============================================================
+     EKdelta — Markdown writing and research publishing（1.2.3 以前名為 Ekdeta／Typora HTML）
+     單一 HTML 檔、內嵌核心資產的即時渲染 Markdown 編輯器
+     ============================================================ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Jason Chen">
+<title>EKdelta</title>
+<meta name="ekdeta-variant" content="Lite">
+<meta name="ekdeta-lite-converter" content="1.1.0">
+<meta name="ekdeta-version" content="2.0.1">
+<meta name="ekdeta-checkpoint" content="2.0">
+<meta name="ekdeta-build" content="EKDELTA-2.0.1">
+<style>/*@style:01-app@*/</style>
+<style id="highlight-fallback-css" media="not all">/*@style:13-highlight-fallback@*/</style>
+<style id="thesis-caption-gap-css" media="not all">/*@style:14-thesis-caption-gap@*/</style>
+<style id="katex-css">/*@style:02-katex@*/</style>
+
+<style id="appfonts-twthesis-en">/*@style:03-fonts-thesis@*/</style>
+<style id="appfonts-mono">/*@style:04-fonts-mono@*/</style>
+
+
+
+
+<style id="cp162b-block-compat-style">/*@style:05-containers@*/</style>
+
+<style id="cp169b3-style">/*@style:06-journal-status@*/</style>
+
+</head>
+<body>
+<script>/*@file:src/vendor/katex.js@*/</script>
+
+<!-- macOS 系統選單列 -->
+<nav id="menubar" aria-label="選單列">
+  <div class="mb-item appname"></div>
+  <div id="mb-right"></div>
+</nav>
+
+<!-- 視窗標題列 -->
+<header id="titlebar">
+  <div id="traffic">
+    <div class="tl red"><span>×</span></div>
+    <div class="tl yellow"><span>−</span></div>
+    <div class="tl green"><span>＋</span></div>
+  </div>
+  <div id="doc-title"><span id="dirty-dot"></span><span id="doc-name">未命名.md</span></div>
+  <div id="tb-actions">
+    <button class="tb-btn" id="btn-sidebar" title="側邊欄 ⇧⌘L">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/></svg>
+    </button>
+    <button class="tb-btn" id="btn-src" title="原始碼模式 ⌘/">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 6 3 10l4 4M13 6l4 4-4 4"/></svg>
+    </button>
+    <button class="tb-btn" id="btn-fz-minus" title="縮小字體">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2.6 16.4 6.7 6.6l4.1 9.8M4.1 13h5.2"/><path d="M12.5 6h5"/></svg>
+    </button>
+    <button class="tb-btn" id="btn-fz-plus" title="放大字體">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2.6 16.4 6.7 6.6l4.1 9.8M4.1 13h5.2"/><path d="M12.5 6h5M15 3.5v5"/></svg>
+    </button>
+    <button class="tb-btn" id="btn-fz-reset" title="還原預設字體大小">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2.6 16.4 6.7 6.6l4.1 9.8M4.1 13h5.2"/><path d="M16.5 3.4A3 3 0 1 1 12.28 4.73"/><path class="f" d="M13.08 3.01L11.06 4.39L13.33 5.44z"/></svg>
+    </button>
+    <button class="tb-btn" id="btn-theme" title="切換深/淺色">
+      <svg class="ekd-ic" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.48 10.57A6.48 6.48 0 1 1 9.43 3.52a5.04 5.04 0 0 0 7.05 7.05z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="main">
+  <aside id="sidebar">
+    <div id="sb-tabs">
+      <div class="sb-tab on" data-tab="files">檔案</div>
+      <div class="sb-tab" data-tab="outline">大綱</div>
+      <div class="sb-tab" data-tab="search">搜尋</div>
+    </div>
+    <div id="sb-body"></div>
+    <div id="sb-footer"><button id="btn-newfile">＋ 新增檔案</button></div>
+  </aside>
+
+  <div id="editor-wrap">
+    <div id="findbar" role="search" aria-label="尋找與取代">
+      <div class="fb-row">
+        <input id="fb-input" type="text" placeholder="尋找" autocomplete="off" spellcheck="false">
+        <span class="fb-count" id="fb-count">0/0</span>
+        <button class="fb-btn" id="fb-case" title="區分大小寫">Aa</button>
+        <button class="fb-btn" id="fb-word" title="整字比對">W</button>
+        <button class="fb-btn" id="fb-rx" title="正規表達式">.*</button>
+        <button class="fb-btn" id="fb-prev" title="上一個 ⇧Enter">‹</button>
+        <button class="fb-btn" id="fb-next" title="下一個 Enter">›</button>
+        <button class="fb-btn" id="fb-rep-toggle" title="顯示取代">⌄</button>
+        <button class="fb-btn" id="fb-close" title="關閉 Esc">✕</button>
+      </div>
+      <div class="fb-row" id="fb-rep-row">
+        <input id="fb-rep" type="text" placeholder="取代為" autocomplete="off" spellcheck="false">
+        <button class="fb-btn txt" id="fb-rep-one">取代</button>
+        <button class="fb-btn txt" id="fb-rep-all">全部取代</button>
+      </div>
+    </div>
+    <!-- CP112:模板一鍵建副本 — 開啟論文模板時顯示(updateTplCopyBar 控制) -->
+    <div id="tpl-copy-bar">
+      <span id="tpl-copy-msg"></span>
+      <button id="tpl-copy-btn" type="button"></button>
+    </div>
+    <div id="ty-toolbar" class="tb-hidden" contenteditable="false" role="toolbar" aria-label="格式工具列"></div>
+    <div id="scroller">
+      <div id="view-stage">
+        <div id="view-scale">
+          <div id="paper-bg" aria-hidden="true" style="display:none"></div>
+          <div id="pgth-bg" aria-hidden="true" style="display:none"></div>
+          <div id="editor" contenteditable="true" spellcheck="false" aria-label="編輯區"></div>
+        </div>
+      </div>
+    </div>
+    <div id="math-preview" class="mp-hidden" aria-hidden="true"><div class="mp-body"></div></div>
+    <div id="ty-suggest" class="ts-hidden" aria-hidden="true"><ul></ul></div>
+    <div id="ty-tbtip" class="tb-hidden" aria-hidden="true"></div>
+    <div id="ty-tbmore" class="tb-hidden" aria-hidden="true"></div>
+    <div id="pe-panel" class="pe-hidden" aria-label="段落編輯">
+      <div id="pe-head"><span id="pe-title">編輯段落</span><span id="pe-type" class="m-note"></span>
+        <span id="pe-hint" class="m-note">⌘↩ 完成 · Esc 取消 · 可拖曳</span></div>
+      <textarea id="pe-text" spellcheck="false"></textarea>
+      <div id="pe-foot">
+        <button id="pe-cancel">取消</button>
+        <button id="pe-delete" class="danger" hidden>刪除此段落</button>
+        <span style="flex:1"></span>
+        <button id="pe-next">完成並新增下一段</button>
+        <button id="pe-done" class="primary">完成</button>
+      </div>
+    </div>
+    <div id="pe-page-caret" class="pe-caret-hidden" aria-hidden="true"></div>
+    <div id="img-bar" class="ib-hidden" aria-label="圖片工具列">
+      <span class="ib-label">縮放</span>
+      <button data-z="25">25%</button><button data-z="33">33%</button>
+      <button data-z="50">50%</button><button data-z="66">66%</button>
+      <button data-z="100">100%</button>
+      <input id="ib-custom" type="number" min="5" max="400" step="1" title="自訂縮放 %">
+      <span class="tb-sep"></span>
+      <button id="ib-src" title="編輯這張圖片的原始碼(路徑/alt)">原始碼</button><button id="ib-swap" title="在 Markdown 與 HTML 圖片語法之間切換">切換語法</button>
+    </div>
+    <div id="grid-picker" class="gp-hidden" aria-label="選擇表格大小">
+      <div class="gp-cells"></div><div class="gp-label">3 × 3</div>
+    </div>
+    <div id="src-shell" aria-label="Markdown 原始碼模式">
+      <div id="src-gutter" aria-hidden="true"><div id="src-gutter-inner"></div></div>
+      <div id="src-stage">
+        <div id="src-highlight" aria-hidden="true"></div>
+        <textarea id="srcview" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Markdown 原始碼"></textarea>
+      </div>
+    </div>
+    <footer id="statusbar">
+      <div id="sb-left"><span id="block-info"></span></div>
+      <div id="sb-right">
+        <span id="view-zoom" title="按住 Command 並滾動滑鼠滾輪；點擊還原 100%">100%</span>
+        <span id="word-count">0 字</span>
+        <span id="app-ver" title="點擊查看版本資訊" style="cursor:pointer;opacity:.75"></span>
+        <span id="save-state" class="saved">已儲存</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="modal-overlay"><div id="modal"></div></div>
+<!-- CP12:PDF 圖片備援來源 — 全瀏覽器通用的資料夾選取(§6c) -->
+<input type="file" id="pdf-imgdir" webkitdirectory multiple style="display:none">
+<!-- Missing-image notification card; styles are ready before this node is parsed. -->
+<div id="img-fix-bar">
+  <span id="img-fix-msg"></span>
+  <button id="img-fix-btn" type="button">選擇圖片資料夾修復…</button>
+  <button id="img-fix-list" type="button">查看缺圖清單</button>
+  <button id="img-fix-close" type="button" title="關閉">×</button>
+</div>
+<div id="toast"></div>
+
+<style id="cp163-revtex-css">/*@style:07-journal-legacy@*/</style>
+
+<style id="cp164-revtex-interactive-css">/*@style:08-journal-legacy-edit@*/</style>
+
+<style id="cp165-revtex-true-wysiwyg-css">/*@style:09-journal-legacy-pages@*/</style>
+
+
+
+<!-- CP97 TW_THESIS shared strict-pagination audit: begin -->
+<!-- CP97 TW_THESIS shared strict-pagination audit: end -->
+
+
+<style id="cp168-revtex-official-pdf-calibration-css">/*@style:10-journal-legacy-calibration@*/</style>
+
+<!-- CP169A-P2 candidate integration: external verified BusyTeX Engine Pack / true REVTeX PDF proof -->
+
+
+<!-- CP169B1 candidate: REVTeX product PDF export uses the exact TeX proof PDF bytes -->
+
+
+
+<!-- 1.2.7：11.js（SyncTeX 對照圖）、12.js（CP169B3 PDF 檢視器）、13.js（PDFium 本機橋）移除；沒有任何入口與外部呼叫者（M29 盤點 H3–H5）。 -->
+
+<style id="cp169b3-r6-calibration-css">/*@style:11-journal-legacy-r6@*/</style>
+
+
+
+<style id="cp169b3-r7-calibration-suite-css">/*@style:12-journal-legacy-r7@*/</style>
+
+
+
+<!-- CP177_VECTOR_EXPORT_STREAMING -->
+<!-- CP178_MANUAL_BATCH_RELEASE -->
+<!-- CP179_BATCH_LIFECYCLE_RELEASE -->
+<!-- CP180_DOCUMENTATION_RELEASE -->
+<!-- CP181_CONSERVATIVE_CLEANUP -->
+
+<!-- ============================================================
+     CP181 · CONSERVATIVE-CLEANUP
+     以下模組來自 modules/，依各自模式閘門與責任啟用：
+       · REVTeX 解析、編譯與預覽遵循期刊模式的獨立契約
+       · 介面、色彩、公式與分批 PDF 模組依各自範圍工作
+       · 模組來源、尺寸與雜湊列於下方 manifest
+       · 現行開發文件來源為 docs/developer-notes.zh.md
+     基底：base.html（26850 行，sha256 fde38b3b5a72b3f5…）未被原地修改。
+     建置：2026-09-10 05:56
+     ============================================================ -->
+<!-- 1.2.7：20.js（takeover 相容層）移除；1.2.6 起沒有任何呼叫者（M29 盤點 H9）。 -->
+<!-- 1.2.4：PDF.js 5.6.205（Mozilla，Apache-2.0）原樣攜帶，37.js 第一次顯示 PDF 時才轉成 blob 模組載入 -->
+<script type="text/plain" id="ekd-pdfjs-lib">/*@file:src/vendor/pdfjs/pdf.min.mjs@*/</script>
+<script type="text/plain" id="ekd-pdfjs-worker">/*@file:src/vendor/pdfjs/pdf.worker.min.mjs@*/</script>
+<script type="text/plain" id="ekd-mathlive">/*@file:src/vendor/mathlive.js@*/</script>
+<script id="ekdelta-main">/*@bundle:main@*/</script>
+<script id="cp171-manifest" type="application/json">
+/*@manifest@*/
+</script>
+</body>
+</html>

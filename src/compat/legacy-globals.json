@@ -1,0 +1,5051 @@
+{
+ "$": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "$$": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "editor": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "scroller": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "srcview": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "srcShell": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "srcHighlight": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "srcGutterInner": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "files": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setFiles"
+ },
+ "activeId": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setActiveId"
+ },
+ "blocks": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setBlocks"
+ },
+ "activeIndex": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setActiveIndex"
+ },
+ "composing": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setComposing"
+ },
+ "imeKey": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "suppressSel": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setSuppressSel"
+ },
+ "undoStack": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setUndoStack"
+ },
+ "redoStack": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setRedoStack"
+ },
+ "undoArmed": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setUndoArmed"
+ },
+ "saveTimer": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setSaveTimer"
+ },
+ "uiTimer": {
+  "module": "core/state.ts",
+  "kind": "let",
+  "setter": "setUiTimer"
+ },
+ "settings": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "isTwThesisTheme": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "isTwThesis2Theme": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "isTwThesisEnglishTheme": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "twthesisThemeFlavor": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "THEME_SETTING_VALUES": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "THEME_SETTING_ALIASES": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "normalizeThemeSettings": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "resolvedThemeDataset": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "themeTokensHealthy": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "themeRuntimeRepairing": {
+  "module": "core/settings-rules.ts",
+  "kind": "let"
+ },
+ "themeRuntimeRAF": {
+  "module": "ui/theme.ts",
+  "kind": "let"
+ },
+ "ensureThemeRuntime": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "scheduleThemeRuntimeValidation": {
+  "module": "ui/theme.ts",
+  "kind": "fn"
+ },
+ "THESIS_INDENT_EN": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "normalizeThesisIndentSettings": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "applyThesisIndentSettings": {
+  "module": "core/settings-rules.ts",
+  "kind": "fn"
+ },
+ "twthesisDocumentEnglish": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "uid": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "escapeHtml": {
+  "module": "core/settings-rules.ts",
+  "kind": "const"
+ },
+ "isEN": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "TT": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "I18N_TOAST": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "T": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "LABEL_EN": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "TL": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "toast": {
+  "module": "core/i18n.ts",
+  "kind": "fn"
+ },
+ "activeFile": {
+  "module": "core/i18n.ts",
+  "kind": "const"
+ },
+ "LL_CORE_VERSION": {
+  "module": "document/lossless-core.ts",
+  "kind": "const"
+ },
+ "LL_DOC_SEQUENCE": {
+  "module": "document/lossless-core.ts",
+  "kind": "let"
+ },
+ "llClamp": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llHash": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llEolProfile": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llNormalizeRaw": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llScanLines": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llShiftSpan": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llShiftInline": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llShiftNode": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llFindUnescaped": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llPushTextInline": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llParseInline": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llFenceOpen": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llFenceClose": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsBlank": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsTableDelimiter": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsList": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsAtx": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsSetext": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsHr": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llIsHtmlStart": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llContentEndWithoutEol": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llNodeSpans": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llBuildNode": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llParseBlockNodes": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llAssignNodeIds": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llMinimalDiff": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llDiffLineRecords": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llFindDiffAnchor": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llDiffHunks": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "llSelectionRequired": {
+  "module": "document/lossless-core.ts",
+  "kind": "fn"
+ },
+ "LosslessMarkdownDocument": {
+  "module": "document/lossless-core.ts",
+  "kind": "class"
+ },
+ "RAW_INTEGRITY_PUNCT": {
+  "module": "document/raw-integrity.ts",
+  "kind": "const"
+ },
+ "RAW_INTEGRITY_ENTITY_RE": {
+  "module": "document/raw-integrity.ts",
+  "kind": "const"
+ },
+ "RAW_INTEGRITY_SEMANTIC_RE": {
+  "module": "document/raw-integrity.ts",
+  "kind": "const"
+ },
+ "rawIntegrityNotified": {
+  "module": "document/raw-integrity.ts",
+  "kind": "const"
+ },
+ "rawIntegrityEntityCode": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityDecodePunctuation": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityStats": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityFenceInfo": {
+  "module": "markdown/raw-fence.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityInlineMarker": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityRepairSemanticTags": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityRepair": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityIsBuiltin": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityNotify": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "losslessDocs": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "const"
+ },
+ "losslessSyncTimer": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "let",
+  "setter": "setLosslessSyncTimer"
+ },
+ "losslessLastError": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "let",
+  "setter": "setLosslessLastError"
+ },
+ "losslessLastMode": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "let",
+  "setter": "setLosslessLastMode"
+ },
+ "losslessEnabled": {
+  "module": "core/state.ts",
+  "kind": "fn"
+ },
+ "losslessNormalized": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessResetAll": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessDropFile": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessDocForFile": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessActiveDoc": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessProjectForMount": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessActiveNormalized": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessSyncActiveText": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessSourceIntent": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "let"
+ },
+ "losslessSourceOwner": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "let"
+ },
+ "losslessSourceEols": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "const"
+ },
+ "losslessSourceBlocked": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "const"
+ },
+ "losslessSourceForeignBase": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessSourceHistoryAllowed": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessBeforeSourceInput": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessRememberSource": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessReplaySource": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessSourceInput": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessContentForActive": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessScheduleSync": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessClearEditorMap": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessDecorateEditor": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessEditorMap": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessAudit": {
+  "module": "document/lossless-bridge.ts",
+  "kind": "fn"
+ },
+ "losslessSetEnabled": {
+  "module": "editor/lossless-api.ts",
+  "kind": "fn"
+ },
+ "TXN_CORE_VERSION": {
+  "module": "document/transactions.ts",
+  "kind": "const"
+ },
+ "TXN_SEQ": {
+  "module": "document/transactions.ts",
+  "kind": "let"
+ },
+ "txnLogs": {
+  "module": "document/transactions.ts",
+  "kind": "const"
+ },
+ "TXN_LOG_CAP": {
+  "module": "document/transactions.ts",
+  "kind": "const"
+ },
+ "txnEnabled": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnDeepSel": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnBookmarkFromRaw": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnResolveBookmark": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnMapOffset": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnFromRawDiff": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnApply": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnInvert": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnCurrentSelection": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnRecordFromRawChange": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnDropFile": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnAudit": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnMarks": {
+  "module": "document/transactions.ts",
+  "kind": "const"
+ },
+ "txnRedo": {
+  "module": "document/undo-transactions.ts",
+  "kind": "const"
+ },
+ "txnHashOf": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnTrimLog": {
+  "module": "document/transactions.ts",
+  "kind": "fn"
+ },
+ "txnMark": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnApplyNormalizedBatch": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnClearStacks": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnPosFromNormalized": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnSelPos": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnUndoPlan": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnAlignFlush": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnOnSnapshotFallback": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnReplayUnit": {
+  "module": "document/undo-transactions.ts",
+  "kind": "fn"
+ },
+ "txnPerformUndo": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "txnPerformRedo": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "citeLink": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "mdMetaThemeEligible": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "mdMetaEnabledHere": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownCodeSpanInfo": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownCodeSpans": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "EMPH_RE_TRIPLE": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "const"
+ },
+ "EMPH_RE_DOUBLE": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "const"
+ },
+ "EMPH_RE_SINGLE": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "const"
+ },
+ "markdownInlineSyntax": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownDirectPlanTokens": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownDirectTokens": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownDirectMask": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "fn"
+ },
+ "markdownSoloImage": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "markdownParagraphContext": {
+  "module": "markdown/inline-syntax.ts",
+  "kind": "let",
+  "setter": "setMarkdownParagraphContext"
+ },
+ "markdownParagraphInline": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "markdownParagraphHardbreaks": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "markdownParagraphCodeAttrs": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "pageSlice": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "upsertImgZoom": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "toggleImgSyntax": {
+  "module": "markdown/inline-render.ts",
+  "kind": "fn"
+ },
+ "HTML_TAGS": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "const"
+ },
+ "HTML_GLOBAL_ATTRS": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "const"
+ },
+ "normalizeImgPath": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "fn"
+ },
+ "sanitizeURL": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "fn"
+ },
+ "sanitizeStyle": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "fn"
+ },
+ "sanitizeTag": {
+  "module": "markdown/html-sanitize.ts",
+  "kind": "fn"
+ },
+ "CP176_MATH_CACHE": {
+  "module": "markdown/math-render.ts",
+  "kind": "const"
+ },
+ "CP176_MATH_CACHE_LIMIT": {
+  "module": "markdown/math-render.ts",
+  "kind": "const"
+ },
+ "mathSeq": {
+  "module": "markdown/math-render.ts",
+  "kind": "let",
+  "setter": "setMathSeq"
+ },
+ "styleSeq": {
+  "module": "markdown/math-render.ts",
+  "kind": "let",
+  "setter": "setStyleSeq"
+ },
+ "mathHTML": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "isMathClose": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "isMathBlockCloseLine": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "mathSourceParts": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "mathRangesOf": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "styleRangesOf": {
+  "module": "markdown/math-render.ts",
+  "kind": "fn"
+ },
+ "HL_KW": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "HL_ALIAS": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "hlLangOf": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "highlight": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "hlGeneric": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "hlHTML": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "hlCSS": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "SETEXT_RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "TOC_RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "DEF_LINK_RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "INDENTED_CODE_OPEN_RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "INDENTED_CODE_PREFIX_RE": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "MD_HTML_BLOCK_TAGS": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "MD_HTML_BLOCK_VOID_TAGS": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "const"
+ },
+ "markdownFenceOpen": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownFenceClose": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownTableDelimiter": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownTableCandidateAllowed": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownTableStart": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownTableRow": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownHtmlBlockOpen": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownHtmlTagDelta": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownSetextLevel": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownIsFrontMatter": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownIsHtmlBlock": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownIsIndentedCode": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "markdownTableHasOuterPipes": {
+  "module": "markdown/code-highlight.ts",
+  "kind": "fn"
+ },
+ "splitToBlocks": {
+  "module": "markdown/block-split.ts",
+  "kind": "fn"
+ },
+ "NOINDENT_MARK": {
+  "module": "markdown/indent.ts",
+  "kind": "const"
+ },
+ "NOINDENT_RE": {
+  "module": "markdown/indent.ts",
+  "kind": "const"
+ },
+ "NOINDENT_QUOTE_RE": {
+  "module": "markdown/indent.ts",
+  "kind": "const"
+ },
+ "noIndentParts": {
+  "module": "markdown/indent.ts",
+  "kind": "fn"
+ },
+ "noIndentRawToBody": {
+  "module": "markdown/indent.ts",
+  "kind": "fn"
+ },
+ "noIndentBodyToRaw": {
+  "module": "markdown/indent.ts",
+  "kind": "fn"
+ },
+ "noIndentToggleRaw": {
+  "module": "markdown/indent.ts",
+  "kind": "fn"
+ },
+ "noIndentable": {
+  "module": "markdown/indent.ts",
+  "kind": "fn"
+ },
+ "structuredIndentColumns": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredBlockParts": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredSetOrderedNumber": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredListBounds": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredListSubtreeEnd": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredPreviousListSibling": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredNormalizeOrderedRegion": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredRerenderBounds": {
+  "module": "editor/rerender-range.ts",
+  "kind": "fn"
+ },
+ "structuredEditRoot": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "structuredInlineHTML": {
+  "module": "markdown/structured-lines.ts",
+  "kind": "fn"
+ },
+ "listHeadingParts": {
+  "module": "markdown/list-structure.ts",
+  "kind": "fn"
+ },
+ "structuredListInlineHTML": {
+  "module": "markdown/list-structure.ts",
+  "kind": "fn"
+ },
+ "structuredListHeadingInfo": {
+  "module": "markdown/list-structure.ts",
+  "kind": "fn"
+ },
+ "listCompatLeadingIndent": {
+  "module": "markdown/list-structure.ts",
+  "kind": "fn"
+ },
+ "listCompatAnalyze": {
+  "module": "markdown/list-structure.ts",
+  "kind": "fn"
+ },
+ "listCompatHints": {
+  "module": "editor/list-compat.ts",
+  "kind": "let"
+ },
+ "listCompatFrame": {
+  "module": "editor/list-compat.ts",
+  "kind": "let"
+ },
+ "listCompatAnchorElement": {
+  "module": "editor/list-compat.ts",
+  "kind": "fn"
+ },
+ "listCompatClearBlock": {
+  "module": "editor/list-compat.ts",
+  "kind": "fn"
+ },
+ "listCompatSchedule": {
+  "module": "editor/list-compat.ts",
+  "kind": "fn"
+ },
+ "listCompatObserver": {
+  "module": "editor/list-compat.ts",
+  "kind": "const"
+ },
+ "NSYSU_LOGO": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "const"
+ },
+ "NSYSU_LOGO_TW_THESIS2": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "const"
+ },
+ "NSYSU_LOGO_ENGLISH": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "const"
+ },
+ "hasCustomTwThesisLogo": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "normalizeTwThesisLogoChoice": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "normalizeTwThesisLogoScale": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "applyTwThesisLogoScale": {
+  "module": "ui/thesis-logo.ts",
+  "kind": "fn"
+ },
+ "twthesisSelectedLogoSrc": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "twthesisLogoSrc": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "twthesisEnglishLogoSrc": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "twthesis2LogoSrc": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "renderTwThesisTitlePage": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "renderTwThesisEnglishTitlePage": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "renderTwThesisEnglishTitleBack": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "twthesis2Fields": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "renderTwThesisFormalTitlePage": {
+  "module": "markdown/thesis-title-page.ts",
+  "kind": "fn"
+ },
+ "renderTwThesis2TitlePage": {
+  "module": "markdown/block-render.ts",
+  "kind": "fn"
+ },
+ "renderTwThesisApprovalPage": {
+  "module": "markdown/block-render.ts",
+  "kind": "fn"
+ },
+ "renderMarkdownToc": {
+  "module": "markdown/block-render.ts",
+  "kind": "fn"
+ },
+ "renderSafeHtmlBlock": {
+  "module": "markdown/block-render.ts",
+  "kind": "fn"
+ },
+ "renderDefinitionBlock": {
+  "module": "markdown/block-render.ts",
+  "kind": "fn"
+ },
+ "referencePass": {
+  "module": "markdown/reference-pass.ts",
+  "kind": "let"
+ },
+ "withReferencePass": {
+  "module": "markdown/reference-pass.ts",
+  "kind": "fn"
+ },
+ "pendingLocalEditSource": {
+  "module": "document/current-text.ts",
+  "kind": "fn"
+ },
+ "serialize": {
+  "module": "document/current-text.ts",
+  "kind": "fn"
+ },
+ "getRawText": {
+  "module": "document/current-text.ts",
+  "kind": "fn"
+ },
+ "caretOffsetIn": {
+  "module": "core/caret.ts",
+  "kind": "fn"
+ },
+ "setCaret": {
+  "module": "core/caret.ts",
+  "kind": "fn"
+ },
+ "setCaretRange": {
+  "module": "core/caret.ts",
+  "kind": "fn"
+ },
+ "wordSpanAt": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "wordEditCtx": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "cmdSelectWord": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "cmdDeleteWord": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "lineSpanAt": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "cmdSelectRow": {
+  "module": "editor/word-line-select.ts",
+  "kind": "fn"
+ },
+ "blockElOf": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "blockIndexOf": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "const"
+ },
+ "paragraphBindingCall": {
+  "module": "editor/paragraph-binding.ts",
+  "kind": "fn"
+ },
+ "paragraphBindingMessage": {
+  "module": "editor/paragraph-binding.ts",
+  "kind": "fn"
+ },
+ "paragraphRestoreSelection": {
+  "module": "editor/paragraph-binding.ts",
+  "kind": "fn"
+ },
+ "paragraphCommitPaperHost": {
+  "module": "editor/paragraph-binding.ts",
+  "kind": "fn"
+ },
+ "visibleToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "rawClassFor": {
+  "module": "editor/activation.ts",
+  "kind": "fn"
+ },
+ "activeClassFor": {
+  "module": "editor/activation.ts",
+  "kind": "fn"
+ },
+ "mouseGesture": {
+  "module": "editor/activation.ts",
+  "kind": "let"
+ },
+ "gestureSelDirty": {
+  "module": "editor/activation.ts",
+  "kind": "let"
+ },
+ "gestureXY": {
+  "module": "editor/activation.ts",
+  "kind": "let"
+ },
+ "caretFromPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "beginProjectedSelection": {
+  "module": "editor/activation.ts",
+  "kind": "fn"
+ },
+ "routeCollapsedCaret": {
+  "module": "editor/activation.ts",
+  "kind": "fn"
+ },
+ "mdMetaExpandUpdate": {
+  "module": "editor/activation.ts",
+  "kind": "fn"
+ },
+ "PAIR_OPEN": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "PAIR_SAME": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "PAIR_WRAP": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "PAIR_CLOSE": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "PAIR_DEL": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "PAIR_GROW": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "const"
+ },
+ "pairApply": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "fn"
+ },
+ "tryAutoPair": {
+  "module": "input/shortcuts-early.ts",
+  "kind": "fn"
+ },
+ "mathEditEl": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setMathEditEl"
+ },
+ "mathEditInfo": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setMathEditInfo"
+ },
+ "editContextEpoch": {
+  "module": "core/edit-state.ts",
+  "kind": "let"
+ },
+ "editContextBump": {
+  "module": "core/edit-state.ts",
+  "kind": "fn"
+ },
+ "editContextStamp": {
+  "module": "core/edit-state.ts",
+  "kind": "fn"
+ },
+ "editContextValid": {
+  "module": "core/edit-state.ts",
+  "kind": "fn"
+ },
+ "clearStaleMathEdit": {
+  "module": "editor/edit-session.ts",
+  "kind": "fn"
+ },
+ "mpAnchor": {
+  "module": "editor/math-preview.ts",
+  "kind": "let"
+ },
+ "mpText": {
+  "module": "editor/math-preview.ts",
+  "kind": "let"
+ },
+ "mpTex": {
+  "module": "editor/math-preview.ts",
+  "kind": "let"
+ },
+ "mpDisplay": {
+  "module": "editor/math-preview.ts",
+  "kind": "let"
+ },
+ "mathPreview": {
+  "module": "editor/math-preview.ts",
+  "kind": "const"
+ },
+ "showMathPreviewTex": {
+  "module": "editor/math-preview.ts",
+  "kind": "fn"
+ },
+ "showMathPreview": {
+  "module": "editor/math-preview.ts",
+  "kind": "fn"
+ },
+ "hideMathPreview": {
+  "module": "editor/math-preview.ts",
+  "kind": "fn"
+ },
+ "startMathEdit": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "inlineLinkEditOffset": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "inlineBoundTokenSource": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "openBoundTokenEdit": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "applyBoundImageEdit": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "structuredLocalText": {
+  "module": "document/current-text.ts",
+  "kind": "fn"
+ },
+ "structuredLocalCaret": {
+  "module": "editor/local-text.ts",
+  "kind": "fn"
+ },
+ "structuredSelectionOffsets": {
+  "module": "editor/local-text.ts",
+  "kind": "fn"
+ },
+ "structuredSetLocalText": {
+  "module": "editor/local-text.ts",
+  "kind": "fn"
+ },
+ "structuredGraphemeBoundary": {
+  "module": "editor/local-text.ts",
+  "kind": "fn"
+ },
+ "structuredDeleteLocal": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "normalizeStructuredSentinel": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "syncCancelledLocalInput": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "caretAfterMath": {
+  "module": "editor/inline-math-edit.ts",
+  "kind": "fn"
+ },
+ "startIlEdit": {
+  "module": "editor/inline-text-edit.ts",
+  "kind": "fn"
+ },
+ "ilArmUndo": {
+  "module": "editor/inline-text-edit.ts",
+  "kind": "fn"
+ },
+ "plainSegVisMap": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "colorWrapperAtPoint": {
+  "module": "editor/inline-text-edit.ts",
+  "kind": "fn"
+ },
+ "startPlainEdit": {
+  "module": "editor/inline-text-edit.ts",
+  "kind": "fn"
+ },
+ "openStructuredEdit": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredFocusRawRange": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredCurrentRaw": {
+  "module": "editor/local-text.ts",
+  "kind": "fn"
+ },
+ "structuredCompatiblePrevious": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredSoftBreakPlan": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "applyStructuredSoftBreak": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "imgBar": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "const"
+ },
+ "imgBarTarget": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "let"
+ },
+ "ibZoomApplied": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "let"
+ },
+ "showImgBar": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "fn"
+ },
+ "positionImgBar": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "fn"
+ },
+ "hideImgBar": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "fn"
+ },
+ "applyImgZoom": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "fn"
+ },
+ "applyCustomZoom": {
+  "module": "editor/image-toolbar.ts",
+  "kind": "fn"
+ },
+ "refreshBlockMathPreview": {
+  "module": "editor/math-preview.ts",
+  "kind": "fn"
+ },
+ "tableEdit": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setTableEdit"
+ },
+ "tableMathSpanEnd": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableCodeEnds": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "scanTableRow": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "splitTableRow": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "TABLE_LAYOUT_MARK": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "const"
+ },
+ "tableLayoutClean": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableLayoutParts": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableLayoutIsDefault": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableLayoutMeta": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableLayoutAttrs": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tableLayoutColgroup": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "applyTableLayoutDOM": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "parseTableModel": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "escTableCell": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "buildTableRaw": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "dispWidth": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "buildTableRawPadded": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "csvSplitLine": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "sheetTextToModel": {
+  "module": "markdown/table-syntax.ts",
+  "kind": "fn"
+ },
+ "tblToolbarHTML": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "tableEditCellHTML": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "tableEditHTML": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "focusTableCell": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "updateTblBarState": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "twZone": {
+  "module": "tables/table-columns.ts",
+  "kind": "fn"
+ },
+ "twApplyDrag": {
+  "module": "tables/table-columns.ts",
+  "kind": "fn"
+ },
+ "twEdges": {
+  "module": "tables/table-columns.ts",
+  "kind": "fn"
+ },
+ "twStore": {
+  "module": "tables/table-dom.ts",
+  "kind": "const"
+ },
+ "twHover": {
+  "module": "tables/table-columns.ts",
+  "kind": "let"
+ },
+ "twDrag": {
+  "module": "tables/table-columns.ts",
+  "kind": "let"
+ },
+ "twFirstRowCells": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "twMeasure": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "twApply": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "twRestore": {
+  "module": "tables/table-dom.ts",
+  "kind": "fn"
+ },
+ "applyTableOp": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "tableOp": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "deleteTableBlock": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "reformatTable": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "tblLayoutEl": {
+  "module": "editor/popups.ts",
+  "kind": "let"
+ },
+ "tblLayoutOpen": {
+  "module": "editor/popups.ts",
+  "kind": "fn"
+ },
+ "hideTblLayout": {
+  "module": "editor/popups.ts",
+  "kind": "fn"
+ },
+ "tblLayoutOptions": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "tblLayoutApply": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "tblLayoutPreset": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "toggleTableSinglePage": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "showTblLayout": {
+  "module": "tables/table-operations.ts",
+  "kind": "fn"
+ },
+ "tblMenuEl": {
+  "module": "editor/popups.ts",
+  "kind": "let"
+ },
+ "tblMenuOpen": {
+  "module": "editor/popups.ts",
+  "kind": "fn"
+ },
+ "hideTblMenu": {
+  "module": "editor/popups.ts",
+  "kind": "fn"
+ },
+ "showTblMenu": {
+  "module": "tables/table-menu.ts",
+  "kind": "fn"
+ },
+ "moveCellRow": {
+  "module": "tables/table-menu.ts",
+  "kind": "fn"
+ },
+ "tabMoveCell": {
+  "module": "tables/table-menu.ts",
+  "kind": "fn"
+ },
+ "resetEditModes": {
+  "module": "tables/table-menu.ts",
+  "kind": "fn"
+ },
+ "ctxClamp": {
+  "module": "input/context-menu.ts",
+  "kind": "fn"
+ },
+ "ctxAllow": {
+  "module": "input/context-menu.ts",
+  "kind": "fn"
+ },
+ "ctxMenuEl": {
+  "module": "editor/popups.ts",
+  "kind": "let"
+ },
+ "ctxMenuOpen": {
+  "module": "input/context-menu.ts",
+  "kind": "fn"
+ },
+ "hideCtxMenu": {
+  "module": "editor/popups.ts",
+  "kind": "fn"
+ },
+ "ctxPaste": {
+  "module": "input/context-menu.ts",
+  "kind": "fn"
+ },
+ "showCtxMenu": {
+  "module": "input/context-menu.ts",
+  "kind": "fn"
+ },
+ "listIndentRaw": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredCanShiftListSubtree": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredShiftListSubtree": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "applyListIndent": {
+  "module": "commands/list-indent.ts",
+  "kind": "fn"
+ },
+ "handleTab": {
+  "module": "input/keyboard.ts",
+  "kind": "fn"
+ },
+ "insertTextAtCaret": {
+  "module": "editor/insert-text.ts",
+  "kind": "fn"
+ },
+ "multiBlockSelection": {
+  "module": "editor/cross-block.ts",
+  "kind": "fn"
+ },
+ "offsetInBlock": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "deleteMulti": {
+  "module": "editor/cross-block.ts",
+  "kind": "fn"
+ },
+ "typedSelection": {
+  "module": "input/input.ts",
+  "kind": "let"
+ },
+ "commitTypedSelection": {
+  "module": "input/input.ts",
+  "kind": "fn"
+ },
+ "prepareParagraphInput": {
+  "module": "input/input.ts",
+  "kind": "fn"
+ },
+ "assembleRawCopy": {
+  "module": "editor/copy-source.ts",
+  "kind": "fn"
+ },
+ "htmlUnescape": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "pasteMarkdownCodeSpan": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "pasteMarkdownCodeFence": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "restorePasteCodeTokens": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "pasteMarkdownDirectToken": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "pasteHTMLAttributes": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "htmlInlineToMd": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "htmlToMd": {
+  "module": "markdown/paste-html.ts",
+  "kind": "fn"
+ },
+ "htmlTableToModel": {
+  "module": "input/paste.ts",
+  "kind": "fn"
+ },
+ "gfmSlug": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "anchorFind": {
+  "module": "input/anchors-clicks.ts",
+  "kind": "fn"
+ },
+ "acDetectAnchor": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "anchorSlugs": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "snapshot": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "undoArmTimer": {
+  "module": "editor/history.ts",
+  "kind": "let"
+ },
+ "pushUndo": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "armUndoAfterPause": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "pushUndoSoft": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "diffBlocks": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "applySnapshot": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "cmdUndo": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "cmdRedo": {
+  "module": "editor/history.ts",
+  "kind": "fn"
+ },
+ "MATH_COMMANDS": {
+  "module": "editor/autocomplete.ts",
+  "kind": "const"
+ },
+ "FENCE_LANGS": {
+  "module": "editor/autocomplete.ts",
+  "kind": "const"
+ },
+ "EMOJI_SET": {
+  "module": "editor/autocomplete.ts",
+  "kind": "const"
+ },
+ "acFilter": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acFuzzyScore": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acRank": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acRecall": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acRecentList": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acRemember": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acDetectMathCmd": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acInlineMathOpen": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acDetectFenceLang": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acDetectEmoji": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acKeyNav": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "tsPanel": {
+  "module": "editor/autocomplete.ts",
+  "kind": "const"
+ },
+ "acState": {
+  "module": "editor/autocomplete.ts",
+  "kind": "let"
+ },
+ "acVisible": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acHide": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acItemLabel": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acRender": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acPosition": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acShow": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acContextText": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acOnInput": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acApply": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "acHandleKeydown": {
+  "module": "editor/autocomplete.ts",
+  "kind": "fn"
+ },
+ "renderedPointToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "clamp": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "wordRangeAt": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "HTML_INLINE_TAGS": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "const"
+ },
+ "HTML_VOID_TAGS": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "const"
+ },
+ "HTML_STYLE_MAP": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "const"
+ },
+ "rangeIntersects": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "inlineFormatRanges": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "expandSelectionToRanges": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "inlineSelectionFullyStyled": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "normalizeEdits": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "applyInlineEdits": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "targetRemovalEdits": {
+  "module": "markdown/format/ranges.ts",
+  "kind": "fn"
+ },
+ "inlineDelimiterSafe": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "markerForStyle": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "INLINE_SEMANTIC_STYLES": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "const"
+ },
+ "INLINE_SEMANTIC_BITS": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "const"
+ },
+ "inlineSemanticRange": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticMaskAt": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticNormalizeWhitespace": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticMaskCandidates": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticBuild": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticValidate": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticSerialize": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineSemanticFormatTransform": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineFormatTransform": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineLinkLabelSource": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "genericWrapTransform": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineBodyBounds": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "clearInlineFormatting": {
+  "module": "markdown/format/delimiters.ts",
+  "kind": "fn"
+ },
+ "inlineDiffWindow": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineForbiddenTagCount": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlinePunctuationEntityCount": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineTransactionEnvelope": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineTransactionAudit": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineUnsafeMessage": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineAcceptTransaction": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineProtectedRaw": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineProtectedMessage": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineSourceBlockContext": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineWholeTokenSelection": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineRestoreRenderedSelection": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineVisibleDomOffset": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlinePointAfterNode": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineLocalRenderProbe": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineLocalSessionContext": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineCommitLocalSession": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineApplyHostResult": {
+  "module": "commands/inline-commands.ts",
+  "kind": "fn"
+ },
+ "inlineRenderedPoint": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "inlineRenderedOffsets": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "inlineTypedSelection": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "inlineParagraphSelectionContext": {
+  "module": "commands/replace-range.ts",
+  "kind": "fn"
+ },
+ "inlineApplyParagraphSelection": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "wrapSelection": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "srcReplaceRange": {
+  "module": "commands/replace-range.ts",
+  "kind": "fn"
+ },
+ "peReplaceRange": {
+  "module": "commands/replace-range.ts",
+  "kind": "fn"
+ },
+ "srcWrap": {
+  "module": "commands/replace-range.ts",
+  "kind": "fn"
+ },
+ "cmdBold": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdItalic": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdCode": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdStrike": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdMark": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdUnderline": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdInlineMath": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdLink": {
+  "module": "commands/rendered-format.ts",
+  "kind": "const"
+ },
+ "cmdImage": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "cmdClearFormat": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "fallbackCopy": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "caTexEsc": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caTexUrl": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caHtmlImgSpec": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caImgWidth": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caEscHtml": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caSplitCells": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caCellAlign": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caCollectFootnotes": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caDirectTokenReplace": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caInlineToTex": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caImgOnly": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caFigureTex": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caMdToTex": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caInlineToHtml": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caMdToHtml": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "caWriteClipboard": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "cmdCopyTex": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "cmdCopyWordHtml": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "paragraphFormatParts": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "paragraphHeadingRaw": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "paragraphListRaw": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "paragraphQuoteRaw": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "blockCommandPoint": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "captureBlockCommandSelection": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "blockCommandMapSelection": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "blockCommandSetRawRange": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "blockCommandRestoreStructuredRange": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "restoreBlockCommandSelection": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "blockCommandSelectionTouchesCode": {
+  "module": "editor/block-selection.ts",
+  "kind": "fn"
+ },
+ "blockCommandAllowed": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "transformBlock": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "stripPrefix": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdHeading": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdQuote": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdUL": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdOL": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdTask": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "insertParagraphSyntax": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "cmdHR": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdTable": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "captureTableInsertBookmark": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "showGridPicker": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "gpAway": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "hideGridPicker": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "insertTableOfSize": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "cmdCodeBlock": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdMathBlock": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "noIndentShiftOffset": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "noIndentNotify": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "cmdNoIndent": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "fn"
+ },
+ "cmdHeadingUp": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdHeadingDown": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdIndent": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "cmdOutdent": {
+  "module": "commands/paragraph-commands.ts",
+  "kind": "const"
+ },
+ "isMac": {
+  "module": "core/keymap.ts",
+  "kind": "const"
+ },
+ "COMMANDS": {
+  "module": "ui/command-registry.ts",
+  "kind": "const"
+ },
+ "CMD": {
+  "module": "ui/command-registry.ts",
+  "kind": "const"
+ },
+ "KEYMAP": {
+  "module": "core/keymap.ts",
+  "kind": "const"
+ },
+ "eventSig": {
+  "module": "core/keymap.ts",
+  "kind": "fn"
+ },
+ "handleShortcut": {
+  "module": "ui/command-registry.ts",
+  "kind": "fn"
+ },
+ "findState": {
+  "module": "ui/find.ts",
+  "kind": "const"
+ },
+ "findOpen": {
+  "module": "ui/find.ts",
+  "kind": "const"
+ },
+ "escReg": {
+  "module": "ui/find.ts",
+  "kind": "const"
+ },
+ "fbOptsNorm": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "fbOptsApply": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "openFind": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "closeFind": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "doSearch": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "updateFindCount": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "gotoHit": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "replaceOne": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "replaceAll": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "fhBuildRe": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "fhMatches": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "fhSliceMap": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "fhApply": {
+  "module": "ui/find.ts",
+  "kind": "fn"
+ },
+ "tplActiveTemplate": {
+  "module": "ui/menus.ts",
+  "kind": "fn"
+ },
+ "tplCopyName": {
+  "module": "ui/menus.ts",
+  "kind": "fn"
+ },
+ "createFromTemplate": {
+  "module": "ui/menus.ts",
+  "kind": "fn"
+ },
+ "updateTplCopyBar": {
+  "module": "ui/menus.ts",
+  "kind": "fn"
+ },
+ "applyStaticI18n": {
+  "module": "ui/static-text.ts",
+  "kind": "fn"
+ },
+ "BUILTIN_DOC_IDS": {
+  "module": "core/builtin-files.ts",
+  "kind": "const"
+ },
+ "BUILTIN_DOC_ORDER": {
+  "module": "core/builtin-files.ts",
+  "kind": "const"
+ },
+ "BUILTIN_DOC_ID_SET": {
+  "module": "core/builtin-files.ts",
+  "kind": "const"
+ },
+ "isBuiltinFile": {
+  "module": "core/builtin-files.ts",
+  "kind": "fn"
+ },
+ "seedLangPairs": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "builtinDocSpec": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "makeBuiltinDocs": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "resetBuiltinFile": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "resetAllBuiltinDocs": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "seedFingerprint": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "LEGACY_BUNDLED_SEED_FINGERPRINTS": {
+  "module": "documents/builtin.ts",
+  "kind": "const"
+ },
+ "LEGACY_BUNDLED_SLOT_ORDER": {
+  "module": "documents/builtin.ts",
+  "kind": "const"
+ },
+ "LEGACY_BUNDLED_NAMES": {
+  "module": "documents/builtin.ts",
+  "kind": "const"
+ },
+ "legacyBundledLayoutMatches": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "legacyBundledKind": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "legacyBundledIndexes": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "sanitizeUserFile": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "normalizeFilesWithBuiltins": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "migrateBundledSeedDocs": {
+  "module": "documents/builtin.ts",
+  "kind": "fn"
+ },
+ "persistentUserFiles": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "userFileCount": {
+  "module": "core/builtin-files.ts",
+  "kind": "fn"
+ },
+ "setLang": {
+  "module": "ui/language.ts",
+  "kind": "fn"
+ },
+ "openMenuEl": {
+  "module": "ui/menubar.ts",
+  "kind": "let",
+  "setter": "setOpenMenuEl"
+ },
+ "tbActiveSet": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbPlacement": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbBar": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "const"
+ },
+ "tbTip": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "const"
+ },
+ "tbMore": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "const"
+ },
+ "EKD_ICONS": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "const"
+ },
+ "ekdIcon": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "TB_CATALOG": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "const"
+ },
+ "TB_DEFAULT_ITEMS": {
+  "module": "core/settings-schema.ts",
+  "kind": "const"
+ },
+ "TB_TOOL_IDS": {
+  "module": "core/settings-schema.ts",
+  "kind": "const"
+ },
+ "tbOverflowIds": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "let"
+ },
+ "tbLayoutW": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "let"
+ },
+ "tbLayoutRAF": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "let"
+ },
+ "normalizeToolbarItems": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "tbTool": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbVisible": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowTimer": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "let"
+ },
+ "tbOverflowParts": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowOpen": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowHide": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowPlace": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowShow": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbOverflowLater": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbMoreHide": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbCurrentRaw": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbParagraphName": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbBuild": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbLayout": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbPositionNow": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbSync": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbUpdateParagraphLabel": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbNativeHistoryContext": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbUpdateHistory": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbRunHistory": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbUpdateActive": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbTipShow": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbAppendMenuItem": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbPopupPlace": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbParagraphShow": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "toolbarCustomizerHTML": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "showToolbarCustomizer": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "cmdToolbar": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "fn"
+ },
+ "tbLastPointer": {
+  "module": "ui/format-toolbar.ts",
+  "kind": "let"
+ },
+ "buildMenubar": {
+  "module": "ui/menubar.ts",
+  "kind": "fn"
+ },
+ "toggleMenu": {
+  "module": "ui/menubar.ts",
+  "kind": "fn"
+ },
+ "closeMenus": {
+  "module": "ui/menubar.ts",
+  "kind": "fn"
+ },
+ "SIDEBAR_TABS": {
+  "module": "ui/sidebar.ts",
+  "kind": "const"
+ },
+ "syncSidebarTabState": {
+  "module": "ui/sidebar.ts",
+  "kind": "fn"
+ },
+ "switchTab": {
+  "module": "ui/sidebar.ts",
+  "kind": "fn"
+ },
+ "qoState": {
+  "module": "ui/quick-open.ts",
+  "kind": "const"
+ },
+ "qoRank": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoEl": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoClose": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoOpen": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoRefresh": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoNav": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "qoPick": {
+  "module": "ui/quick-open.ts",
+  "kind": "fn"
+ },
+ "fsState": {
+  "module": "ui/search-pane.ts",
+  "kind": "const"
+ },
+ "fsSearch": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "fsExcerpt": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "fsSnapshot": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "fsRun": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "fsRenderResults": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "fsJump": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "renderSearchPane": {
+  "module": "ui/search-pane.ts",
+  "kind": "fn"
+ },
+ "openGlobalSearch": {
+  "module": "ui/sidebar.ts",
+  "kind": "fn"
+ },
+ "renderSidebar": {
+  "module": "ui/sidebar.ts",
+  "kind": "fn"
+ },
+ "olState": {
+  "module": "ui/outline.ts",
+  "kind": "const"
+ },
+ "olFoldSet": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olFilter": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olScanHeads": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "olFindHead": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "olTwThesisNumbers": {
+  "module": "markdown/headings.ts",
+  "kind": "fn"
+ },
+ "olOutlineLabels": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olSubtree": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olVisible": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "renderOutlinePane": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olNavigateHeading": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olRenderList": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olActive": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olSyncCur": {
+  "module": "ui/outline.ts",
+  "kind": "fn"
+ },
+ "olScrollTick": {
+  "module": "ui/outline.ts",
+  "kind": "let"
+ },
+ "stripMD": {
+  "module": "ui/word-count.ts",
+  "kind": "fn"
+ },
+ "cntText": {
+  "module": "ui/word-count.ts",
+  "kind": "fn"
+ },
+ "updateCounts": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "selCountOn": {
+  "module": "ui/statusbar.ts",
+  "kind": "let"
+ },
+ "selCountTimer": {
+  "module": "ui/statusbar.ts",
+  "kind": "let"
+ },
+ "selCountSync": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "updateBlockInfo": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "updateTitle": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "markDirty": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "markSaved": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "markSavedState": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "scheduleUI": {
+  "module": "ui/statusbar.ts",
+  "kind": "fn"
+ },
+ "LS_KEY": {
+  "module": "storage/workspace.ts",
+  "kind": "const"
+ },
+ "FS_OK": {
+  "module": "storage/workspace.ts",
+  "kind": "const"
+ },
+ "dirHandle": {
+  "module": "storage/workspace.ts",
+  "kind": "let",
+  "setter": "setDirHandle"
+ },
+ "idbOpen": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "idbSet": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "idbGet": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "isRevtexDocumentSettingKey": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "persistentSettingsSnapshot": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "applyPersistentSettings": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "snapshotData": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "saveSequence": {
+  "module": "storage/workspace.ts",
+  "kind": "let"
+ },
+ "editSequence": {
+  "module": "storage/workspace.ts",
+  "kind": "let"
+ },
+ "saveNeeded": {
+  "module": "storage/workspace.ts",
+  "kind": "let",
+  "setter": "setSaveNeeded"
+ },
+ "lastSaveTime": {
+  "module": "storage/workspace.ts",
+  "kind": "let"
+ },
+ "composingHost": {
+  "module": "storage/workspace.ts",
+  "kind": "let"
+ },
+ "saveNotice": {
+  "module": "storage/workspace.ts",
+  "kind": "let"
+ },
+ "clearSaveNotice": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "notifySave": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "saveComposing": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "savingStatus": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "saveIsCurrent": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "serialWriter": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "writeStorage": {
+  "module": "storage/workspace.ts",
+  "kind": "const"
+ },
+ "writeFolder": {
+  "module": "storage/workspace.ts",
+  "kind": "const"
+ },
+ "persist": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "restore": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "saveNow": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "commitCurrent": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "safeName": {
+  "module": "core/settings-schema.ts",
+  "kind": "const"
+ },
+ "folderPermOK": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "readPermOK": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "ensureReadPerm": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "writeFolderFile": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "syncToFolder": {
+  "module": "storage/workspace.ts",
+  "kind": "fn"
+ },
+ "linkFolder": {
+  "module": "documents/linked-folder.ts",
+  "kind": "fn"
+ },
+ "unlinkFolder": {
+  "module": "documents/linked-folder.ts",
+  "kind": "fn"
+ },
+ "loadFromFolder": {
+  "module": "documents/linked-folder.ts",
+  "kind": "fn"
+ },
+ "imgURLCache": {
+  "module": "images/image-state.ts",
+  "kind": "const"
+ },
+ "findFolderFile": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "brokenImgs": {
+  "module": "images/resolve.ts",
+  "kind": "const"
+ },
+ "resolveImgFromFolder": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "markImgOK": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "markImgBroken": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "missingImagePage": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "collectUnresolvedLocalImages": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "unresolvedLocalImages": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "missingImageGroups": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "showMissingImageList": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "updateImgFixBar": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "reResolveBrokenImgs": {
+  "module": "images/resolve.ts",
+  "kind": "fn"
+ },
+ "pdfImgFiles": {
+  "module": "images/pdf-sources.ts",
+  "kind": "let"
+ },
+ "pdfImgPickResolve": {
+  "module": "images/pdf-sources.ts",
+  "kind": "let"
+ },
+ "findPickedFile": {
+  "module": "images/pdf-sources.ts",
+  "kind": "fn"
+ },
+ "pickPdfImgFallback": {
+  "module": "images/pdf-sources.ts",
+  "kind": "fn"
+ },
+ "askPdfImgDir": {
+  "module": "images/pdf-sources.ts",
+  "kind": "fn"
+ },
+ "imgDirHandle": {
+  "module": "images/image-state.ts",
+  "kind": "let",
+  "setter": "setImgDirHandle"
+ },
+ "cleanImageSubfolder": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "ensureImageSubfolder": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "cleanImageLinkPrefix": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "imageLinkJoin": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "pickedImageMarkdownPath": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "storageImageLogicalPath": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "pickImgDir": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "saveImageBlob": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "insertImageMD": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "handleImageFiles": {
+  "module": "images/insert.ts",
+  "kind": "fn"
+ },
+ "USER_FONT_DEFAULTS": {
+  "module": "ui/preferences.ts",
+  "kind": "const"
+ },
+ "USER_FONT_RANGES": {
+  "module": "ui/preferences.ts",
+  "kind": "const"
+ },
+ "USER_FONT_SLOTS": {
+  "module": "core/settings-schema.ts",
+  "kind": "const"
+ },
+ "USER_FONT_TARGETS": {
+  "module": "ui/preferences.ts",
+  "kind": "const"
+ },
+ "USER_FONT_KEYS": {
+  "module": "core/settings-schema.ts",
+  "kind": "const"
+ },
+ "emptyUserFonts": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "cleanFontSetting": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "normalizeUserFonts": {
+  "module": "core/settings-schema.ts",
+  "kind": "fn"
+ },
+ "userFontSlot": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "cssFontName": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "cssFontString": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "ensureUserFontRoutingStyle": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "userFontTargetStack": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "applyUserFonts": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "FONT_CANDIDATES": {
+  "module": "ui/preferences.ts",
+  "kind": "const"
+ },
+ "_fontListCache": {
+  "module": "ui/preferences.ts",
+  "kind": "let"
+ },
+ "availableFontList": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "applyTwThesisLogo": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "importTwThesisLogo": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "texGlobal": {
+  "module": "ui/preferences.ts",
+  "kind": "fn"
+ },
+ "exportBackup": {
+  "module": "documents/backup.ts",
+  "kind": "fn"
+ },
+ "importBackup": {
+  "module": "documents/backup.ts",
+  "kind": "fn"
+ },
+ "factoryReset": {
+  "module": "documents/backup.ts",
+  "kind": "fn"
+ },
+ "switchFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "newFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "renameFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "deleteFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "closeFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "doCloseFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "readMarkdownFileExact": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "openFile": {
+  "module": "documents/files.ts",
+  "kind": "fn"
+ },
+ "download": {
+  "module": "core/download.ts",
+  "kind": "fn"
+ },
+ "caUsedPkgs": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "caTexDoc": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "exportTex": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "exportMD": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "MD_EXPORT_CSS": {
+  "module": "export/tex.ts",
+  "kind": "const"
+ },
+ "exportHTML": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "fileToDataURL": {
+  "module": "export/html.ts",
+  "kind": "fn"
+ },
+ "imgSrcToDataURL": {
+  "module": "export/html.ts",
+  "kind": "fn"
+ },
+ "exportHTMLEmbedded": {
+  "module": "export/html.ts",
+  "kind": "fn"
+ },
+ "srcLineMeta": {
+  "module": "source/mirror.ts",
+  "kind": "let"
+ },
+ "srcDecorRaf": {
+  "module": "source/mirror.ts",
+  "kind": "let"
+ },
+ "srcMeasureRaf": {
+  "module": "source/mirror.ts",
+  "kind": "let"
+ },
+ "SRC_SYNTAX_KINDS": {
+  "module": "source/mirror.ts",
+  "kind": "const"
+ },
+ "srcPushToken": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcInlineTokens": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcLineTokens": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcCssHighlightsAvailable": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcLineIndexAtOffset": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcSyncScroll": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcLayoutTrackRaf": {
+  "module": "source/mirror.ts",
+  "kind": "let"
+ },
+ "srcLayoutTrackUntil": {
+  "module": "source/mirror.ts",
+  "kind": "let"
+ },
+ "srcMirrorLayoutWidth": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcSyncMirrorGeometry": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcTrackLayout": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcUpdateActiveLine": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcMeasureGutter": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcRenderDecorations": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcScheduleDecorations": {
+  "module": "source/mirror.ts",
+  "kind": "fn"
+ },
+ "srcDomPointForOffset": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcVisualYForOffset": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcJumpToOffset": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcFindHeadingOffset": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcBlockStarts": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcOffsetToBlock": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcBlockGlobalOffset": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcAnchorRatio": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRangeRectAt": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRectViewportRatio": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRawLocalFromDomPoint": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcCaretPointAt": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRenderedViewportAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRenderedFocusAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcCaptureRenderedSwitchAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcResolveRenderedAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcSourceViewportAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcSourceFocusAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcScrollRenderedAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcScrollSelectionToRatio": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRestoreSeq": {
+  "module": "source/source-view.ts",
+  "kind": "let"
+ },
+ "srcRestoreRenderedAnchor": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcHistoryFile": {
+  "module": "source/source-view.ts",
+  "kind": "let"
+ },
+ "srcAdoptHistoryFile": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "cmdSrcMode": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcNativeHistoryInputSeq": {
+  "module": "source/source-view.ts",
+  "kind": "let"
+ },
+ "srcNativeHistoryTarget": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "srcRunNativeHistory": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "SRC_SAFE_SIGS": {
+  "module": "source/source-view.ts",
+  "kind": "const"
+ },
+ "cmdJumpToSelection": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "ekdNarrowSync": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "cmdSidebar": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "cmdFocusMode": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "cmdTypewriter": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "cmdMdMetaPilot": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "PAPER": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS_PRINT": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS_DIGITAL_COMPACT": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS_DIGITAL_BOOK": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS_DIGITAL": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS2_PRINT": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "TW_THESIS2_REFERENCE_PROFILE_CP87": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "paperGeom": {
+  "module": "layout/geometry.ts",
+  "kind": "const"
+ },
+ "paperTimer": {
+  "module": "layout/schedule.ts",
+  "kind": "let"
+ },
+ "mmPxCache": {
+  "module": "layout/geometry.ts",
+  "kind": "let"
+ },
+ "printLayout": {
+  "module": "layout/geometry.ts",
+  "kind": "let",
+  "setter": "setPrintLayout"
+ },
+ "mmPx": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "inPaperMode": {
+  "module": "core/state.ts",
+  "kind": "const"
+ },
+ "twthesisRawBlockIsZeroInk": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "twthesisInkBounds": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "twthesisActualPageOf": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "paginateTwThesisTocRows": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "schedulePaginate": {
+  "module": "layout/schedule.ts",
+  "kind": "fn"
+ },
+ "paperGapClipPolygon": {
+  "module": "thesis/page-flow.ts",
+  "kind": "fn"
+ },
+ "clearPaperFlowArtifacts": {
+  "module": "thesis/page-flow.ts",
+  "kind": "fn"
+ },
+ "paperClipFlowGaps": {
+  "module": "thesis/page-flow.ts",
+  "kind": "fn"
+ },
+ "clearPaper": {
+  "module": "thesis/page-flow.ts",
+  "kind": "fn"
+ },
+ "twthesisHeadings": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "toAlpha": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "decorateTwThesis": {
+  "module": "editor/decorate-thesis.ts",
+  "kind": "fn"
+ },
+ "twthesisNavId": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisNavBindTarget": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisNavTarget": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisNavPreferredScrollTarget": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisNavHitTimer": {
+  "module": "thesis/contents.ts",
+  "kind": "let"
+ },
+ "twthesisNavigate": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisNavPageLink": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "buildTwThesisTocSkeleton": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "fillTwThesisToc": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisCaptions": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "twthesisCapText": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "buildTwThesisListSkeleton": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "fillTwThesisList": {
+  "module": "thesis/contents.ts",
+  "kind": "fn"
+ },
+ "fitWidePaperTables": {
+  "module": "thesis/table-fit.ts",
+  "kind": "fn"
+ },
+ "clearPaperTableFits": {
+  "module": "thesis/table-fit.ts",
+  "kind": "fn"
+ },
+ "fitSinglePagePaperTables": {
+  "module": "thesis/table-fit.ts",
+  "kind": "fn"
+ },
+ "paperLineSplitHost": {
+  "module": "thesis/split-tall.ts",
+  "kind": "fn"
+ },
+ "paperHasHardUnsplitContent": {
+  "module": "thesis/split-tall.ts",
+  "kind": "fn"
+ },
+ "paperIsAtomicInline": {
+  "module": "thesis/split-tall.ts",
+  "kind": "fn"
+ },
+ "toRoman": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "twthesisCoverLastPage": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "twthesisPageLabels": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "twthesis2PageLabels": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "TW_THESIS_REF_RE": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "const"
+ },
+ "twthesisOpenright": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "twthesisSheetMeta": {
+  "module": "thesis/page-numbers.ts",
+  "kind": "fn"
+ },
+ "pgthPush": {
+  "module": "thesis/repeated-headers.ts",
+  "kind": "fn"
+ },
+ "pgthPages": {
+  "module": "thesis/repeated-headers.ts",
+  "kind": "fn"
+ },
+ "pgthClone": {
+  "module": "thesis/repeated-headers.ts",
+  "kind": "fn"
+ },
+ "pgthRender": {
+  "module": "thesis/repeated-headers.ts",
+  "kind": "fn"
+ },
+ "paginateTableRows": {
+  "module": "thesis/repeated-headers.ts",
+  "kind": "fn"
+ },
+ "beforePrintAligned": {
+  "module": "pdf/print-guard.ts",
+  "kind": "let"
+ },
+ "vectorPrintFrame": {
+  "module": "pdf/vector.ts",
+  "kind": "let",
+  "setter": "setVectorPrintFrame"
+ },
+ "vectorPrintCleanupTimer": {
+  "module": "pdf/vector.ts",
+  "kind": "let",
+  "setter": "setVectorPrintCleanupTimer"
+ },
+ "twthesisChineseDigitalTransparentPdf": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "vectorPdfRootClasses": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "vectorPdfPageLayout": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "PDF_MISSING_IMAGE_SVG": {
+  "module": "pdf/page-clone.ts",
+  "kind": "const"
+ },
+ "waitPdfImageReady": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "preparePdfSourceImages": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "setVectorImagePlaceholder": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfNavPageIndex": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfNavNodes": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfNavTargetPage": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfNavSourcePage": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "preservePdfCloneNavigation": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "collectPdfNavLinks": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "PDF_DIAG_BUILD": {
+  "module": "pdf/vector.ts",
+  "kind": "const"
+ },
+ "lastPdfDiagnostic": {
+  "module": "pdf/vector.ts",
+  "kind": "let"
+ },
+ "pdfDiagnosticSequence": {
+  "module": "pdf/vector.ts",
+  "kind": "let"
+ },
+ "pdfDiagTry": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagRect": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagNavSnapshot": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagMissingImages": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagLiveSnapshot": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagStart": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagRecord": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagPrintSnapshot": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagFailure": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "pdfDiagnosticFilename": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "downloadPdfDiagnosticReport": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "copyPdfDiagnosticSummary": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "showPdfDiagnosticDialog": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "showLastPdfDiagnostic": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "validateVectorPrintLinks": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "vectorPrintPageHTML": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "buildVectorPrintHTML": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "waitVectorPrintReady": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "validateVectorPrintDocument": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "cleanupVectorPrintFrame": {
+  "module": "pdf/vector.ts",
+  "kind": "fn"
+ },
+ "raf2": {
+  "module": "pdf/common.ts",
+  "kind": "const"
+ },
+ "exportPDFRaster": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "pdfPlaceholders": {
+  "module": "pdf/common.ts",
+  "kind": "let",
+  "setter": "setPdfPlaceholders"
+ },
+ "collectImgJobs": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "pdfTmpURLs": {
+  "module": "pdf/raster.ts",
+  "kind": "let"
+ },
+ "fileToBitmap": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "imgToBitmap": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "PDF_BLANK_PX": {
+  "module": "pdf/common.ts",
+  "kind": "const"
+ },
+ "PDF_RASTER_SENTINEL": {
+  "module": "pdf/common.ts",
+  "kind": "const"
+ },
+ "appendPdfRasterSentinel": {
+  "module": "pdf/common.ts",
+  "kind": "fn"
+ },
+ "buildPdfCSS": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "buildEditorCloneHTML": {
+  "module": "pdf/raster.ts",
+  "kind": "fn"
+ },
+ "pdfFrozenCounterLabels": {
+  "module": "pdf/page-clone.ts",
+  "kind": "let",
+  "setter": "setPdfFrozenCounterLabels"
+ },
+ "pdfUpperAlpha": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "buildPdfCounterLabelMap": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "freezePdfCloneCounters": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfCounterStateBefore": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn",
+  "setter": "overridePdfCounterStateBefore"
+ },
+ "neutralizePdfCloneImages": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "preservePdfCloneImages": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "preservePdfCloneDirectChildGeometry": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "preservePdfCloneTables": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pgthPageExportHTML": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "buildPdfPageBundle": {
+  "module": "pdf/page-clone.ts",
+  "kind": "fn"
+ },
+ "pdfRasterPngDrawable": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "disposePdfRasterDrawable": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "rasterizeSvgMainRealm": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "rasterizeSvgIsolated": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "canvasHasPdfSentinel": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "clearPdfSentinel": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "canvasInkCount": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "renderPageJpeg": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "pdfNum": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "normalizePdfNavAnnotations": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "buildPDF": {
+  "module": "pdf/raster-writer.ts",
+  "kind": "fn"
+ },
+ "downloadBlob": {
+  "module": "pdf/common.ts",
+  "kind": "fn"
+ },
+ "peIndex": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setPeIndex"
+ },
+ "peOriginal": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setPeOriginal"
+ },
+ "peCaretRAF": {
+  "module": "thesis/page-edit.ts",
+  "kind": "let"
+ },
+ "peContext": {
+  "module": "core/edit-state.ts",
+  "kind": "let",
+  "setter": "setPeContext"
+ },
+ "pePanel": {
+  "module": "editor/edit-session.ts",
+  "kind": "const"
+ },
+ "paperEditContextValid": {
+  "module": "core/edit-state.ts",
+  "kind": "fn"
+ },
+ "paperEditCloseStale": {
+  "module": "editor/edit-session.ts",
+  "kind": "fn"
+ },
+ "editContextInvalidateForMount": {
+  "module": "editor/edit-session.ts",
+  "kind": "fn"
+ },
+ "pePageCaret": {
+  "module": "editor/edit-session.ts",
+  "kind": "const"
+ },
+ "hidePaperPageCaret": {
+  "module": "editor/edit-session.ts",
+  "kind": "fn"
+ },
+ "paperRawToVisible": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperTextPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperVisibleTextNodes": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperLiteralRawToDomPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperLiteralDomToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMathInnerBounds": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMathApproxPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMathApproxRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperNestedTokenBases": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperTokenDomIndex": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMappedTopTokens": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMappedPlainNodesBetween": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMappedRawToDomPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperMappedDomToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperHeadingProjection": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperCaptionProjection": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperFenceProjection": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperSpecialRawToDomPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperSpecialDomToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperTopRenderTokens": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperBoundaryPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperPlainNodesBetween": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperRawToDomPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperCaretRect": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "updatePaperPageCaret": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "schedulePaperPageCaret": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "setPaperEditCaret": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "paperClientPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperEditBlank": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "updatePaperDeleteButton": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "autosizePe": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "livePaperEdit": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "commitPaperEdit": {
+  "module": "thesis/page-edit.ts",
+  "kind": "const"
+ },
+ "paperCodeTokenInfo": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperCodeRawToDomPoint": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperCodeDomToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperStyleInnerBounds": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "paperPointToRaw": {
+  "module": "editor/rendered-mapping.ts",
+  "kind": "fn"
+ },
+ "THEME_SUN": {
+  "module": "ui/theme.ts",
+  "kind": "const"
+ },
+ "THEME_MOON": {
+  "module": "ui/theme.ts",
+  "kind": "const"
+ },
+ "setTwThesisChineseVariant": {
+  "module": "ui/theme.ts",
+  "kind": "fn"
+ },
+ "setTwThesisVariant": {
+  "module": "ui/theme.ts",
+  "kind": "fn"
+ },
+ "setTwThesisEnglishVariant": {
+  "module": "ui/theme.ts",
+  "kind": "fn"
+ },
+ "VZ": {
+  "module": "layout/zoom.ts",
+  "kind": "const"
+ },
+ "vzNorm": {
+  "module": "layout/zoom.ts",
+  "kind": "const"
+ },
+ "viewZoomSuspendDepth": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "viewZoomFactor": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "renderedViewCenterTargetX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "renderedViewCenterContent": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "renderedViewCenterLockEligible": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "centerRenderedViewX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "viewZoomCenterRAF": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "viewZoomCenterForce": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "scheduleRenderedViewCenterX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "paperViewCenterTargetX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "paperViewCenterLockEligible": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "centerPaperViewX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "schedulePaperViewCenterX": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "syncViewZoomGeometry": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "suspendViewZoomForLayout": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "restoreViewZoomAfterLayout": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "viewZoomLabel": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "setViewZoom": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "viewZoom": {
+  "module": "layout/zoom.ts",
+  "kind": "fn"
+ },
+ "vzWheelAccum": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "vzWheelSign": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "vzWheelAt": {
+  "module": "layout/zoom.ts",
+  "kind": "let"
+ },
+ "FZ": {
+  "module": "ui/font-size.ts",
+  "kind": "const"
+ },
+ "fzClamp": {
+  "module": "ui/font-size.ts",
+  "kind": "const"
+ },
+ "fzCat": {
+  "module": "ui/font-size.ts",
+  "kind": "const"
+ },
+ "fzLabel": {
+  "module": "ui/font-size.ts",
+  "kind": "fn"
+ },
+ "applyFontZoom": {
+  "module": "ui/font-size.ts",
+  "kind": "fn"
+ },
+ "fontZoom": {
+  "module": "ui/font-size.ts",
+  "kind": "fn"
+ },
+ "cmdWidePage": {
+  "module": "ui/font-size.ts",
+  "kind": "fn"
+ },
+ "showModal": {
+  "module": "widgets/modal.ts",
+  "kind": "fn"
+ },
+ "hideModal": {
+  "module": "widgets/modal.ts",
+  "kind": "fn"
+ },
+ "CP139_UI_SYSTEM": {
+  "module": "ui/dialogs.ts",
+  "kind": "const"
+ },
+ "CP141_DOCUMENTATION_SYSTEM": {
+  "module": "ui/dialogs.ts",
+  "kind": "const"
+ },
+ "CP142_RAW_INTEGRITY_SCOPE": {
+  "module": "ui/dialogs.ts",
+  "kind": "const"
+ },
+ "APP_VERSION": {
+  "module": "core/app-info.ts",
+  "kind": "const"
+ },
+ "APP_CHECKPOINT": {
+  "module": "core/app-info.ts",
+  "kind": "const"
+ },
+ "APP_BUILD": {
+  "module": "core/app-info.ts",
+  "kind": "const"
+ },
+ "VERSION_HISTORY": {
+  "module": "ui/dialogs.ts",
+  "kind": "const"
+ },
+ "showVersionInfo": {
+  "module": "ui/dialogs.ts",
+  "kind": "fn"
+ },
+ "showAbout": {
+  "module": "ui/dialogs.ts",
+  "kind": "fn"
+ },
+ "SHORTCUT_PLATFORM_LABELS": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "const"
+ },
+ "SHORTCUT_CODE_LABELS": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "const"
+ },
+ "SHORTCUT_DISPLAY_SIGS": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "const"
+ },
+ "shortcutPlatform": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "let"
+ },
+ "shortcutSigListFor": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutCodeLabel": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutSigLabel": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutKeysForCommand": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutKbdHTML": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutContextRows": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "shortcutReferenceBody": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "renderShortcutReference": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "showShortcuts": {
+  "module": "ui/shortcut-reference.ts",
+  "kind": "fn"
+ },
+ "SEED_WELCOME": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_MANUAL": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_NOTES": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_WELCOME_EN": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_MANUAL_EN": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_TW_THESIS": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "SEED_TW_THESIS_EN": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "LEGACY_SEED_TW_THESIS2": {
+  "module": "documents/seeds.ts",
+  "kind": "const"
+ },
+ "REVTEX_JOURNALS": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "const"
+ },
+ "REVTEX_ENUMS": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "const"
+ },
+ "REVTEX_DEFAULTS": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "const"
+ },
+ "REVTEX_PAPER_MM": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "const"
+ },
+ "isRevtexTheme": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexEnum": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexModeFontSize": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexLegacyUnsafeLargeTypeGrid": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "normalizeRevtexSettings": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexClassOptions": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexClassOptionsLegacy": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexPaperSizeMM": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "paperPageWidthMM": {
+  "module": "layout/page-size.ts",
+  "kind": "fn"
+ },
+ "paperPageHeightMM": {
+  "module": "layout/page-size.ts",
+  "kind": "fn"
+ },
+ "paperPageWidthPt": {
+  "module": "layout/page-size.ts",
+  "kind": "fn"
+ },
+ "paperPageHeightPt": {
+  "module": "layout/page-size.ts",
+  "kind": "fn"
+ },
+ "paperCssPageSize": {
+  "module": "layout/page-size.ts",
+  "kind": "fn"
+ },
+ "revtexPaperGeom": {
+  "module": "layout/geometry.ts",
+  "kind": "fn"
+ },
+ "revtexFence": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexFieldKey": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexParseFrontmatter": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexBibEntries": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexCitationIndex": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "let"
+ },
+ "revtexCurrentBib": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "let"
+ },
+ "revtexPrimeDocument": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexCitationKeys": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexAuthorYearLabel": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexCitationHTML": {
+  "module": "markdown/revtex/blocks.ts",
+  "kind": "fn"
+ },
+ "revtexRenderInner": {
+  "module": "markdown/revtex/render.ts",
+  "kind": "fn"
+ },
+ "revtexRenderBibliography": {
+  "module": "markdown/revtex/render.ts",
+  "kind": "fn"
+ },
+ "decorateRevtex": {
+  "module": "editor/mount.ts",
+  "kind": "fn"
+ },
+ "revtexOptionHTML": {
+  "module": "thesis/revtex/theme.ts",
+  "kind": "fn"
+ },
+ "REVTEX_JOURNAL_NOTES": {
+  "module": "thesis/revtex/theme.ts",
+  "kind": "const"
+ },
+ "revtexJournalLabel": {
+  "module": "thesis/revtex/theme.ts",
+  "kind": "fn"
+ },
+ "revtexEffectiveSides": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexModeLabel": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexColumnsLabel": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "revtexSidesLabel": {
+  "module": "thesis/revtex/theme.ts",
+  "kind": "fn"
+ },
+ "revtexPresetKey": {
+  "module": "thesis/revtex/theme.ts",
+  "kind": "fn"
+ },
+ "revtexPreviewFont": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexPreviewRatio": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexMiniCitation": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexMiniPage": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexPreviewPagesHTML": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexPrefsPage": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexSyncPreferenceControls": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexUpdatePreferencesUI": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "revtexPreferencesNeedsRemount": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "let"
+ },
+ "revtexRefreshPreferences": {
+  "module": "ui/revtex-preferences.ts",
+  "kind": "fn"
+ },
+ "cp171MainTexOut": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "revtexTexDocument": {
+  "module": "export/tex.ts",
+  "kind": "fn"
+ },
+ "SEED_REVTEX": {
+  "module": "core/builtin-files.ts",
+  "kind": "const"
+ },
+ "cp190ProtectedInlineRanges": {
+  "module": "markdown/containers/parse.ts",
+  "kind": "fn"
+ },
+ "cp190ProseReplace": {
+  "module": "markdown/containers/parse.ts",
+  "kind": "fn"
+ },
+ "cp190ReserveStash": {
+  "module": "markdown/containers/parse.ts",
+  "kind": "fn"
+ },
+ "cp190StashNext": {
+  "module": "markdown/containers/parse.ts",
+  "kind": "fn"
+ },
+ "cpEN": {
+  "module": "journal/emit.ts",
+  "kind": "fn"
+ },
+ "onEdited": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "inlineMD": {
+  "module": "markdown/composite-containers.ts",
+  "kind": "fn"
+ },
+ "renderBlockHTML": {
+  "module": "markdown/render.ts",
+  "kind": "fn"
+ },
+ "mountDoc": {
+  "module": "editor/mount.ts",
+  "kind": "fn"
+ },
+ "applyTheme": {
+  "module": "ui/mode.ts",
+  "kind": "fn"
+ },
+ "setTheme": {
+  "module": "ui/mode.ts",
+  "kind": "fn"
+ },
+ "applyThemeFromSettings": {
+  "module": "ui/mode.ts",
+  "kind": "fn"
+ },
+ "showPrefs": {
+  "module": "ui/markdown-profile.ts",
+  "kind": "fn"
+ },
+ "revtexRenderFrontmatter": {
+  "module": "markdown/revtex/render.ts",
+  "kind": "fn"
+ },
+ "paginatePaper": {
+  "module": "thesis/revtex/pages.ts",
+  "kind": "fn"
+ },
+ "revtexApplyThemeProfile": {
+  "module": "thesis/revtex/pages.ts",
+  "kind": "fn"
+ },
+ "positionPePanel": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "openPaperEdit": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "paperEditSyncFromTextarea": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "finishPaperEdit": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "handleStructuredEditEnter": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "structuredBoundaryDelete": {
+  "module": "editor/structured-edit.ts",
+  "kind": "fn"
+ },
+ "handleEnter": {
+  "module": "input/keyboard.ts",
+  "kind": "fn"
+ },
+ "handleBackspace": {
+  "module": "input/keyboard.ts",
+  "kind": "fn"
+ },
+ "listCompatApply": {
+  "module": "editor/list-compat.ts",
+  "kind": "fn"
+ },
+ "activate": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "deactivate": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "rerender": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "insertBlockAfter": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "removeBlockAt": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "onSelectionChange": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "runInlineTransform": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "cmdCopyMD": {
+  "module": "commands/rendered-format.ts",
+  "kind": "fn"
+ },
+ "caSourceForCopy": {
+  "module": "commands/copy-as.ts",
+  "kind": "fn"
+ },
+ "srcRenderedPointRect": {
+  "module": "source/source-view.ts",
+  "kind": "fn"
+ },
+ "deletePaperEditBlock": {
+  "module": "thesis/page-edit.ts",
+  "kind": "fn"
+ },
+ "exitTableEdit": {
+  "module": "tables/exact-table.ts",
+  "kind": "fn"
+ },
+ "commitMathEdit": {
+  "module": "editor/block-lifecycle.ts",
+  "kind": "fn"
+ },
+ "rawIntegrityRepairForFile": {
+  "module": "document/raw-integrity.ts",
+  "kind": "fn"
+ },
+ "blockType": {
+  "module": "markdown/smart-typography.ts",
+  "kind": "fn"
+ },
+ "enterTableEdit": {
+  "module": "tables/exact-table.ts",
+  "kind": "fn"
+ },
+ "syncTableFromDOM": {
+  "module": "tables/exact-table.ts",
+  "kind": "fn"
+ },
+ "rebuildTableEdit": {
+  "module": "tables/exact-table.ts",
+  "kind": "fn"
+ },
+ "twTableAt": {
+  "module": "tables/exact-table.ts",
+  "kind": "fn"
+ },
+ "splitTallBlock": {
+  "module": "thesis/split-tall.ts",
+  "kind": "fn"
+ },
+ "revtexEffectiveColumns": {
+  "module": "markdown/revtex/options.ts",
+  "kind": "fn"
+ },
+ "exportPDFVector": {
+  "module": "pdf/revtex-print.ts",
+  "kind": "fn"
+ },
+ "exportPDF": {
+  "module": "journal/pdf-export.ts",
+  "kind": "fn"
+ },
+ "toggleDark": {
+  "module": "ui/mode.ts",
+  "kind": "fn"
+ },
+ "menuDefs": {
+  "module": "ui/mode.ts",
+  "kind": "fn"
+ }
+}

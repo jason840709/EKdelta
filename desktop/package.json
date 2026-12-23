@@ -1,8 +1,8 @@
 {
   "name": "ekdeta-desktop",
   "productName": "EKdelta Desktop",
-  "version": "1.2.8",
-  "description": "EKdelta Desktop: Markdown research writing, Taiwan thesis, and REVTeX desktop app",
+  "version": "2.0.1",
+  "description": "EKdelta Desktop：Markdown 研究寫作與論文排版的桌面應用程式",
   "main": "src/main.js",
   "author": "Jason Chen",
   "license": "MIT",
@@ -12,27 +12,25 @@
     "start:dev": "electron . --dev",
     "dist": "electron-builder --publish never",
     "dist:dir": "electron-builder --dir --publish never",
-    "footprint": "bash scripts/footprint.sh",
     "dist:mac": "electron-builder --mac dmg zip --publish never",
     "dist:pkg": "electron-builder --mac pkg --publish never",
     "dist:mac:arm64": "electron-builder --mac dmg zip pkg --arm64 --publish never",
     "dist:mac:x64": "electron-builder --mac dmg zip pkg --x64 --publish never",
     "dist:mac:universal": "electron-builder --mac dmg zip pkg --universal --publish never",
-    "sync:html": "node sync_app_html.js",
-    "prestart": "npm run sync:html",
-    "prestart:dev": "npm run sync:html",
-    "predist": "npm run sync:html",
-    "predist:dir": "npm run sync:html",
-    "predist:mac": "npm run sync:html",
-    "predist:pkg": "npm run sync:html",
-    "predist:mac:arm64": "npm run sync:html",
-    "predist:mac:x64": "npm run sync:html",
-    "predist:mac:universal": "npm run sync:html",
-    "dist:win:x64": "electron-builder --win nsis zip --x64 --publish never"
+    "build:page": "npm --prefix .. run build",
+    "prestart": "npm run build:page",
+    "prestart:dev": "npm run build:page",
+    "predist": "npm run build:page",
+    "predist:dir": "npm run build:page",
+    "predist:mac": "npm run build:page",
+    "predist:pkg": "npm run build:page",
+    "predist:mac:arm64": "npm run build:page",
+    "predist:mac:x64": "npm run build:page",
+    "predist:mac:universal": "npm run build:page"
   },
   "devDependencies": {
-    "electron": "33.4.11",
-    "electron-builder": "25.0.0"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "org.ekdeta.app",
@@ -43,50 +41,54 @@
     "files": [
       "src/**/*.js",
       "resources/shell.config.json",
-      "resources/default/app.html",
-      "package.json",
-      "!**/node_modules/**",
-      "!**/*.map",
-      "!**/*.ts",
-      "!**/{test,tests,__tests__,spec,example,examples,doc,docs}/**",
-      "!**/{.DS_Store,.git,.gitignore,.editorconfig,.npmrc,.eslintrc*}",
-      "!verify/**",
-      "!e2e_*.js",
-      "!dist/**"
+      "package.json"
     ],
-    "extraResources": [],
+    "extraResources": [
+      {
+        "from": "../dist/desktop",
+        "to": "app"
+      }
+    ],
     "compression": "maximum",
     "removePackageScripts": true,
     "removePackageKeywords": true,
+    "afterAllArtifactBuild": "build/compress-dmg.cjs",
     "mac": {
       "target": [
         "dmg",
         "zip",
         "pkg"
       ],
+      "icon": "resources/icons/EKdelta.icns",
       "category": "public.app-category.productivity",
-      "identity": null,
+      "identity": "-",
       "darkModeSupport": true,
-      "minimumSystemVersion": "11.0",
-      "icon": "resources/icons/EKdelta.icns"
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": false
     },
     "dmg": {
+      "format": "UDZO",
       "writeUpdateInfo": false
     },
     "win": {
+      "icon": "resources/icons/EKdelta.ico",
       "target": [
         "nsis",
         "zip"
-      ],
-      "icon": "resources/icons/EKdelta.ico",
-      "artifactName": "EKdelta-Desktop-${version}-win-${arch}.${ext}"
+      ]
     },
     "linux": {
+      "extraResources": [
+        {
+          "from": "resources/journal/linux-x64",
+          "to": "journal/linux-x64"
+        }
+      ],
+      "icon": "resources/icons/EKdelta.png",
       "target": [
         "AppImage"
       ],
-      "category": "Office",
-      "icon": "resources/icons/EKdelta.png"
+      "category": "Office"
     },
     "electronLanguages": [
       "en-US",
@@ -103,18 +105,6 @@
         "org.ekdeta.app"
       ],
       "overwriteAction": "upgrade"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "EKdelta Desktop",
-      "uninstallDisplayName": "EKdelta Desktop",
-      "deleteAppDataOnUninstall": false,
-      "runAfterFinish": true
     }
   }
 }

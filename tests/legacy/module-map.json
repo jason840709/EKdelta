@@ -1,0 +1,223 @@
+{
+ "01.js": [
+  "core/state.js",
+  "core/settings-rules.js",
+  "core/i18n.js",
+  "document/lossless-core.js",
+  "document/raw-integrity.js",
+  "document/lossless-bridge.js",
+  "document/transactions.js",
+  "document/undo-transactions.js",
+  "markdown/inline-render.js",
+  "markdown/html-sanitize.js",
+  "markdown/math-render.js",
+  "markdown/code-highlight.js",
+  "markdown/block-split.js",
+  "markdown/indent.js",
+  "markdown/structured-lines.js",
+  "markdown/list-compat.js",
+  "thesis/title-page.js",
+  "markdown/block-render.js",
+  "document/mount.js"
+ ],
+ "02.js": [
+  "editor/caret.js",
+  "editor/word-line-select.js",
+  "editor/activation.js",
+  "editor/shortcuts-early.js",
+  "editor/inline-math-edit.js",
+  "editor/inline-text-edit.js",
+  "editor/structured-edit.js",
+  "editor/image-toolbar.js",
+  "editor/footnotes.js",
+  "tables/table-model.js",
+  "tables/table-columns.js",
+  "tables/table-operations.js",
+  "tables/table-menu.js",
+  "editor/page-links.js",
+  "editor/context-menu.js",
+  "editor/keyboard.js",
+  "editor/cross-block.js",
+  "editor/input.js",
+  "editor/copy-cut.js",
+  "editor/paste.js",
+  "editor/anchors-clicks.js",
+  "editor/history.js",
+  "editor/autocomplete.js"
+ ],
+ "03.js": [
+  "commands/selection-ranges.js",
+  "commands/delimiters.js",
+  "commands/inline-commands.js",
+  "commands/rendered-format.js",
+  "commands/copy-as.js",
+  "commands/paragraph-commands.js",
+  "commands/registry.js",
+  "ui/find.js",
+  "ui/menus.js",
+  "ui/static-text.js",
+  "documents/builtin.js",
+  "ui/format-toolbar.js",
+  "ui/menubar.js",
+  "ui/quick-open.js",
+  "ui/search-pane.js",
+  "ui/outline.js",
+  "ui/statusbar.js"
+ ],
+ "04.js": [
+  "storage/workspace.js",
+  "images/resolve.js",
+  "images/pdf-sources.js",
+  "images/insert.js",
+  "ui/preferences.js",
+  "storage/backup.js",
+  "documents/files.js",
+  "export/tex.js",
+  "export/html.js",
+  "source/source-view.js",
+  "thesis/geometry.js",
+  "thesis/page-flow.js",
+  "thesis/contents.js",
+  "thesis/table-fit.js",
+  "thesis/paginate.js",
+  "thesis/page-numbers.js",
+  "thesis/repeated-headers.js",
+  "thesis/split-tall.js",
+  "pdf/print-guard.js",
+  "pdf/vector.js",
+  "pdf/print-dialog.js",
+  "pdf/raster.js",
+  "pdf/page-clone.js",
+  "pdf/raster-writer.js",
+  "thesis/page-edit.js",
+  "thesis/page-caret.js",
+  "ui/theme.js",
+  "ui/zoom.js",
+  "ui/font-size.js",
+  "ui/dialogs.js",
+  "documents/seeds.js",
+  "journal/legacy/projection.js",
+  {
+   "module": "journal/legacy/pages.js",
+   "wrapped": true
+  },
+  {
+   "module": "journal/legacy/project-zip.js",
+   "wrapped": true
+  },
+  "app/startup.js"
+ ],
+ "05.js": [
+  "thesis/audit.js"
+ ],
+ "06.js": [
+  "markdown/containers/parse.js",
+  "markdown/containers/paragraph-plans.js",
+  "markdown/containers/render.js",
+  "markdown/containers/projection.js",
+  "markdown/containers/editing.js",
+  "markdown/definitions.js",
+  "tables/exact-table.js",
+  "markdown/definition-editor.js",
+  "editor/atomic-input.js",
+  "editor/rich-clipboard.js",
+  {
+   "module": "markdown/inline-tolerance.js",
+   "wrapped": true
+  },
+  {
+   "module": "markdown/profiles.js",
+   "wrapped": true
+  },
+  {
+   "module": "markdown/smart-typography.js",
+   "wrapped": true
+  },
+  {
+   "module": "markdown/composite-containers.js",
+   "wrapped": true
+  },
+  "markdown/containers/setup.js"
+ ],
+ "07.js": [
+  "journal/legacy/calibration.js"
+ ],
+ "08.js": [
+  "journal/engine-pack.js"
+ ],
+ "09.js": [
+  "journal/pdf-export.js"
+ ],
+ "10.js": [
+  "journal/compile-queue.js"
+ ],
+ "14.js": [
+  "ui/mode.js"
+ ],
+ "15.js": [
+  "journal/kernel.js"
+ ],
+ "16.js": [
+  "journal/i18n.js"
+ ],
+ "17.js": [
+  "journal/parser.js"
+ ],
+ "18.js": [
+  "journal/emit.js"
+ ],
+ "19.js": [
+  "journal/engine.js"
+ ],
+ "21.js": [
+  "journal/live-compile.js"
+ ],
+ "22.js": [
+  "journal/split-view.js"
+ ],
+ "23.js": [
+  "journal/settings-panel.js"
+ ],
+ "24.js": [
+  "journal/document-settings.js"
+ ],
+ "25.js": [
+  "journal/paper-tools.js"
+ ],
+ "27.js": [
+  "math-input/mathlive-setup.js"
+ ],
+ "28.js": [
+  "math-input/panel.js"
+ ],
+ "29.js": [
+  "journal/locate.js"
+ ],
+ "30.js": [
+  "journal/diagnostics.js"
+ ],
+ "31.js": [
+  "journal/submission.js"
+ ],
+ "32.js": [
+  "ui/design-system.js"
+ ],
+ "33.js": [
+  "ui/color-toolbar.js"
+ ],
+ "34.js": [
+  "ui/equation-number-style.js"
+ ],
+ "35.js": [
+  "pdf/batch-engine.js"
+ ],
+ "36.js": [
+  "pdf/batch-dialog.js"
+ ],
+ "37.js": [
+  "journal/pdf-view.js"
+ ],
+ "38.js": [
+  "ui/glide.js"
+ ]
+}

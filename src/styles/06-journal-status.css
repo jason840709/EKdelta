@@ -1,0 +1,39 @@
+
+/* CP169B3: interaction restoration. Native PDF iframe is forbidden as the editing surface. */
+body.cp169b3-mode.revtex-thesis:not(.srcmode) #revtex-wysiwyg{
+  width:min(1320px,calc(100vw - 28px));max-width:none;margin:10px auto 38px;
+}
+body.cp169b3-mode.revtex-thesis:not(.srcmode) #revtex-wysiwyg>.rvx-live-pages{
+  display:grid!important;
+}
+#cp169b3-status{
+  display:inline-flex;align-items:center;gap:6px;padding:0 8px;
+  font:700 10px/1.15 var(--font-ui);white-space:nowrap;color:var(--text-muted);
+}
+#cp169b3-status::before{
+  content:"";width:7px;height:7px;border-radius:50%;background:#d08a00;
+  box-shadow:0 0 0 3px rgba(208,138,0,.13)
+}
+#cp169b3-status[data-kind="ok"]::before{background:#2fa360;box-shadow:0 0 0 3px rgba(47,163,96,.13)}
+#cp169b3-status[data-kind="error"]::before{background:#c33;box-shadow:0 0 0 3px rgba(204,51,51,.13)}
+body.cp169b3-mode .rvx-live-page{cursor:default}
+body.cp169b3-mode .rvx-live-block[data-rvx-source-index]{cursor:text}
+body.cp169b3-mode .rvx-live-block[data-rvx-source-index]:hover{
+  outline:1.5px solid rgba(40,112,238,.48);outline-offset:2px;
+}
+body.cp169b3-mode .rvx-live-block.rvx-edit-target{
+  outline:2px solid rgba(40,112,238,.8);outline-offset:2px;
+  background:rgba(40,112,238,.07);
+}
+body.cp169b3-mode #pe-panel:not(.pe-hidden){
+  box-shadow:0 16px 48px rgba(0,0,0,.3);
+}
+#cp169b3-diagnostic{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  z-index:99992;max-width:min(760px,calc(100vw - 30px));
+  padding:8px 12px;border:1px solid var(--border);border-radius:10px;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);
+  box-shadow:0 10px 32px rgba(0,0,0,.2);backdrop-filter:blur(14px);
+  font:11px/1.4 var(--font-ui);color:var(--text-muted);
+}
+#cp169b3-diagnostic[hidden]{display:none!important}

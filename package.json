@@ -1,0 +1,37 @@
+{
+  "name": "ekdelta",
+  "version": "2.0.1",
+  "private": true,
+  "description": "EKdelta：Markdown、臺灣學位論文與國際期刊寫作",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "typescript": "5.9.3"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build/build.mjs",
+    "start": "npm --prefix desktop start",
+    "check": "tsc -p . && node tools/check/layers.mjs",
+    "check:types": "tsc -p .",
+    "check:layers": "node tools/check/layers.mjs",
+    "test:unit": "node --no-warnings --test tests/unit/*.test.mjs",
+    "test:legacy": "node tests/legacy/run.mjs",
+    "test:source": "node tests/parity/run.mjs source",
+    "test:browser": "node --test tests/browser/*.test.mjs",
+    "test:desktop": "node --test tests/desktop/*.test.mjs",
+    "test:parity": "node tests/parity/run.mjs",
+    "test:operations": "node tests/parity/run.mjs operations --seeds 10 --steps 24",
+    "test:thesis": "node tests/parity/run.mjs thesis",
+    "test:print": "node tests/parity/run.mjs print",
+    "test:view": "node tests/parity/run.mjs view",
+    "test:memory": "node tests/bench/memory.mjs",
+    "test:ratio": "node tests/parity/thesis-ratio.mjs",
+    "test:safari": "node tests/webkit/thesis.mjs",
+    "test:golden": "node tests/golden/thesis.mjs",
+    "bench": "node tests/bench/run.mjs",
+    "test": "node tools/test.mjs"
+  }
+}

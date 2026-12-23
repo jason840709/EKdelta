@@ -1,0 +1,24 @@
+archive	bytes	sha256	version	license	url
+amsfonts.tar.xz	3626288	667a3407b136fceef6ddd61c3bfcb2ace64bf533eed6e629f2987671d4bd0b3f	r77677	ofl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/amsfonts.tar.xz
+amsmath.tar.xz	31636	4490251118c28582a308b8c6a188ceaf26306e59038906de4249765eb8934637	r78116	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/amsmath.tar.xz
+cm.tar.xz	238064	ebedd3dc7ece433d366d848ea8bd9cd2642a0f49c000c46a2ed1dde5b1cebc1c	r57963	knuth	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/cm.tar.xz
+firstaid.tar.xz	5184	a61e9c3344373e6d733821c0f3ae806b59cd1039ec2c32da6f39c7bdba7d1694	r76740	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/firstaid.tar.xz
+glyphlist.tar.xz	24764	93a3f9cda5939cd74f3eab8fc3dbaeee675f80c27730d931600b4622e2a3f041	r54074	Adobe AGL Apache-2.0 / PDF subset	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/glyphlist.tar.xz
+graphics-cfg.tar.xz	1160	f49fd69ee7b03442e3ce16837e846d1e108e8a71db098fe8eb707c0e3d8e2c6c	r41448	pd	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/graphics-cfg.tar.xz
+graphics-def.tar.xz	10992	711fa92c9559c7563fd2e359cb39a988e843d2499953742f95a29439e09e6b87	r76719	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/graphics-def.tar.xz
+graphics.tar.xz	15980	eddf83f8df4767d3ed81f0e2f4d42792ad889e9864e7d0ebf82827534c8758b5	r75374	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/graphics.tar.xz
+hyphen-base.tar.xz	22636	c7e55c10abc0d5cf7cb3b25a1eec56b384c92a87d81c1a51d90e6ffb60416305	r74125	hyphen.tex unchanged	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/hyphen-base.tar.xz
+l3backend.tar.xz	16544	731a3d7188d7c4646cab7f6a4ff272c93d524082407e3c9625d9d17359ff34e7	r76924	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/l3backend.tar.xz
+l3kernel.tar.xz	188720	34f4cc69ceaf8e745479d8b7cd95b66a3c8b80e93adf84cb15ab2e8860f5329f	r77438	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/l3kernel.tar.xz
+latex-fonts.tar.xz	17972	c542058e4dc1dfedc36bd65c44b472f69cf1d85bf271090cb10f698e901ebdbf	r28888	lppl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/latex-fonts.tar.xz
+latex.tar.xz	260056	7e380fb7069a703b7fdef0aca7e773bed6c04ff2c68210b78a0b5039373531ab	r76924	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/latex.tar.xz
+lm.tar.xz	11944800	62a817564a6f5410ec08f58f86485dc128ad9c10c0cd75bc558667a07e3692fb	r77677	gfl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/lm.tar.xz
+natbib.tar.xz	16604	2ca5f5cbc66c9a81bfc8216f275c5b6223193bf9f001d2572c5dab18cb2105b6	r77677	lppl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/natbib.tar.xz
+revtex.tar.xz	67824	d25056f590995ebfe95edf1ee16057cbe8e091dec4ce9fb5aa6579c42d4adb8d	r67271	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/revtex.tar.xz
+tectonic.crate	2190560	6d323fa8790f75cd903c1f4501b0eac6d8165b4ba4a32113fedd0ea9db88fcb2	0.17.0	MIT	https://static.crates.io/crates/tectonic/tectonic-0.17.0.crate
+tex-ini-files.tar.xz	4400	0ac5d5dd7435c03db1970fe6dec03d441584386d4f303aaf0ca46a4234fc957a	r73863	pd	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/tex-ini-files.tar.xz
+textcase.tar.xz	1912	cd982b8c76b1ce082d75a261a54fa85abdc5378761a7df11d7a53d7d9c771871	r77677	lppl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/textcase.tar.xz
+unicode-data.tar.xz	316692	5d1d3516a96246cfbace7457628e285a24df3b3ad77ea9d619bf8c46451ae6d6	r76413	lppl1.3c other-free	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/unicode-data.tar.xz
+url.tar.xz	5516	80a625036ee0bcf433191e8bc1a921fcab1e010f87ae10e3e536c9b583317097	r77677	lppl	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/url.tar.xz
+xetex.tar.xz	7996	bc206a5214863f6be5755777c8c2daf9e97a81ee858049670ec77a03eec79c14	r73850	x11	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/xetex.tar.xz
+tools.tar.xz	47548	cb3cced7a3ab923bb066ff1e0a14f79e1a02b8b248e4cfb4338079399badded2	r76708	lppl1.3c	https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/archive/tools.tar.xz

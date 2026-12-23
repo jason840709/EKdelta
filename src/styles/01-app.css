@@ -1,0 +1,2539 @@
+
+/* ============================================================
+   Ekdeta — 單一檔案實作
+   結構:CSS 變數/主題 → macOS 介面 → 編輯器排版 → 元件
+   ============================================================ */
+
+/* ============================================================
+   EKdelta 視覺規範 1.0（1.2.7 起）— 唯一一份設計變數
+   規範全文：開發筆記「視覺與動態規範」。改顏色、字級、圓角、陰影、動畫時長，只改這裡。
+   介面元件一律用 --ui-*、--fs-*、--space-*、--r-*、--dur-*、--ease-* 這幾組；
+   舊名稱（--bg-*、--text*、--accent*、--mac-*、--cp-* 等）在下方「舊名稱對照」指向新變數，
+   保留給既有規則與嵌入它的網頁使用，新程式不要再用舊名稱。
+   文件內容的排版（Markdown 正文、論文頁面、PDF）另由各模式自己的規則決定。
+   ============================================================ */
+:root{
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Helvetica Neue", "Open Sans", sans-serif;
+  /* CP22:內嵌 JetBrains Mono 置頂 → Chrome/Safari 等寬一致。等寬字只給程式碼與原始碼。 */
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono",
+    "PingFang TC", "Microsoft JhengHei", monospace;
+
+  /* 字級（介面只用這六階）與行高 */
+  --fs-11:11px; --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-16:16px; --fs-20:20px;
+  --lh-11:16px; --lh-12:16px; --lh-13:18px; --lh-14:20px; --lh-16:22px; --lh-20:28px;
+  --fw-regular:400; --fw-medium:500; --fw-semibold:600;
+
+  /* 間距：4 像素為單位 */
+  --space-half:2px; --space-1:4px; --space-1h:6px; --space-2:8px; --space-3:12px;
+  --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px;
+
+  /* 圓角：由小到大一層套一層；膠囊只給開關軌道與狀態圓點 */
+  --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px; --r-full:999px;
+  /* 高度：選單項目、工具列與側邊欄、對話框欄位 */
+  --h-menu:26px; --h-control:30px; --h-field:32px;
+
+  /* 動態：退場比進場快；不回彈 */
+  --dur-instant:100ms; --dur-short:160ms; --dur-medium:220ms;
+  --dur-exit:110ms; --dur-dialog-exit:150ms; --dur-theme:240ms;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-glide:cubic-bezier(.32,.72,0,1);
+  /* 桌面殼的原生紅黃綠燈疊在 #traffic 的位置上（瀏覽器版不顯示 #traffic） */
+  --tl-red:#ff5f57; --tl-yellow:#febc2e; --tl-green:#28c840;
+}
+
+/* ---------- 主題 ----------
+   每個主題定義同一組角色：紙面（文件底色）、外框（側邊欄、工具列、標題列、狀態列）、
+   浮層（選單、對話框、提示）、懸停／按下／選取、細線、三層文字、強調色、三種狀態、陰影。
+   線分兩級（1.2.7，Jason 11-08 嫌分隔線淡到看不出分區）：--ui-divider 是主要區塊之間的 1px 分界
+   （側欄、標題列、工具列、狀態列、國際論文右半邊）；--ui-line 是區塊內部的細線。外框比紙面暗一階，
+   靠底色層次與分界線一起撐出分區，不用陰影。
+   每一層文字在紙面、外框、浮層上的對比度都至少 4.5:1（1.2.7 驗算）。 */
+html[data-theme="github"]{
+  --cp-chevron:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%23707076' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --ui-canvas:#fdfdfc; --ui-chrome:#f1f1ee; --ui-surface:#ffffff;
+  --ui-hover:rgba(31,33,36,.05); --ui-pressed:rgba(31,33,36,.09); --ui-selected:rgba(31,33,36,.07); --ui-track:rgba(31,33,36,.06);
+  --ui-glide:#ffffff; --ui-line:#e2e2de; --ui-line-strong:#d2d2cd; --ui-divider:#d1d1cb; --ui-field-line:#8c8e92;
+  --ui-text-strong:#1f2124; --ui-text:#36383c; --ui-text-muted:#676a6f;
+  --ui-accent:#4a6886; --ui-accent-soft:rgba(74,104,134,.13); --ui-on-accent:#ffffff; --ui-on-accent-hover:rgba(255,255,255,.10);
+  --ui-ok:#3d7553; --ui-ok-soft:rgba(61,117,83,.12); --ui-warn:#8e6420; --ui-warn-soft:rgba(142,100,32,.12); --ui-err:#a2453d; --ui-err-soft:rgba(162,69,61,.11);
+  --ui-shadow-float:0 6px 20px rgba(28,28,24,.10),0 0 0 .5px rgba(28,28,24,.10);
+  --ui-shadow-dialog:0 18px 48px rgba(28,28,24,.16),0 0 0 .5px rgba(28,28,24,.10);
+  --ui-knob-shadow:0 1px 2px rgba(0,0,0,.18); --ui-scrim:rgba(24,24,20,.26);
+  /* 文件內容 */
+  --bg-code:#f5f5f3; --bg-code-inline:rgba(31,33,36,.06); --bg-quote:transparent;
+  --quote-border:#dcdcd7; --quote-text:#676a6f; --link:#4a6886;
+  --mark-bg:#f3e7b4; --mark-text:#3b3300; --sel:rgba(74,104,134,.20);
+  --tok-kw:#9a4a5a; --tok-str:#4a6e45; --tok-com:#85878b; --tok-num:#3f6a8f;
+  --tok-fn:#6b5a8e; --tok-tag:#4a7050; --tok-attr:#3f6a8f; --tok-var:#8a5a2e; --tok-prop:#3f6a8f;
+  --ol-guide:rgba(31,33,36,.08); --scrollbar:rgba(31,33,36,.22);
+  color-scheme:light;
+}
+html[data-theme="night"]{
+  --cp-chevron:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%23a0a0a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --ui-canvas:#1e1f22; --ui-chrome:#26272c; --ui-surface:#2c2d31;
+  --ui-hover:rgba(255,255,255,.06); --ui-pressed:rgba(255,255,255,.10); --ui-selected:rgba(255,255,255,.08); --ui-track:rgba(255,255,255,.06);
+  --ui-glide:rgba(255,255,255,.12); --ui-line:#37383e; --ui-line-strong:#44454b; --ui-divider:#3d3e45; --ui-field-line:#7a7b81;
+  --ui-text-strong:#e7e7e4; --ui-text:#c8c9c5; --ui-text-muted:#9a9b9f;
+  --ui-accent:#93aac3; --ui-accent-soft:rgba(147,170,195,.16); --ui-on-accent:#16181b; --ui-on-accent-hover:rgba(0,0,0,.10);
+  --ui-ok:#86bb98; --ui-ok-soft:rgba(134,187,152,.14); --ui-warn:#d3a965; --ui-warn-soft:rgba(211,169,101,.14); --ui-err:#dc8e85; --ui-err-soft:rgba(220,142,133,.14);
+  --ui-shadow-float:0 8px 24px rgba(0,0,0,.40),0 0 0 .5px rgba(255,255,255,.08);
+  --ui-shadow-dialog:0 22px 56px rgba(0,0,0,.50),0 0 0 .5px rgba(255,255,255,.09);
+  --ui-knob-shadow:0 1px 2px rgba(0,0,0,.45); --ui-scrim:rgba(0,0,0,.42);
+  --bg-code:#26272b; --bg-code-inline:rgba(255,255,255,.07); --bg-quote:transparent;
+  --quote-border:#45464c; --quote-text:#9a9b9f; --link:#93aac3;
+  --mark-bg:#5d5330; --mark-text:#f0e2a8; --sel:rgba(147,170,195,.28);
+  --tok-kw:#c3a0d1; --tok-str:#a3c49a; --tok-com:#7d7f85; --tok-num:#d6ad84;
+  --tok-fn:#93b4d6; --tok-tag:#d49a9a; --tok-attr:#d6ad84; --tok-var:#d49a9a; --tok-prop:#8fc1c7;
+  --ol-guide:rgba(255,255,255,.09); --scrollbar:rgba(255,255,255,.22);
+  color-scheme:dark;
+}
+/* 苔灰：1.2.7 起取代羊皮紙（Jason 11-08：羊皮紙過亮）。舊設定的 sepia 載入時轉成 moss。 */
+html[data-theme="moss"]{
+  --cp-chevron:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%23707076' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --ui-canvas:#f8f9f5; --ui-chrome:#ebeee6; --ui-surface:#ffffff;
+  --ui-hover:rgba(31,38,32,.05); --ui-pressed:rgba(31,38,32,.09); --ui-selected:rgba(31,38,32,.07); --ui-track:rgba(31,38,32,.06);
+  --ui-glide:#ffffff; --ui-line:#dce1d7; --ui-line-strong:#ccd2c7; --ui-divider:#cad1c4; --ui-field-line:#899189;
+  --ui-text-strong:#1f2620; --ui-text:#353d36; --ui-text-muted:#646e66;
+  --ui-accent:#56735c; --ui-accent-soft:rgba(86,115,92,.14); --ui-on-accent:#ffffff; --ui-on-accent-hover:rgba(255,255,255,.10);
+  --ui-ok:#3d7553; --ui-ok-soft:rgba(61,117,83,.12); --ui-warn:#8e6420; --ui-warn-soft:rgba(142,100,32,.12); --ui-err:#a2453d; --ui-err-soft:rgba(162,69,61,.11);
+  --ui-shadow-float:0 6px 20px rgba(24,32,24,.10),0 0 0 .5px rgba(24,32,24,.10);
+  --ui-shadow-dialog:0 18px 48px rgba(24,32,24,.16),0 0 0 .5px rgba(24,32,24,.10);
+  --ui-knob-shadow:0 1px 2px rgba(0,0,0,.18); --ui-scrim:rgba(20,28,20,.24);
+  --bg-code:#eff2eb; --bg-code-inline:rgba(31,38,32,.06); --bg-quote:transparent;
+  --quote-border:#d3d9cd; --quote-text:#646e66; --link:#56735c;
+  --mark-bg:#e3e8b8; --mark-text:#2c3300; --sel:rgba(86,115,92,.22);
+  --tok-kw:#9a4a5a; --tok-str:#4f6f3a; --tok-com:#858e86; --tok-num:#3f6a8f;
+  --tok-fn:#6b5a8e; --tok-tag:#4f6f3a; --tok-attr:#3f6a8f; --tok-var:#8a5a2e; --tok-prop:#3f6a8f;
+  --ol-guide:rgba(31,38,32,.09); --scrollbar:rgba(31,38,32,.22);
+  color-scheme:light;
+}
+/* CP109:Blackout / Blackout Game — Jason 由 Typora 的 obscurefreeman 系列主題改作的個人主題。
+   1.2.7 保留各自的個性（Blackout 的橘、Blackout Game 的紫與紅色粗體），把螢光色降到低飽和。
+   兩者皆為純暗色主題，不隨日夜切換鍵變化（見 applyTheme customDark 分支）。 */
+html[data-theme="blackout"]{
+  --cp-chevron:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%23a0a0a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --ui-canvas:#1e1e1e; --ui-chrome:#292929; --ui-surface:#303030;
+  --ui-hover:rgba(255,255,255,.06); --ui-pressed:rgba(255,255,255,.10); --ui-selected:rgba(255,255,255,.08); --ui-track:rgba(255,255,255,.06);
+  --ui-glide:rgba(255,255,255,.12); --ui-line:#3a3a3a; --ui-line-strong:#474747; --ui-divider:#414141; --ui-field-line:#7b7b7b;
+  --ui-text-strong:#ecebe6; --ui-text:#cfcdc2; --ui-text-muted:#a3a29b;
+  --ui-accent:#d39548; --ui-accent-soft:rgba(211,149,72,.16); --ui-on-accent:#1e1e1e; --ui-on-accent-hover:rgba(0,0,0,.10);
+  --ui-ok:#78c29b; --ui-ok-soft:rgba(120,194,155,.14); --ui-warn:#d8ad62; --ui-warn-soft:rgba(216,173,98,.14); --ui-err:#e0918a; --ui-err-soft:rgba(224,145,138,.14);
+  --ui-shadow-float:0 8px 24px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08);
+  --ui-shadow-dialog:0 22px 56px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.09);
+  --ui-knob-shadow:0 1px 2px rgba(0,0,0,.45); --ui-scrim:rgba(0,0,0,.45);
+  --bg-code:#262626; --bg-code-inline:rgba(255,255,255,.06); --bg-quote:transparent;
+  --quote-border:#d39548; --quote-text:#ecebe6; --link:#d39548;
+  --mark-bg:#b07a3a; --mark-text:#1e1e1e; --sel:rgba(211,149,72,.25);
+  --tok-kw:#d39548; --tok-str:#79b4d6; --tok-com:#bfa888; --tok-num:#b39bd6;
+  --tok-fn:#78bfae; --tok-tag:#a3ba78; --tok-attr:#86a9d6; --tok-var:#d98f94; --tok-prop:#7fb8be;
+  --ol-guide:rgba(255,255,255,.09); --scrollbar:rgba(255,255,255,.20);
+  --task-check:#78c29b;
+  color-scheme:dark;
+}
+html[data-theme="blackoutgame"]{
+  --cp-chevron:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' fill='none' stroke='%23a0a0a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --ui-canvas:#25272e; --ui-chrome:#1f2025; --ui-surface:#2c2e36;
+  --ui-hover:rgba(255,255,255,.06); --ui-pressed:rgba(255,255,255,.10); --ui-selected:rgba(255,255,255,.08); --ui-track:rgba(255,255,255,.06);
+  --ui-glide:rgba(255,255,255,.12); --ui-line:#363841; --ui-line-strong:#43454e; --ui-divider:#3d3f48; --ui-field-line:#7a7c87;
+  --ui-text-strong:#ececf0; --ui-text:#dcdce2; --ui-text-muted:#a6a6b0;
+  --ui-accent:#ada4dc; --ui-accent-soft:rgba(173,164,220,.17); --ui-on-accent:#1f2025; --ui-on-accent-hover:rgba(0,0,0,.10);
+  --ui-ok:#78c29b; --ui-ok-soft:rgba(120,194,155,.14); --ui-warn:#d8ad62; --ui-warn-soft:rgba(216,173,98,.14); --ui-err:#e0918a; --ui-err-soft:rgba(224,145,138,.14);
+  --ui-shadow-float:0 8px 24px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08);
+  --ui-shadow-dialog:0 22px 56px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.09);
+  --ui-knob-shadow:0 1px 2px rgba(0,0,0,.45); --ui-scrim:rgba(0,0,0,.45);
+  --bg-code:#2c2e36; --bg-code-inline:rgba(255,255,255,.06); --bg-quote:#2c2e36;
+  --quote-border:#ada4dc; --quote-text:#ececf0; --link:#ada4dc;
+  --mark-bg:#8f86c4; --mark-text:#1f2025; --sel:rgba(173,164,220,.25);
+  /* CP155：--text-strong 是介面與標題共用的高對比文字；文件粗體的玫瑰色另用 --text-bold。 */
+  --text-bold:#e39a9a; --math-color:#d9cbef;
+  --tok-kw:#ada4dc; --tok-str:#79b4d6; --tok-com:#bfa888; --tok-num:#b39bd6;
+  --tok-fn:#78bfae; --tok-tag:#a3ba78; --tok-attr:#86a9d6; --tok-var:#d98f94; --tok-prop:#7fb8be;
+  --ol-guide:rgba(255,255,255,.09); --scrollbar:rgba(255,255,255,.20);
+  --task-check:#78c29b;
+  color-scheme:dark;
+}
+
+/* ---------- 舊名稱對照 ----------
+   既有規則與模組沿用的名字，全部指向上面的角色。這一段放在主題之後、所有元件規則之前；
+   後面任何地方都不要再逐主題重新定義這些名字（1.2.6 以前有三層互相覆寫，改一處常常沒效果）。 */
+html[data-theme]{
+  --focus-ring:0 0 0 3px color-mix(in srgb,var(--ui-accent) 30%,transparent);
+  /* 捲軸滑塊（1.2.7，M34）：由各主題的次要文字色調出，平常安靜、移到滑塊上與拖曳時加深 */
+  --ui-scroll-thumb:color-mix(in srgb,var(--ui-text-muted) 40%,transparent);
+  --ui-scroll-thumb-hover:color-mix(in srgb,var(--ui-text-muted) 65%,transparent);
+  --ui-scroll-thumb-active:color-mix(in srgb,var(--ui-text-muted) 85%,transparent);
+  /* 基礎層 */
+  --bg:var(--ui-canvas); --bg-secondary:var(--ui-hover);
+  --bg-desktop:var(--ui-chrome); --bg-menubar:var(--ui-chrome); --bg-titlebar:var(--ui-chrome);
+  --bg-editor:var(--ui-canvas); --bg-sidebar:var(--ui-chrome); --bg-statusbar:var(--ui-chrome);
+  --bg-panel:var(--ui-surface); --bg-hover:var(--ui-hover); --bg-active-item:var(--ui-selected);
+  --text:var(--ui-text); --text-strong:var(--ui-text-strong); --text-muted:var(--ui-text-muted); --text-menubar:var(--ui-text-strong);
+  --border:var(--ui-line); --border-strong:var(--ui-line-strong);
+  --accent:var(--ui-accent); --accent-soft:var(--ui-accent-soft);
+  --status-ok:var(--ui-ok); --status-warn:var(--ui-warn); --status-error:var(--ui-err);
+  --shadow-panel:var(--ui-shadow-float);
+  /* 仿 macOS 層（CP139）與墨與玻璃層（CP172／CP173） */
+  --mac-radius-window:var(--r-lg); --mac-radius-panel:var(--r-lg); --mac-radius-popover:var(--r-md);
+  --mac-radius-control:var(--r-sm); --mac-radius-small:var(--r-sm);
+  --mac-dur-instant:var(--dur-instant); --mac-dur-fast:var(--dur-short); --mac-dur-base:var(--dur-short); --mac-dur-panel:var(--dur-medium);
+  --mac-ease-out:var(--ease-out); --cp-ease-spring:var(--ease-glide);
+  --mac-blur:none; --mac-blur-strong:none;
+  --mac-focus-ring:var(--focus-ring);
+  --mac-hairline:var(--ui-line); --mac-separator:var(--ui-line);
+  --mac-shadow-window:var(--ui-shadow-dialog); --mac-shadow-popover:var(--ui-shadow-float); --mac-shadow-control:none;
+  --mac-glass:var(--ui-surface); --mac-glass-strong:var(--ui-surface);
+  --mac-sidebar-glass:var(--ui-chrome); --mac-toolbar-glass:var(--ui-chrome);
+  --mac-card:var(--ui-surface); --mac-control:var(--ui-track);
+  --mac-control-hover:var(--ui-hover); --mac-control-pressed:var(--ui-pressed);
+  --mac-selected:var(--ui-selected); --mac-accent:var(--ui-accent); --mac-danger:var(--ui-err);
+  --cp-window-bg:var(--ui-chrome); --cp-grouped-bg:var(--ui-surface); --cp-pill-bg:var(--ui-glide); --cp-canvas:var(--ui-chrome);
+}
+
+/* ---------- 基礎 ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui);
+  background:var(--bg-desktop);
+  color:var(--text);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 選取與尋找的底色只寫在最外層，裡面的元素用繼承的。寫成「::selection{…}」等於替每一個元素各算一份，
+   30 萬字的文件一次重算樣式要多算十萬份。不支援繼承的瀏覽器改用 13-highlight-fallback.css。 */
+html::selection{background:var(--sel)}
+html::highlight(ty-find-all){background-color:var(--find-hl,rgba(255,193,7,.38))}
+html::highlight(ty-find-cur){background-color:var(--find-hl-cur,rgba(255,111,0,.55))}
+button{font-family:inherit;background:none;border:none;color:inherit;cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:var(--r-xs)}
+*:hover::-webkit-scrollbar-thumb{background:var(--scrollbar)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- macOS 系統選單列 ---------- */
+#menubar{
+  height:26px;flex:0 0 26px;
+  display:flex;align-items:stretch;
+  padding:0 12px;
+  background:var(--bg-menubar);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:var(--text-menubar);
+  font-size:var(--fs-13);
+  user-select:none;
+  position:relative;z-index:200;
+  box-shadow:0 .5px 0 rgba(0,0,0,.12);
+}.mb-item{
+  display:flex;align-items:center;
+  white-space:nowrap;
+}
+.mb-item:hover,.mb-item.open{background:var(--bg-hover)}#mb-right{margin-left:auto;display:flex;align-items:center}
+
+/* 下拉選單 */
+.dropdown{
+  position:fixed;min-width:236px;
+  background:var(--bg-panel);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-radius:var(--r-md);
+  box-shadow:var(--mac-shadow-popover);
+  padding:5px;
+  z-index:300;
+  font-size:var(--fs-13);color:var(--text-strong);
+  animation:ddIn var(--mac-dur-instant) var(--mac-ease-out);
+}
+@keyframes ddIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}.dd-item{
+  display:flex;align-items:center;gap:8px;
+  position:relative;cursor:default;white-space:nowrap;
+}
+.dd-item:hover{background:var(--accent);color:#fff}
+.dd-item:hover .dd-key{color:rgba(255,255,255,.75)}
+.dd-item.disabled{opacity:.4;pointer-events:none}
+.dd-item .dd-check{position:absolute;left:7px;font-size:var(--fs-11)}
+.dd-key{margin-left:auto;color:var(--text-muted);font-size:var(--fs-13);padding-left:26px;letter-spacing:0}.dd-sep{height:1px}
+
+/* ---------- 視窗標題列 ---------- */
+#titlebar{
+  height:38px;flex:0 0 38px;
+  display:flex;align-items:center;
+  background:var(--bg-titlebar);
+  border-bottom:1px solid var(--border);
+  padding:0 12px;
+  user-select:none;position:relative;
+}#traffic{display:flex;align-items:center}.tl{border-radius:50%;position:relative;cursor:pointer}
+.tl.red{background:var(--tl-red)}.tl.yellow{background:var(--tl-yellow)}.tl.green{background:var(--tl-green)}
+.tl span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-11);font-weight:600;color:rgba(0,0,0,.55);opacity:0}
+#traffic:hover .tl span{opacity:1}#doc-title{
+  position:absolute;left:50%;transform:translateX(-50%);color:var(--text-strong);
+  display:flex;align-items:center;gap:6px;max-width:46%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}#dirty-dot{border-radius:50%;display:none;flex:0 0 8px}
+body.dirty #dirty-dot{display:inline-block}#tb-actions{margin-left:auto;display:flex}.tb-btn{
+  display:flex;align-items:center;justify-content:center;
+}.tb-btn svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 主要區域 ---------- */
+#main{flex:1;display:flex;min-height:0}
+
+/* 側邊欄 */
+#sidebar{
+  width:242px;flex:0 0 242px;
+  background:var(--bg-sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:margin-left var(--mac-dur-panel) var(--mac-ease-out);
+  user-select:none;min-width:0;
+}#sb-tabs{display:flex}.sb-tab{
+  flex:1;text-align:center;
+}#sb-body{flex:1;overflow-y:auto}.file-item{
+  display:flex;align-items:center;cursor:default;color:var(--text-strong);
+}
+.file-item .fi-icon{flex:0 0 auto;width:15px;height:15px;stroke:var(--text-muted);fill:none;stroke-width:1.6}
+.file-item .fi-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-item .fi-x{opacity:0;color:var(--text-muted);font-size:var(--fs-14);padding:0 2px}
+.file-item:hover .fi-x{opacity:.8}
+.file-item .fi-x:hover{color:#e0443e}
+.file-item.builtin .fi-name{font-weight:600}
+.file-item.builtin .fi-x{display:none}.file-separator{height:1px;opacity:.95}.outline-item{
+  padding:4px 8px;font-size:var(--fs-13);
+  color:var(--text);cursor:default;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ol-1{font-weight:700}.ol-2{padding-left:20px}.ol-3{padding-left:34px}
+.ol-4{padding-left:48px}.ol-5{padding-left:60px}.ol-6{padding-left:72px}
+/* CP71:大綱層級導線 — 純視覺零 JS;線 x 對齊上層縮排欄。hover/ol-cur 已改
+   background-color,免 background 簡寫清掉導線 image。 */
+.outline-item{--olg:linear-gradient(var(--ol-guide,rgba(0,0,0,.09)),var(--ol-guide,rgba(0,0,0,.09)));background-size:1px 100%;background-repeat:no-repeat}
+.ol-2{background-image:var(--olg);background-position:12px 0}
+.ol-3{background-image:var(--olg),var(--olg);background-position:12px 0,26px 0}
+.ol-4{background-image:var(--olg),var(--olg),var(--olg);background-position:12px 0,26px 0,40px 0}
+.ol-5{background-image:var(--olg),var(--olg),var(--olg),var(--olg);background-position:12px 0,26px 0,40px 0,54px 0}
+.ol-6{background-image:var(--olg),var(--olg),var(--olg),var(--olg),var(--olg);background-position:12px 0,26px 0,40px 0,54px 0,66px 0}
+/* CP76:大綱摺疊箭頭 — 右緣絕對定位。ol-1 左縮排僅 8px(t32 凍結),放不下左置箭頭
+   (overflow:hidden 會裁掉 border box 外的部分);右置零觸碰 CP71 導線 x 座標與各級 padding-left。 */
+.outline-item{position:relative}
+.ol-has-tg{padding-right:24px}.ol-tg{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:14px;text-align:center;font-size:9px;line-height:14px;color:var(--text-muted);cursor:pointer;user-select:none;opacity:.55}
+.ol-tg:hover{opacity:1;color:var(--accent,#4a90d9)}
+.sb-empty{padding:22px 10px;text-align:center;color:var(--text-muted);font-size:var(--fs-13);line-height:1.7}
+/* CP61:全文件搜尋面板 */
+#fs-head{position:sticky;top:0;z-index:1;display:flex;gap:6px;padding:2px 2px 8px;background:var(--bg-sidebar)}
+#fs-input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:var(--r-sm);background:transparent;color:var(--text-strong);font-size:var(--fs-13);outline:none}
+#fs-input:focus{border-color:var(--accent,#4a90d9)}
+#ol-head{position:sticky;top:0;z-index:1;display:flex;padding:2px 2px 8px;background:var(--bg-sidebar)}
+#ol-filter{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text-strong);font-size:13px;outline:none}
+#ol-filter:focus{border-color:var(--accent,#4a90d9)}#fs-cs{flex:0 0 auto;color:var(--text-muted);font-size:var(--fs-12);font-weight:600;cursor:default}
+.fs-file{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px 3px;font-size:var(--fs-12);font-weight:600;color:var(--text-muted)}
+.fs-file .fs-fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fs-file .fs-fcount{flex:0 0 auto;padding:0 7px;font-weight:600}.fs-hit{padding:4px 8px;margin:1px 0;font-size:var(--fs-13);color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}
+.fs-hit mark{background:rgba(255,200,0,.4);color:inherit;border-radius:var(--r-xs);padding:0 1px}
+/* CP63:快速開檔面板 */
+#qo-panel{position:fixed;top:11vh;left:50%;transform:translateX(-50%);width:min(460px,86vw);
+  background:var(--bg-sidebar);border:1px solid var(--border);border-radius:var(--mac-radius-popover);
+  box-shadow:var(--mac-shadow-popover);padding:8px;z-index:340;display:none}
+#qo-input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);
+  border-radius:var(--r-sm);background:transparent;color:var(--text-strong);font-size:var(--fs-14);outline:none}
+#qo-input:focus{border-color:var(--accent,#4a90d9)}
+#qo-list{max-height:44vh;overflow-y:auto;margin-top:6px}.qo-row{font-size:var(--fs-13);color:var(--text-strong);cursor:default;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qo-row.cur::after{content:'•';margin-left:7px;color:var(--text-muted)}
+.qo-empty{padding:14px;text-align:center;color:var(--text-muted);font-size:var(--fs-13)}#btn-newfile{
+  width:100%;text-align:left;font-size:var(--fs-13);color:var(--text-muted);
+}
+
+/* ---------- 編輯器容器 ---------- */
+#editor-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg-editor)}
+#scroller{flex:1;overflow-y:auto;overflow-x:hidden}
+/* CP125:純顯示頁面縮放。#view-scale 只做 compositor transform，不改 editor 的
+   排版寬度／字級／A4 幾何；#view-stage 以 JS 補足縮放後的捲動範圍。100% 時
+   transform:none，與 CP124 DOM 幾何完全相同。 */
+#view-stage{position:relative;min-width:100%;min-height:100%;overflow:visible}
+#view-scale{position:absolute;top:0;left:0;transform-origin:top center;overflow:visible}
+#scroller.view-zoomed{overflow-x:auto}
+#view-zoom{cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-zoom:hover{color:var(--text-strong)}
+#editor{
+  max-width:900px;margin:0 auto;
+  padding:44px 62px 45vh;
+  font-family:var(--font-body);
+  /* CP21:普通 Markdown 模式字體縮放。--fz-mdd(px 差量)由 applyFontZoom()
+     以 inline style 設在 #editor 上(PDF 匯出複製 #editor 節點,inline 變數
+     會一併帶進 SVG 複本 → 所見即所得)。未設定時 fallback 0px = 原版面。 */
+  font-size:calc(16px + var(--fz-mdd, 0px));line-height:1.65;
+  color:var(--text);
+  outline:none;caret-color:var(--accent);
+  word-wrap:break-word;
+}
+body.maximized #editor{max-width:none;padding-left:9%;padding-right:9%}
+@media(max-width:760px){#editor{padding:30px 22px 40vh}}
+
+/* CP128：Ekdeta 式原始碼模式（clean-room）。保留原生 textarea 的 IME／Undo／快捷鍵，
+   以同步鏡像層提供 GFM 語法著色、目前行與邏輯行號；進出模式時由 JS 映射游標與視口。 */
+#src-shell{
+  flex:1;min-height:0;display:none;position:relative;overflow:hidden;
+  background:var(--bg-editor);color:var(--text);
+}
+body.srcmode #scroller{display:none}
+body.srcmode #src-shell{display:flex}
+/* 1.1.7.4：原始碼模式以透明 textarea 疊著色鏡像；側欄 200ms 寬度動畫
+   會讓兩層在中間幀使用不同 soft-wrap，造成可見文字、點擊 offset 與 caret
+   分離。只在 source mode 關閉側欄寬度動畫，讓幾何原子切換；一般 Markdown
+   與 Paper／TW_THESIS 模式仍保留既有面板動畫。 */
+body.srcmode #sidebar{transition:none!important}
+#src-gutter{
+  position:relative;flex:0 0 54px;min-width:54px;overflow:hidden;
+  border-right:1px solid var(--border);background:var(--bg-sidebar);
+  color:var(--quote-text);font-family:var(--font-mono);font-size:12px;
+  line-height:1.7;text-align:right;user-select:none;pointer-events:none;
+}
+#src-gutter-inner{position:absolute;left:0;right:0;top:40px;will-change:transform}
+.src-ln{box-sizing:border-box;padding-right:12px;opacity:.62;font-variant-numeric:tabular-nums}
+.src-ln.active{color:var(--accent);opacity:1;font-weight:700}
+#src-stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+#src-highlight,#srcview{
+  position:absolute;top:0;left:0;box-sizing:border-box;width:100%;
+  margin:0;border:none;outline:none;resize:none;
+  font-family:var(--font-mono);font-size:14px;line-height:1.7;tab-size:4;
+  padding:40px 62px 45vh 22px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+/* CP128.1：著色鏡像必須和整份 textarea 內容等高。CP128 把它固定為視口 100% 高，
+   再以 -scrollTop 平移；捲動多少，鏡像底部就提前多少結束，形成等高白區並裁掉最後一行。
+   現在由內容撐高鏡像，外層 #src-stage 負責視口裁切；不可把 overflow:hidden 放回鏡像本身。 */
+#src-highlight{
+  z-index:1;min-height:100%;height:auto;overflow:visible;
+  pointer-events:none;color:var(--text);will-change:transform;
+}
+#srcview{
+  z-index:2;right:0;bottom:0;height:100%;display:block;overflow:auto;
+  background:transparent;color:transparent;
+  -webkit-text-fill-color:transparent;caret-color:var(--accent);
+  scrollbar-gutter:stable;overscroll-behavior:contain;
+}
+#srcview::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.src-line{position:relative;min-height:1.7em;border-radius:3px}
+.src-line.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.src-tok-marker{color:var(--quote-text);opacity:.76}
+/* 1.1.7.5：舊瀏覽器 fallback 也只能改 paint，不能改字重、字形或 glyph advance。 */
+.src-tok-heading{color:var(--text-strong)}
+.src-tok-quote{color:var(--quote-text)}
+.src-tok-list,.src-tok-task{color:var(--accent)}
+.src-tok-strong{color:var(--text-strong)}
+.src-tok-em{color:var(--text-strong)}
+.src-tok-strike{text-decoration:line-through;color:var(--quote-text)}
+.src-tok-code,.src-tok-fence{color:var(--accent);background:var(--bg-code);border-radius:3px}
+.src-tok-link{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.src-tok-url{color:var(--quote-text)}
+.src-tok-image{color:var(--accent)}
+.src-tok-html{color:var(--quote-text)}
+.src-tok-comment{color:var(--quote-text);opacity:.82}
+.src-tok-math{color:var(--accent)}
+.src-tok-front{color:var(--quote-text)}
+.src-tok-table{color:var(--accent)}
+/* 1.1.7.5：可見層每個邏輯行只保留一個純文字節點。語法色彩由
+   CSS Custom Highlight range 繪製；著色不得新增參與排版的 inline box。 */
+#src-highlight::highlight(src-front){color:var(--quote-text)}
+#src-highlight::highlight(src-quote){color:var(--quote-text)}
+#src-highlight::highlight(src-marker){color:color-mix(in srgb,var(--quote-text) 76%,transparent)}
+#src-highlight::highlight(src-list),#src-highlight::highlight(src-task){color:var(--accent)}
+#src-highlight::highlight(src-heading){color:var(--text-strong)}
+#src-highlight::highlight(src-strong),#src-highlight::highlight(src-em){color:var(--text-strong)}
+#src-highlight::highlight(src-strike){color:var(--quote-text);text-decoration:line-through}
+#src-highlight::highlight(src-code),#src-highlight::highlight(src-fence){color:var(--accent);background-color:var(--bg-code)}
+#src-highlight::highlight(src-link){color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#src-highlight::highlight(src-url){color:var(--quote-text)}
+#src-highlight::highlight(src-image){color:var(--accent)}
+#src-highlight::highlight(src-html){color:var(--quote-text)}
+#src-highlight::highlight(src-comment){color:color-mix(in srgb,var(--quote-text) 82%,transparent)}
+#src-highlight::highlight(src-math){color:var(--accent)}
+#src-highlight::highlight(src-table){color:var(--accent)}
+body.dark #src-gutter{background:color-mix(in srgb,var(--bg-sidebar) 86%,black)}
+@media(max-width:760px){
+  #src-gutter{flex-basis:42px;min-width:42px}
+  #src-highlight,#srcview{padding-left:14px;padding-right:22px}
+  .src-ln{padding-right:8px}
+}
+
+/* ---------- 區塊(Ekdeta 核心) ---------- */
+.block{position:relative;min-height:1em}
+/* 長文件加速，見 src/editor/offscreen.ts */
+/* 每個暫停的段落都自成一個計數器範圍；瀏覽器每建立一個，就拿它和同層已有的範圍逐一比對，比對時
+   一路往上走到最外層。編輯區自己也是一個範圍時，走一步就停。只限畫面上的這一份（在 #view-scale 裡），
+   匯出用的複本要靠計數器編章節號，不能隔開。 */
+body:not(.papermode) #view-scale>#editor[data-isolated]{contain:style}
+/* 高度直接固定：瀏覽器會自己提前恢復接近畫面的段落，那時內容的上下間距算在段落裡面，不固定就會多算一次；
+   第一個元素的上間距已經寫在外面，裡面歸零，文字才會在正確的高度（瀏覽器把游標捲進畫面時會看） */
+body:not(.papermode) #editor>.block.offscreen{content-visibility:auto;contain-intrinsic-block-size:var(--offscreen-height);height:var(--offscreen-height);margin-block:var(--offscreen-before) var(--offscreen-after)}
+body:not(.papermode) #editor>.block.offscreen>:first-child{margin-top:0}
+.block.active{
+  white-space:pre-wrap;
+  font-family:var(--font-body);
+}
+.block.active.raw-mono{font-family:var(--font-mono);font-size:calc(14px + var(--fz-mdd, 0px));line-height:1.7;
+  background:var(--bg-code);border-radius:4px;padding:10px 14px;margin:.9em 0}
+.block.active.raw-h1{font-size:2em;font-weight:700;line-height:1.3;color:var(--text-strong)}
+.block.active.raw-h2{font-size:1.6em;font-weight:700;line-height:1.35;color:var(--text-strong)}
+.block.active.raw-h3{font-size:1.3em;font-weight:700;color:var(--text-strong)}
+.block.active.raw-h4{font-size:1.12em;font-weight:700;color:var(--text-strong)}
+.block.active.raw-h5{font-size:1em;font-weight:700;color:var(--text-strong)}
+.block.active.raw-h6{font-size:1em;font-weight:700;color:var(--quote-text)}
+
+/* 焦點模式 */
+body.focusmode .block{opacity:.38;transition:opacity var(--mac-dur-panel) var(--mac-ease-out)}
+body.focusmode .block.active{opacity:1}
+
+/* ---------- Markdown 渲染排版(GitHub 風) ---------- */
+.md-p{margin:.55em 0}
+.md-p:empty::after,.block.active:empty::after{content:"\200b"}
+h1.md-h,h2.md-h,h3.md-h,h4.md-h,h5.md-h,h6.md-h{
+  color:var(--text-strong);font-weight:700;line-height:1.3;
+  margin:1.15em 0 .5em;
+}
+h1.md-h{font-size:2em;padding-bottom:.28em;border-bottom:1px solid var(--border)}
+h2.md-h{font-size:1.6em;padding-bottom:.24em;border-bottom:1px solid var(--border)}
+h3.md-h{font-size:1.3em}
+h4.md-h{font-size:1.12em}
+h5.md-h{font-size:1em}
+h6.md-h{font-size:1em;color:var(--quote-text)}
+.block:first-child .md-h{margin-top:.2em}
+
+.md-quote{
+  margin:.35em 0;padding:.15em 1em;
+  border-left:4px solid var(--quote-border);
+  color:var(--quote-text);background:var(--bg-quote);
+}
+.md-quote .md-p{margin:.25em 0}
+
+ul.md-list,ol.md-list{margin:.18em 0;padding-left:1.9em}
+ul.md-list li,ol.md-list li{margin:.15em 0}
+/* CP161：Ekdeta 相容清單投影。Markdown 的 list item 可以直接包含 heading；
+   renderer 仍保存 canonical 單行 blocks[]，只在顯示層把 list marker 後的 # 標記
+   投影成真正 heading。續行段落維持獨立 block，但以實際 li 文字起點校正縮排。 */
+#editor .md-list > li > .md-list-heading{
+  display:inline;margin:0;padding:0;border:0;vertical-align:baseline;
+  line-height:inherit;text-align:inherit;
+}
+#editor .block > .md-p.md-list-continuation{
+  margin:.15em 0;padding-left:var(--md-list-continuation-offset,1.9em);
+  text-indent:0 !important;
+}
+li.task{list-style:none;margin-left:-1.35em}
+li.task input{
+  accent-color:var(--accent);margin-right:.5em;
+  transform:translateY(1.5px);cursor:pointer;
+}
+li.task.done>.task-text{color:var(--text-muted);text-decoration:line-through}
+/* CP152：空清單／引言仍須保有可點擊的一行；renderer 使用 BR，編輯宿主使用零寬字元，兩者都不寫回 Markdown。 */
+.md-quote .md-p:has(>[data-struct-empty-line]),
+ul.md-list li:has(>[data-struct-empty-line]),
+ol.md-list li:has(>[data-struct-empty-line]){min-height:1.35em}
+.struct-empty-anchor{display:inline-block;min-width:.9em;min-height:1.05em;vertical-align:baseline}
+/* 連續引言行視為同一個視覺容器：每行仍是獨立 Markdown block，但左框與底色不中斷。 */
+.block:has(>blockquote.md-quote):has(+.block>blockquote.md-quote)>blockquote.md-quote{margin-bottom:0}
+.block:has(>blockquote.md-quote)+.block:has(>blockquote.md-quote)>blockquote.md-quote{margin-top:0}
+.plain-edit[data-struct-edit="1"]{display:inline-block;min-width:.72em;min-height:1.05em;vertical-align:baseline}
+
+pre.md-pre{
+  background:var(--bg-code);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:12px 15px;margin:.9em 0;
+  overflow-x:auto;position:relative;
+}
+pre.md-pre code{
+  /* CP21:程式碼字級是絕對 px(不吃 .block 的 pt),縮放時以「同絕對差量」平移。
+     兩變數同時只會有一個被設定(applyFontZoom 互斥),另一個走 0 fallback。 */
+  font-family:var(--font-mono);font-size:calc(13.5px + var(--fz-pd, 0pt) + var(--fz-mdd, 0px));line-height:1.65;
+  background:none;padding:0;color:var(--text-strong);
+  white-space:pre;display:block;
+}
+pre.md-pre .lang-tag{
+  position:absolute;top:5px;right:9px;
+  font-size:10.5px;color:var(--text-muted);
+  font-family:var(--font-mono);text-transform:lowercase;
+  user-select:none;
+}
+/* 1.2.6：revtex-／twthesis- 開頭的論文資料區塊（作者、摘要、版面設定…）是要閱讀的文字，
+   不是程式碼：自動換行、不出現左右捲軸；上方多留一行給右上角的區塊名稱，不蓋住第一行。
+   一般程式碼區塊維持不換行。 */
+pre.md-pre.ekd-wrap-fence{overflow-x:hidden;padding-top:26px}
+pre.md-pre.ekd-wrap-fence code{white-space:pre-wrap;overflow-wrap:anywhere}
+code/* T8(CP101) md-meta 試點:語法字常駐 DOM、預設隱藏、游標進入該行內元素顯形 */
+/* T8 v2(CP114):.md-content=連結網址段(原版 base-control.css 同語意):預設隱藏、展開顯示、
+   meta-content 色、長網址任意斷行;顯隱選取器依原版改「後代」組合 — 展開最外層容器時,
+   其內全部定界字與網址(含巢狀內層)一併顯形,同步修正 v1 巢狀時內層定界不顯形的落差。 */
+.md-il{display:inline}
+.md-meta{display:none}
+.md-content{display:none;word-break:break-all}
+.md-il.md-expand .md-meta{display:inline;color:var(--text-dim,#8a8f98)}
+.md-il.md-expand .md-content{display:inline;color:var(--meta-content,#5b808d)}
+.md-code{
+  font-family:var(--font-mono);font-size:.86em;
+  background:var(--bg-code-inline);
+  border-radius:3px;padding:.18em .4em;
+  color:var(--text-strong);
+}
+mark.md-mark{background:var(--mark-bg);color:var(--mark-text);border-radius:2px;padding:0 .15em}
+a.md-a{color:var(--link);text-decoration:none;cursor:text}
+a.md-a:hover{text-decoration:underline}
+del{color:var(--text-muted)}
+hr.md-hr{border:none;height:3px;background:var(--border);border-radius:2px;margin:1.5em 0}
+img.md-img{max-width:100%;border-radius:4px;margin:.3em 0;display:inline-block}
+
+table.md-table{border-collapse:collapse;margin:.9em 0;font-size:.95em;display:block;overflow-x:auto;max-width:100%}
+table.md-table th,table.md-table td{
+  border:1px solid var(--border-strong);padding:6px 13px;min-width:56px;
+}
+table.md-table th{font-weight:700;background:var(--bg-code)}
+table.md-table tr:nth-child(2n) td{background:var(--bg-code)}
+
+/* ---------- 程式碼語法上色(Checkpoint 4) ---------- */
+.tok-kw{color:var(--tok-kw)}
+.tok-str{color:var(--tok-str)}
+.tok-com{color:var(--tok-com);font-style:italic}
+.tok-num{color:var(--tok-num)}
+.tok-fn{color:var(--tok-fn)}
+.tok-tag{color:var(--tok-tag)}
+.tok-attr{color:var(--tok-attr)}
+.tok-var{color:var(--tok-var)}
+.tok-prop{color:var(--tok-prop)}
+
+/* ---------- 行內 HTML 元素 ---------- */
+kbd{
+  font-family:var(--font-mono);font-size:.82em;
+  background:var(--bg-code);border:1px solid var(--border-strong);
+  border-bottom-width:2px;border-radius:var(--r-xs);padding:.08em .42em;
+  color:var(--text-strong);
+}
+details{margin:.4em 0;padding:.3em .8em;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-code)}
+details summary{cursor:pointer;font-weight:600;color:var(--text-strong);outline:none}
+sub,sup{font-size:.72em}
+u{text-underline-offset:2.5px}
+
+/* ---------- CP109:Blackout / Blackout Game 主題專屬覆寫 ----------
+   以下皆用 html[data-theme="..."] 前綴,特異度天然高於同名基底規則,
+   置於檔案任何位置皆會生效,不依賴載入順序。 */
+
+/* 引言:Blackout 原檔為圓角滿框+左上角旋轉小方塊裝飾;Blackout Game 原檔
+   改為左側粗色條+底色填滿,無裝飾角。兩者皆與 GitHub/Night/Sepia 共用的
+   4px 純左框樣式不同,故各自加一段外觀覆寫;顏色仍走 --quote-border/
+   --quote-text/--bg-quote 變數(已在上方主題區塊設好)。 */
+html[data-theme="blackout"] .md-quote{
+  position:relative;border:1px solid var(--quote-border);border-radius:8px;
+  padding:1em 1.25em;margin:.9em 0;
+}
+html[data-theme="blackout"] .md-quote::before{
+  content:"";position:absolute;top:-8px;left:-8px;width:16px;height:16px;
+  border-radius:5px;background:var(--quote-border);transform:rotate(45deg);
+}
+/* CP155：本復刻的 canonical blocks[] 仍以每一個 Markdown 行為一個 block 投影；
+   原版 Ekdeta 則以一個 blockquote node 包住其所有 paragraph children。對 Blackout
+   的滿框主題，不能只把相鄰行 margin 歸零，還必須把相鄰 block 的邊框接成一個
+   外框。含 marker 的空引用行（「> 」）仍是相鄰 quote，真正沒有「>」的空白 block
+   會自然中斷選擇器，因此下一段重新取得完整圓角與菱形裝飾。 */
+html[data-theme="blackout"] .block:has(>blockquote.md-quote):has(+.block>blockquote.md-quote)>blockquote.md-quote{
+  margin-bottom:0;border-bottom:0;border-radius:8px 8px 0 0;padding-bottom:.35em;
+}
+html[data-theme="blackout"] .block:has(>blockquote.md-quote)+.block:has(>blockquote.md-quote)>blockquote.md-quote{
+  margin-top:0;border-top:0;border-radius:0 0 8px 8px;padding-top:.35em;
+}
+html[data-theme="blackout"] .block:has(>blockquote.md-quote)+.block:has(>blockquote.md-quote):has(+.block>blockquote.md-quote)>blockquote.md-quote{
+  border-radius:0;padding-top:.35em;padding-bottom:.35em;
+}
+html[data-theme="blackout"] .block:has(>blockquote.md-quote)+.block:has(>blockquote.md-quote)>blockquote.md-quote::before{
+  display:none;
+}
+html[data-theme="blackoutgame"] .md-quote{
+  border-left-width:5px;padding:1em 1.25em;margin:1em 0;
+}
+
+/* 清單符號依巢狀層級輪替(使用者原檔 #write ul ul / ul ul ul 等 DOM 深度選擇器;
+   本復刻清單為單層平面渲染,巢狀以 margin-left 模擬,故 renderBlockHTML 改為
+   輸出 md-lv0/1/2 深度 class 供此處以層級選取,而非仰賴 DOM 巢狀選擇器)。
+   有序清單第 2/3 層改用原生 list-style-type + 既有 start 屬性做 a./i. 編號 ——
+   比原檔的 CSS counter 方案更適配本復刻的平面渲染模型(每層獨立 <ol> 天然對應
+   一個 counter 起點,無需 counter-reset/increment 跨兄弟元素累加)。 */
+html[data-theme="blackout"] ul.md-list.md-lv0,
+html[data-theme="blackoutgame"] ul.md-list.md-lv0{ list-style:square; }
+html[data-theme="blackout"] ul.md-list.md-lv1,
+html[data-theme="blackoutgame"] ul.md-list.md-lv1{ list-style:"–   "; }
+html[data-theme="blackout"] ul.md-list.md-lv2,
+html[data-theme="blackoutgame"] ul.md-list.md-lv2{ list-style:"◦  "; }
+html[data-theme="blackout"] ol.md-list.md-lv1,
+html[data-theme="blackoutgame"] ol.md-list.md-lv1{ list-style-type:lower-alpha; }
+html[data-theme="blackout"] ol.md-list.md-lv2,
+html[data-theme="blackoutgame"] ol.md-list.md-lv2{ list-style-type:lower-roman; }
+
+/* 勾選框打勾後改為薄荷綠(--task-check),不吃一般 --accent(避免全域連結/按鈕
+   跟著變綠);未勾選維持繼承的 --accent 外觀。 */
+html[data-theme="blackout"] li.task input:checked,
+html[data-theme="blackoutgame"] li.task input:checked{ accent-color:var(--task-check); }
+
+/* Blackout 原檔圖片預設縮至 60% 寬(小螢幕解除);Game 版原檔移除此限制。 */
+html[data-theme="blackout"] img.md-img{ max-width:60%; }
+@media (max-width:800px){ html[data-theme="blackout"] img.md-img{ max-width:100%; } }
+
+/* 段落間距:Blackout 原檔較緊湊(0.8rem 級距),Game 版原檔明顯寬鬆(1.5rem 級距)。
+   依比例對應到本復刻的基準行距,而非字面套用其 rem 值(基準字級不同會不成比例)。 */
+html[data-theme="blackout"] .md-p{ margin:.7em 0; }
+html[data-theme="blackoutgame"] .md-p{ margin:1.1em 0; }
+
+/* 兩份原檔皆將 h1/h2 置中(各自留有中文註解特別說明這行的用途),與本復刻
+   其餘三主題的預設靠左標題明顯不同,是兩者共同的簽名視覺特徵。 */
+html[data-theme="blackout"] h1.md-h, html[data-theme="blackout"] h2.md-h,
+html[data-theme="blackoutgame"] h1.md-h, html[data-theme="blackoutgame"] h2.md-h{
+  text-align:center;
+}
+
+/* Blackout Game 專屬:文件粗體轉紅、底線改螢光筆、行內公式改薰衣草色、
+   區塊公式加框(原檔頂部註解所述,檔案本體未附具體規則,依註解意圖新增)、
+   h1 底線移除(原檔明確註解掉該行,Blackout 本身保留繼承的 --border 底線)。
+   CP155 不再把原檔的 --of-strong 直接映射到全域 --text-strong：後者在本復刻同時
+   服務標題與系統 UI。紅色只限定在 #editor 裡真正由 Markdown **...**／HTML <b>
+   產生的元素；th、dt 與單純 font-weight:bold 的標題／選單保持正常文字色。 */
+html[data-theme="blackout"] #editor strong,
+html[data-theme="blackout"] #editor b{ color:var(--text-strong); }
+html[data-theme="blackoutgame"] #editor strong,
+html[data-theme="blackoutgame"] #editor b{ color:var(--text-bold); }
+html[data-theme="blackoutgame"] u{
+  text-decoration:none;text-underline-offset:2.5px;
+  background-image:linear-gradient(to bottom, rgba(255,102,102,.5) 60%, transparent 60%);
+  background-repeat:no-repeat;background-size:100% .8em;
+  background-position:0 calc(100% + .04em);padding-bottom:.25em;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+html[data-theme="blackoutgame"] .mjx{ color:var(--math-color); }
+html[data-theme="blackoutgame"] .mjx-bd{
+  border:1px solid var(--quote-border);border-radius:6px;padding:.6em;
+}
+html[data-theme="blackoutgame"] h1.md-h{ border-bottom:none;padding-bottom:0; }
+
+/* ---------- 數學公式(迷你 LaTeX 引擎) ---------- */
+/* CP20:KaTeX 外框。KaTeX 已校準為 1em、自帶字型與對齊,故不再加字型/放大倍率
+   (舊自製渲染器要放大 1.06/1.24,KaTeX 加了反而過大——即使用者回報「太大」的病根)。 */
+.mjx{display:inline-block;max-width:100%;font-size:1em;vertical-align:baseline}
+.mjx .katex-display{margin:0}           /* 區塊置中/邊距由 .md-math-block / .mjx-bd 控制 */
+/* CP20:行內 $$…$$ → 獨立一行、置中的區塊公式(避免前導文字被兩端對齊拉開) */
+.mjx-bd{display:block;text-align:center;margin:.55em 0;overflow-x:auto;overflow-y:hidden}
+/* CP20:含行內 $$ 置中區塊的段落/清單項不做兩端對齊(否則前導文字被拉開);公式本身仍置中 */
+#editor .md-p:has(.mjx-bd),#editor li:has(.mjx-bd){text-align:left}
+.md-math-block{text-align:center;margin:.85em 0;overflow-x:auto;overflow-y:hidden;padding:3px 2px}
+.md-math-block .mjx{font-size:1em}
+.mi{font-style:italic;padding:0 .015em}
+.mn,.mo,.mfn,.mtext,.mup{font-style:normal}
+.mo.bin{padding:0 .2em}
+.mo.rel{padding:0 .27em}
+.mo.pun{padding-right:.18em}
+.mfn{padding:0 .12em 0 .06em}
+.mrow{display:inline-block}
+.msp{display:inline-block}
+.mparen{padding:0 .02em}
+.mfrac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;padding:0 .12em;font-size:.94em;line-height:1.25}
+.mfr-n{padding:.02em .25em .1em;border-bottom:1.5px solid currentColor}
+.mfr-d{padding:.1em .25em .02em}
+.mfrac.nobar .mfr-n{border-bottom:none;padding-bottom:.02em}
+.mfrac.msmall{font-size:.8em}
+.msqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .06em}
+.mrad{align-self:stretch;flex:none;width:.6em;min-height:.95em;fill:currentColor;margin-right:-.5px;display:block}
+.mrix{font-size:.62em;align-self:flex-start;margin-right:-.45em;transform:translateY(-.15em);z-index:1}
+.mrbody{border-top:1.5px solid currentColor;padding:.1em .2em .02em .18em}
+sup.msup{font-size:.7em;vertical-align:.6em;line-height:1;margin-left:.03em}
+sub.msub{font-size:.7em;vertical-align:-.3em;line-height:1;margin-left:.03em}
+.mss{display:inline-flex;align-items:center;vertical-align:middle}
+.mssv{display:inline-flex;flex-direction:column;justify-content:center;font-size:.68em;line-height:1.25;margin-left:.06em}
+.mbig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .14em}
+.mbig .mbs,.mbig .mbb{font-size:.66em;line-height:1.2}
+.mbo{font-size:1.18em}
+.mbo.disp{font-size:1.55em;line-height:1.1}
+.mbo.mtxt{font-size:1em;font-style:normal}
+.mtab{display:inline-flex;flex-direction:column;vertical-align:middle;margin:0 .12em;line-height:1.35}
+.mtr{display:flex;align-items:baseline}
+.mtd{padding:.1em .42em;display:flex;justify-content:center;min-width:.5em}
+.mtd.al-l{justify-content:flex-start}
+.mtd.al-r{justify-content:flex-end}
+.mlr{display:inline-flex;align-items:center;vertical-align:middle}
+.mdel{display:inline-block;transform:scaleY(calc(var(--dh,1)*.58 + .48));transform-origin:center;font-weight:300;padding:0 .1em}
+.macc{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:baseline}
+.mam{font-size:.8em;height:.52em;display:flex;align-items:flex-end;transform:translateY(.1em)}
+.mam.mvec{font-size:.55em;transform:translateY(-.05em)}
+.ovl{border-top:1.5px solid currentColor;padding-top:.1em}
+.unl{border-bottom:1.5px solid currentColor;padding-bottom:.08em}
+.mboxed{border:1px solid currentColor;border-radius:var(--r-xs);padding:.15em .35em;margin:0 .1em}
+.mtext{font-family:var(--font-body);font-size:.94em}
+.mup .mi{font-style:normal}
+.mbf,.mbf .mi{font-weight:600}
+.mnotwrap{position:relative;display:inline-block}
+.mnotwrap::after{content:'∕';position:absolute;left:50%;top:50%;transform:translate(-50%,-54%) scale(1.15)}
+.mlines{display:inline-flex;flex-direction:column;gap:.3em;align-items:center}
+.merr{color:#e0443e;font-family:var(--font-mono);font-size:.85em;background:rgba(224,68,62,.09);border-radius:var(--r-xs);padding:0 .22em}
+.math-error{
+  display:inline-block;color:#e0443e;font-family:var(--font-mono);font-size:.86em;
+  background:rgba(224,68,62,.07);border:1px dashed rgba(224,68,62,.4);
+  border-radius:var(--r-xs);padding:.1em .4em;white-space:pre-wrap;cursor:help;
+}
+
+/* ---------- 尋找 / 取代列 ---------- */
+#editor-wrap{position:relative}#findbar{
+  position:absolute;z-index:150;
+  display:none;flex-direction:column;
+  background:var(--bg-panel);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--border);
+  box-shadow:var(--mac-shadow-popover);
+  font-size:var(--fs-13);color:var(--text-strong);
+}
+body.findopen #findbar{display:flex}
+.fb-row{display:flex;align-items:center;gap:5px}#findbar input{
+  width:186px;background:var(--bg-editor);border:1px solid var(--border-strong);font-size:var(--fs-13);color:var(--text);
+  outline:none;font-family:var(--font-ui);
+}
+#findbar input:focus{border-color:var(--accent)}
+.fb-count{min-width:50px;text-align:center;color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:var(--fs-12)}
+#fb-input.rx-err{border-color:#e0443e}.fb-btn{color:var(--text-muted);font-size:var(--fs-13);line-height:1.5}.fb-btn:hover{color:var(--text-strong)}
+.fb-btn.txt{font-size:var(--fs-12)}
+#fb-rep-row{display:none}
+body.findrep #fb-rep-row{display:flex}
+.block.find-focus{background:var(--accent-soft);border-radius:4px;transition:background .5s}
+
+/* ---------- 狀態列 ---------- */
+#statusbar{
+  height:27px;flex:0 0 27px;
+  display:flex;align-items:center;gap:16px;
+  padding:0 14px;
+  background:var(--bg-statusbar);
+  border-top:1px solid var(--border);
+  font-size:var(--fs-12);color:var(--text-muted);
+  user-select:none;
+}
+#sb-left{display:flex;gap:14px}#sb-right{margin-left:auto;display:flex;align-items:center}
+#save-state.saved{color:var(--text-muted)}
+
+/* ---------- 彈窗 / Toast ---------- */
+#modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.32);
+  display:none;align-items:center;justify-content:center;z-index:500;
+}
+#modal-overlay.show{display:flex}
+#modal{
+  width:min(560px,88vw);max-height:74vh;overflow-y:auto;
+  color:var(--text-strong);
+}#modal h2{margin-bottom:14px}#modal .kbd-row{display:flex;justify-content:space-between;padding:5.5px 0;font-size:var(--fs-13)}
+#modal .kbd-row:last-child{border-bottom:none}#modal kbd{
+  font-family:var(--font-ui);font-size:var(--fs-12);color:var(--text-muted);padding:1px 7px;letter-spacing:0;
+}
+#modal .m-note{font-size:var(--fs-12);color:var(--text-muted);margin-top:14px;line-height:1.7}#modal-close{color:#fff;font-size:var(--fs-13);float:right;
+}
+/* CP134:偏好設定改為雙分頁工作台；所有元件使用既有主題變數，亮／暗模式共用。 */
+#modal.preferences-modal{
+  width:min(960px,96vw);height:min(840px,88vh);max-height:88vh;
+  padding:0;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  border:1px solid var(--border);border-radius:var(--mac-radius-window);
+}#modal.preferences-modal::after{
+  content:"";position:absolute;right:0;bottom:0;z-index:3;pointer-events:none;
+}#modal.preferences-modal #modal-close{
+  position:absolute;z-index:4;float:none;margin:0;border:0;font-weight:600;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer;
+}.prefs-shell{flex-direction:column}.prefs-head{flex:0 0 auto;border-bottom:1px solid var(--border)}.prefs-heading-icon{display:grid;place-items:center;flex:0 0 42px}
+.prefs-heading-icon svg,.pref-card-icon svg,.pref-action svg,.pref-choice-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#modal.preferences-modal h2{line-height:1.25;margin:0 0 3px}.prefs-subtitle{margin:0}.prefs-tab{position:relative;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:650 13px/1.2 var(--font-ui);cursor:pointer}
+.prefs-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.prefs-tab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:var(--r-xs);background:var(--accent)}
+.prefs-tab:focus-visible,.pref-action:focus-visible,.font-reset:focus-visible,.pref-segment label:focus-within,.pref-choice:focus-within{outline:2px solid var(--accent);outline-offset:2px}.prefs-scroll{flex:1;min-height:0;overflow-y:auto}
+.prefs-page[hidden]{display:none!important}.prefs-page-intro{display:flex;justify-content:space-between;gap:18px;margin-bottom:18px}.prefs-page-intro h3{margin:0 0 4px;color:var(--text-strong)}.prefs-page-intro p{margin:0;max-width:680px;color:var(--text-muted)}.pref-scope-badge{flex:0 0 auto;color:var(--accent);font-size:var(--fs-11);font-weight:600;white-space:nowrap}.prefs-grid{display:grid}.pref-card{min-width:0;border:1px solid var(--border);background:color-mix(in srgb,var(--bg-panel) 82%,var(--bg) 18%);box-shadow:0 1px 0 rgba(255,255,255,.03)}
+.pref-card-wide{grid-column:1/-1}.pref-card-head{display:flex;align-items:flex-start}.pref-card-icon{display:grid;place-items:center;flex:0 0 34px}.pref-card-title{margin:0 0 3px;color:var(--text-strong)}.pref-card-desc{margin:0;color:var(--text-muted)}.pref-control-row{display:grid;grid-template-columns:minmax(135px,.72fr) minmax(0,1.28fr);gap:14px;align-items:center;border-top:1px solid var(--border)}
+.pref-control-row:first-of-type{border-top:0;padding-top:0}
+.pref-control-label{font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.pref-control-note{display:block;margin-top:3px;color:var(--text-muted);font-size:var(--fs-11);font-weight:400;line-height:1.45}
+.pref-select,.pref-text,.font-input{width:100%;box-sizing:border-box;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg);color:var(--text-strong);font:13px/1.2 var(--font-ui);outline:none;transition:border-color var(--mac-dur-fast) var(--mac-ease-out),box-shadow var(--mac-dur-fast) var(--mac-ease-out)}
+.pref-select{padding:8px 32px 8px 10px}
+.pref-text,.font-input{padding:8px 10px}
+.pref-range-wrap{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:center}
+.pref-range{width:100%;accent-color:var(--accent)}.pref-range-value{border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg);font:650 12px/1 var(--font-ui);text-align:center;color:var(--text-strong)}
+.pref-switch-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--border);cursor:pointer}
+.pref-switch-row:first-of-type{border-top:0;padding-top:0}
+.pref-switch-copy{min-width:0}
+.pref-switch-title{display:block;font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.pref-switch-desc{display:block;margin-top:3px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.5}.pref-switch-row input[type="checkbox"]{appearance:none;-webkit-appearance:none;flex:0 0 42px;margin:1px 0 0;border-radius:999px;position:relative;cursor:pointer;transition:background var(--mac-dur-base) var(--mac-ease-out),border-color var(--mac-dur-base) var(--mac-ease-out)}.pref-switch-row input[type="checkbox"]::after{content:"";position:absolute;border-radius:50%;transition:left var(--mac-dur-base) var(--mac-ease-out),background var(--mac-dur-base) var(--mac-ease-out)}
+.pref-switch-row input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}.pref-switch-row input[type="checkbox"]:checked::after{background:#fff}
+.pref-switch-row input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pref-choice-list{display:grid;gap:10px}
+.pref-choice{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:11px;align-items:flex-start;padding:13px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg);cursor:pointer;transition:border-color var(--mac-dur-fast) var(--mac-ease-out),background var(--mac-dur-fast) var(--mac-ease-out),transform var(--mac-dur-instant) var(--mac-ease-out)}
+.pref-choice:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.pref-choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pref-choice>input{margin:4px 0 0;accent-color:var(--accent)}.pref-choice-icon{display:grid;place-items:center;width:30px;height:30px;color:var(--text-muted)}
+.pref-choice:has(input:checked) .pref-choice-icon{color:var(--accent)}
+.pref-choice-title{display:block;font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.pref-choice-desc{display:block;margin-top:3px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.5}
+.pref-choice-extra{grid-column:3;margin-top:8px}
+.pref-indent-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:16px;margin-top:2px}
+.pref-indent-group{min-width:0;padding:14px;border:1px solid var(--border);border-radius:var(--mac-radius-popover);background:var(--bg)}
+.pref-note-box code{font-family:var(--mono);font-size:.94em}
+.pref-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pref-inline .pref-text{max-width:240px}
+.pref-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 12px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg);color:var(--text-strong);font:650 12px/1.2 var(--font-ui);cursor:pointer;transition:background var(--mac-dur-fast) var(--mac-ease-out),border-color var(--mac-dur-fast) var(--mac-ease-out),transform var(--mac-dur-instant) var(--mac-ease-out)}
+.pref-action:hover{background:var(--bg-hover);border-color:var(--accent);transform:translateY(-1px)}
+.pref-action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.pref-action:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pref-path{display:inline-flex;align-items:center;max-width:100%;padding:5px 8px;border-radius:var(--r-sm);background:var(--bg-active-item);color:var(--text-muted);font-size:var(--fs-11);line-height:1.3;overflow-wrap:anywhere}
+.pref-fallback{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:var(--r-md);background:var(--bg-active-item);font-size:var(--fs-11);color:var(--text-muted)}.pref-fallback-chip{padding:3px 7px;border-radius:999px;color:var(--text-strong)}
+.pref-fallback-arrow{opacity:.55}
+.font-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-2px 0 15px}
+.font-toolbar-copy{max-width:600px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.55}
+.font-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.font-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.font-group{min-width:0;border:1px solid var(--border);background:var(--bg)}
+.font-group-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.font-group-title{font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.font-group-desc{margin-top:2px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.45}.font-group-tag{padding:3px 7px;border-radius:999px;color:var(--accent);font-size:var(--fs-11);font-weight:600;white-space:nowrap}
+.font-field{padding:10px 0;border-top:1px solid var(--border)}
+.font-field:first-of-type{padding-top:0;border-top:0}
+.font-field-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.font-field-label{font-size:var(--fs-12);font-weight:600;color:var(--text-strong)}
+.font-field-note{color:var(--text-muted);font-size:var(--fs-11);text-align:right}
+.font-input-wrap{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px}.font-reset{display:grid;place-items:center;border:1px solid var(--border-strong);border-radius:var(--r-md);color:var(--text-muted);font-size:var(--fs-16);cursor:pointer}
+.font-reset:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.font-preview{margin-top:7px;padding:8px 10px;color:var(--text-strong);font-size:var(--fs-16);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pref-segment-title{margin:1px 0 7px;font-size:var(--fs-12);font-weight:600;color:var(--text-strong)}
+.pref-segment-note{margin:-2px 0 9px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.5}.pref-segment{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}.pref-segment label{position:relative;display:flex;align-items:center;justify-content:center;padding:5px 8px;color:var(--text-muted);font-size:var(--fs-11);font-weight:600;text-align:center;cursor:pointer}
+.pref-segment input{position:absolute;opacity:0;pointer-events:none}
+.pref-segment-block+.pref-segment-block{margin-top:16px;padding-top:15px;border-top:1px solid var(--border)}
+.pref-logo-layout{display:grid;grid-template-columns:154px minmax(0,1fr);gap:18px;align-items:stretch}
+.pref-logo-drop{display:flex;min-height:168px;align-items:center;justify-content:center;padding:14px;border:1.5px dashed var(--border-strong);border-radius:var(--mac-radius-popover);background:var(--bg);cursor:pointer;transition:border-color var(--mac-dur-fast) var(--mac-ease-out),background var(--mac-dur-fast) var(--mac-ease-out)}
+.pref-logo-drop:hover,.pref-logo-drop.dragover{border-color:var(--accent);background:var(--accent-soft)}
+.pref-logo-drop img{display:block;max-width:112px;max-height:132px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.14))}
+.pref-logo-copy{display:flex;min-width:0;flex-direction:column;justify-content:center}
+.pref-logo-state{display:inline-flex;align-self:flex-start;padding:4px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:var(--fs-11);font-weight:600}
+.pref-logo-copy h4{margin:10px 0 5px;font-size:13.5px;color:var(--text-strong)}
+.pref-logo-copy p{margin:0 0 12px;color:var(--text-muted);font-size:10.8px;line-height:1.55}
+.pref-logo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pref-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;margin:-2px 0 12px}
+.pref-storage-root{margin:0 0 12px;padding:13px;border:1px solid var(--border-strong);border-radius:var(--mac-radius-popover);background:var(--bg)}
+.pref-storage-root-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pref-storage-root-title{font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.pref-storage-root-desc{margin-top:3px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.5}
+.pref-storage-state{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 9px;border-radius:var(--r-md);background:var(--bg-active-item);font-size:var(--fs-11);color:var(--text-strong)}
+.pref-storage-state::before{content:"";width:7px;height:7px;border-radius:50%;background:#a3a3a8;box-shadow:0 0 0 3px color-mix(in srgb,#a3a3a8 18%,transparent)}
+.pref-storage-state.linked::before{background:#39a96b;box-shadow:0 0 0 3px color-mix(in srgb,#39a96b 18%,transparent)}
+.pref-storage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pref-path-details{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin-top:11px;padding-top:10px;border-top:1px solid var(--border);font-size:var(--fs-11);line-height:1.45}
+.pref-path-details dt{color:var(--text-muted)}.pref-path-details dd{margin:0;color:var(--text-strong);font-family:var(--font-mono);overflow-wrap:anywhere}
+.pref-inline-stack{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:7px;align-items:center}
+.pref-inline-stack .pref-text{width:100%;box-sizing:border-box}
+.pref-link-help{display:block;margin-top:6px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.45}
+.pref-logo-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.pref-logo-option{display:flex;min-width:0;min-height:176px;flex-direction:column;align-items:stretch;text-align:left;padding:10px;border:1.5px solid var(--border);border-radius:var(--r-lg);background:var(--bg);color:var(--text-strong);cursor:pointer;transition:border-color var(--mac-dur-fast) var(--mac-ease-out),background var(--mac-dur-fast) var(--mac-ease-out),transform var(--mac-dur-instant) var(--mac-ease-out)}
+.pref-logo-option:hover,.pref-logo-option.dragover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.pref-logo-option.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}.pref-logo-thumb{display:flex;align-items:center;justify-content:center;min-height:112px;overflow:hidden}
+.pref-logo-thumb img{display:block;width:100%;height:102px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}.pref-logo-placeholder{display:grid;place-items:center;width:100%;height:102px;color:var(--text-muted);font-size:var(--fs-11);text-align:center;border-radius:var(--r-md)}
+.pref-logo-option-title{display:block;margin-top:9px;font-size:var(--fs-12);font-weight:600}
+.pref-logo-option-desc{display:block;margin-top:3px;color:var(--text-muted);font-size:var(--fs-11);line-height:1.45}
+.pref-logo-scale{margin-top:13px;padding:12px;border:1px solid var(--border);border-radius:var(--mac-radius-popover);background:var(--bg)}
+.pref-logo-scale-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pref-logo-scale-title{font-size:var(--fs-12);font-weight:600;color:var(--text-strong)}
+.pref-logo-scale-desc{margin:3px 0 0;color:var(--text-muted);font-size:var(--fs-11);line-height:1.5}
+.pref-logo-scale-out{display:inline-flex;min-width:52px;justify-content:center;padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:var(--fs-11);font-weight:600}
+.pref-logo-scale-controls{display:grid;grid-template-columns:34px minmax(140px,1fr) 34px auto;gap:8px;align-items:center;margin-top:10px}.pref-logo-scale-controls input[type="range"]{width:100%}
+.pref-logo-scale-step{width:34px;height:32px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-panel);color:var(--text-strong);font-size:var(--fs-16);cursor:pointer}
+.pref-logo-scale-step:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pref-logo-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding-top:12px;border-top:1px solid var(--border)}
+.pref-logo-footer-copy{min-width:0}.pref-logo-footer-copy p{margin:5px 0 0;color:var(--text-muted);font-size:10.4px;line-height:1.5}.pref-note-box{margin-top:14px;padding:11px 12px;border-radius:var(--r-md);background:var(--bg-active-item);color:var(--text-muted);font-size:var(--fs-11);line-height:1.6}
+@media(max-width:760px){
+  #modal.preferences-modal{width:96vw;height:92vh;max-height:92vh;border-radius:var(--r-lg)}
+  .prefs-head{padding:18px 18px 0}.prefs-scroll{padding:18px 18px 82px}
+  .prefs-grid,.font-groups,.pref-indent-grid{grid-template-columns:1fr}.pref-card-wide{grid-column:auto}
+  .pref-control-row{grid-template-columns:1fr;gap:7px}.pref-logo-layout{grid-template-columns:1fr}.pref-logo-drop{min-height:128px}
+  .pref-storage-root-head,.pref-logo-footer{flex-direction:column;align-items:stretch}.pref-logo-options{grid-template-columns:1fr}.pref-logo-option{min-height:0}.pref-inline-stack{grid-template-columns:1fr}.pref-logo-scale-controls{grid-template-columns:34px minmax(0,1fr) 34px}.pref-logo-scale-controls .pref-action{grid-column:1/-1}
+  .prefs-page-intro{display:block}.pref-scope-badge{display:inline-flex;margin-top:9px}
+  .prefs-tab{flex:1;justify-content:center;padding-inline:8px}.prefs-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.pref-choice,.pref-action,.pref-switch-row input,.pref-switch-row input::after{transition:none}}
+#toast{
+  position:fixed;bottom:44px;left:50%;transform:translate(-50%,14px);
+  background:var(--bg-panel);color:var(--text-strong);
+
+  padding:8px 18px;font-size:var(--fs-13);z-index:600;
+  opacity:0;pointer-events:none;transition:opacity var(--mac-dur-base) var(--mac-ease-out),transform var(--mac-dur-base) var(--mac-ease-out);
+  backdrop-filter:none;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* Missing-image notice: canonical startup CSS. Keep this in the first stylesheet. */
+@keyframes cp172-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#img-fix-bar{
+  position:fixed;z-index:490;display:none;
+  left:auto;right:16px;bottom:44px;width:min(520px,calc(100vw - 32px));
+  padding:12px 14px 12px 16px;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;
+  border-radius:var(--mac-radius-panel);border:.5px solid var(--mac-hairline);
+  background:var(--mac-glass-strong);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:var(--mac-shadow-popover);color:var(--text-strong);font-size:var(--fs-13);line-height:1.5;
+}
+#img-fix-bar.show{display:flex;animation:cp172-rise 220ms var(--mac-ease-out)}
+#img-fix-msg{flex:1 1 100%;display:flex;align-items:flex-start;gap:9px;padding-right:26px;color:var(--text-strong)}
+#img-fix-msg::before{content:"";flex:0 0 8px;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--status-warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--status-warn) 18%,transparent)}
+#img-fix-bar button{
+  border:0;cursor:pointer;
+  font:inherit;font-size:var(--fs-12);font-weight:500;min-height:28px;padding:4px 12px;border-radius:var(--r-sm);
+  transition:background-color var(--mac-dur-fast) var(--mac-ease-out),transform var(--mac-dur-instant) var(--mac-ease-out);
+}
+#img-fix-bar button:active{transform:scale(.97)}
+#img-fix-btn{background:var(--accent);color:#fff;font-weight:600}
+#img-fix-btn:hover{filter:brightness(1.06)}
+#img-fix-list{background:var(--mac-card);color:var(--text-strong);border:.5px solid var(--mac-hairline)!important;box-shadow:var(--mac-shadow-control)}
+#img-fix-list:hover{background:var(--mac-control-hover)}
+#img-fix-close{position:absolute;top:8px;right:8px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--text-muted);font-size:var(--fs-16);line-height:1}
+#img-fix-close:hover{background:var(--mac-control-hover);color:var(--text-strong)}
+/* CP112:模板一鍵建副本 — 論文模板頁頂端浮動入口(列印隱藏;內建文件暫時修改規則見 CP93) */
+#tpl-copy-bar{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:140;
+  display:none;align-items:center;gap:10px;white-space:nowrap;
+  border-radius:999px;padding:6px 8px 6px 14px;
+  font-size:var(--fs-13);color:var(--text-strong);
+}
+#tpl-copy-bar.show{display:flex}#tpl-copy-btn{
+  font:inherit;font-weight:600;border:0;cursor:pointer;
+  background:var(--accent);color:#fff;
+}
+@media print{#tpl-copy-bar{display:none!important}}
+/* 壞圖佔位:給個可見的框與提示,避免只有系統破圖 icon */
+#editor img.img-broken{
+  min-width:120px;min-height:60px;padding:8px 10px;box-sizing:border-box;
+  border:1px dashed #c0392b;border-radius:6px;background:#fbeaea;
+  color:#8a1f1f;font-size:12px;font-style:italic;object-fit:contain;
+}
+
+/* ===== Checkpoint 5:數學逐一編輯與浮動預覽 ===== */
+span.mjx[data-mi]{cursor:pointer;border-radius:3px;transition:background var(--mac-dur-instant) var(--mac-ease-out)}
+strong[data-si]:hover,em[data-si]:hover,del[data-si]:hover,
+mark[data-si]:hover,code[data-si]:hover{background:var(--accent-soft);border-radius:3px}
+img[data-si]{cursor:pointer}
+.fn-ref{font-size:.72em;vertical-align:super;line-height:0}
+.fn-ref a.fn-a,.fn-line a.fn-tag{color:var(--accent,#3b82d0);text-decoration:none;cursor:pointer}
+.fn-line{font-size:.86em;opacity:.85;border-top:1px dashed rgba(128,128,128,.35);padding-top:4px;margin-top:10px}
+/* CP31:藍框+底色只保留給數學公式;粗/斜/行內碼與純文字段展開時
+   以內文字體就地顯示原始碼 — 無框、無底色、零排版跳動(適寬顯示) */
+.math-edit.tok-edit{
+  font-family:inherit;font-size:inherit;
+  background:transparent;outline:none;padding:0;border-radius:0;
+}
+span.mjx[data-mi]:hover{background:var(--accent-soft)}
+.math-error[data-mi]{cursor:pointer}
+.math-edit{
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em;
+  background:var(--accent-soft);border-radius:var(--r-xs);padding:.04em .22em;
+  outline:1.5px solid var(--accent);white-space:pre-wrap;
+}#math-preview{
+  position:fixed;z-index:960;max-width:72vw;overflow-x:auto;
+  background:var(--bg-panel);border:1px solid var(--border-strong);
+  box-shadow:var(--mac-shadow-popover);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+#math-preview.mp-hidden{display:none}#ty-suggest{position:fixed;z-index:97;min-width:160px;max-width:320px;overflow-y:auto;
+  background:var(--panel-bg,#fff);color:var(--fg,#333);border:1px solid var(--border,#d0d0d4);box-shadow:var(--mac-shadow-popover);font-size:var(--fs-13)}
+#ty-suggest.ts-hidden{display:none}
+#ty-suggest ul{list-style:none;margin:0;padding:4px}#ty-suggest li{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono,ui-monospace,Menlo,monospace)}
+#ty-suggest li .ts-emo{display:inline-block;width:1.5em;font-family:inherit}
+#ty-suggest li .ts-slug{color:var(--text-muted);font-size:11px;margin-left:8px}   /* CP78:錨點候選的 slug 註記 */
+#ty-suggest li.active{background:var(--accent,#3f7fef);color:#fff}
+body.dark #ty-suggest{background:var(--panel-bg,#2b2d31);border-color:var(--border,#44464c);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+/* CP135：格式工具列改為 editor-wrap 內的頂部工具帶。
+   它是側邊欄右側內容欄的一部分，只壓縮文字視口，不會把檔案／大綱／搜尋側欄往下推。 */
+#ty-toolbar{
+  position:relative;z-index:95;flex:0 0 auto;box-sizing:border-box;width:100%;min-width:0;min-height:44px;
+  background:color-mix(in srgb,var(--bg-panel) 94%,var(--bg-editor) 6%);border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(255,255,255,.04);user-select:none;-webkit-user-select:none;overflow:hidden
+}
+#ty-toolbar.tb-hidden,#ty-tbtip.tb-hidden,#ty-tbmore.tb-hidden{display:none}#ty-toolbar .tb-row{display:flex;align-items:center;box-sizing:border-box;min-width:0}#ty-toolbar .tb-history{display:flex;align-items:center;flex:0 0 auto}
+#ty-toolbar .tb-history .tb-btn{min-width:30px;padding:0 6px}
+#ty-toolbar .tb-items{display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;flex:1 1 auto}#ty-toolbar .tb-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:transparent;color:var(--text-strong);cursor:pointer;font:650 12px/1 var(--font-ui);padding:0 7px;white-space:nowrap}
+#ty-toolbar .tb-btn:disabled{opacity:.34;cursor:default}
+#ty-toolbar .tb-btn:disabled:hover{background:transparent;border-color:transparent}
+#ty-toolbar .tb-btn.group-start{margin-left:8px}#ty-toolbar .tb-btn.group-start::before{content:"";position:absolute;left:-5px;width:1px}
+#ty-toolbar .tb-btn.first-visible{margin-left:0}
+#ty-toolbar .tb-btn.first-visible::before{display:none}
+#ty-toolbar .tb-btn.tb-hidden-by-width{display:none!important}
+#ty-toolbar .tb-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ty-toolbar .tb-mono{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:var(--fs-11)}
+#ty-toolbar .tb-underline{text-decoration:underline;text-underline-offset:2px}
+#ty-toolbar .tb-strike{text-decoration:line-through}
+#ty-toolbar .tb-mark{padding:2px 3px;border-radius:var(--r-xs);background:color-mix(in srgb,#ffd84d 70%,transparent);color:#463600}#ty-toolbar .tb-paragraph{justify-content:space-between;gap:7px;padding:0 9px}
+#ty-toolbar .tb-paragraph-label{max-width:56px;overflow:hidden;text-overflow:ellipsis}
+#ty-toolbar .tb-chevron{font-size:var(--fs-11);opacity:.65}#ty-toolbar .tb-more-btn{margin-left:auto;letter-spacing:0;padding-bottom:4px}
+#ty-toolbar .tb-more-btn[hidden]{display:none!important}#ty-tbtip{position:fixed;z-index:198;color:#fff;pointer-events:none;white-space:nowrap}#ty-tbmore{position:fixed;z-index:198;min-width:190px;max-width:min(320px,calc(100vw - 16px));max-height:min(70vh,520px);overflow:auto;
+  background:var(--bg-panel);color:var(--text-strong);border:1px solid var(--border-strong);
+  box-shadow:var(--mac-shadow-popover);font-size:var(--fs-13)}
+#ty-tbmore .tbm-section{padding:5px 9px 3px;color:var(--text-muted);font-size:var(--fs-11);font-weight:600;letter-spacing:0;text-transform:none}#ty-tbmore .tbm-sep{height:1px;margin:5px 4px}#ty-tbmore .tbm-item{cursor:pointer;white-space:nowrap;display:flex;justify-content:space-between;gap:18px;align-items:center}
+#ty-tbmore .tbm-k{opacity:.55;font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:var(--fs-11)}
+body.dark #ty-toolbar,body.dark #ty-tbmore{background:color-mix(in srgb,var(--bg-panel) 96%,#000 4%);border-color:var(--border-strong)}
+@media(max-width:760px){#ty-toolbar .tb-row{padding-inline:6px}#ty-toolbar .tb-btn{padding-inline:6px}}
+@media print{#ty-toolbar,#ty-tbtip,#ty-tbmore{display:none!important}}
+#math-preview .mp-body{font-size:1.05em}
+.mp-empty{color:var(--text-muted);font-size:var(--fs-13)}
+
+/* ===== Checkpoint 5:表格所見即所得 ===== */
+.block.table-editing{position:relative;padding-top:34px}
+.block.table-editing table.md-table td:focus,
+.block.table-editing table.md-table th:focus{
+  outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft);
+}
+/* CP140：表格進入逐格編輯時，空白儲存格也必須保留至少一行高度。
+   渲染態原本以 &nbsp; 建立行盒；編輯態若是空 DOM，列高會只剩 padding 而被壓扁。
+   這裡以一行的最低高度兜底，並由 tableEditCellHTML 為初始空格補 <br>。 */
+.block.table-editing table.md-table td,
+.block.table-editing table.md-table th{cursor:text;min-width:64px;height:1.65em}
+.tbl-bar{
+  position:absolute;top:0;left:0;display:flex;gap:3px;align-items:center;
+  background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:var(--r-sm);
+  padding:3px 5px;box-shadow:var(--mac-shadow-popover);user-select:none;z-index:5;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.tbl-bar button{
+  border:none;background:transparent;color:var(--text);font-size:var(--fs-12);line-height:1;
+  padding:5px 7px;border-radius:var(--r-sm);cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tbl-bar button:hover{background:var(--accent-soft)}
+.tbl-bar .tb-sep{width:1px;height:16px;background:var(--border-strong);margin:0 2px}.tbl-bar button.active{font-weight:600}
+/* CP57:表格欄寬拖曳 —— 欄界熱區游標與拖曳中禁選字 */
+table.md-table.tw-hot,table.md-table.tw-hot th,table.md-table.tw-hot td{cursor:col-resize}
+table.md-table.tw-drag th,table.md-table.tw-drag td{user-select:none;-webkit-user-select:none}
+/* CP49:表格右鍵選單(借鏡 Ekdeta 右鍵 table 選單;body 層固定定位,單例重用) */
+.tbl-menu{
+  position:fixed;z-index:980;min-width:168px;display:none;
+  background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:var(--r-md);
+  padding:4px;box-shadow:var(--mac-shadow-popover);user-select:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.tbl-menu button{
+  display:block;width:100%;text-align:left;border:none;background:transparent;color:var(--text);
+  font-size:var(--fs-13);line-height:1.25;padding:6px 10px;border-radius:var(--r-sm);cursor:pointer;
+  font-family:inherit;white-space:nowrap;
+}
+.tbl-menu button:hover{background:var(--accent-soft)}
+.tbl-menu .tm-sep{height:1px;background:var(--border-strong);margin:4px 6px}
+/* CP59:全域右鍵選單(複製為* / 貼上 / 全選;沿用 .tbl-menu 單例外觀) */
+.ctx-menu{
+  position:fixed;z-index:981;min-width:196px;display:none;
+  background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:var(--r-md);
+  padding:4px;box-shadow:var(--mac-shadow-popover);user-select:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.ctx-menu button{
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;width:100%;
+  text-align:left;border:none;background:transparent;color:var(--text);
+  font-size:var(--fs-13);line-height:1.25;padding:6px 10px;border-radius:var(--r-sm);cursor:pointer;
+  font-family:inherit;white-space:nowrap;
+}
+.ctx-menu button:hover{background:var(--accent-soft)}
+.ctx-menu .cm-key{color:var(--text-muted);font-size:var(--fs-11)}
+.ctx-menu .cm-sep{height:1px;background:var(--border-strong);margin:4px 6px}#pe-panel{
+  position:fixed;z-index:970;width:min(660px,calc(100vw - 40px));
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#pe-panel.pe-hidden{display:none}#pe-head{display:flex;align-items:center;gap:10px;cursor:move;font-size:var(--fs-13);font-weight:600;user-select:none}
+#pe-head #pe-hint{margin-left:auto;font-weight:400}#pe-text{
+  border:none;outline:none;resize:none;color:var(--text);
+  font:13px/1.65 "SF Mono",ui-monospace,Menlo,Consolas,monospace;min-height:72px;max-height:50vh;overflow-y:auto;white-space:pre-wrap;
+}#pe-foot{display:flex;gap:8px;align-items:center}#pe-foot button{color:var(--text);
+  font-size:var(--fs-13);cursor:pointer;font-family:inherit;
+}
+#pe-foot button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#pe-foot button.primary:hover{filter:brightness(1.08)}
+#pe-foot button.danger{border-color:rgba(210,55,48,.42);color:#c5322d}
+#pe-foot button.danger:hover{background:rgba(210,55,48,.10);border-color:rgba(210,55,48,.65)}
+#pe-foot button[hidden]{display:none!important}
+body.papermode #editor .block.pe-target{box-shadow:inset 3px 0 0 var(--accent-soft)}
+body.papermode #editor{cursor:text}
+/* CP128.2：Paper／TW_THESIS 浮動段落框的頁面游標鏡像。實際輸入、IME、Undo 與
+   selection 仍只屬於原生 #pe-text；此 fixed 細線只把目前 raw 插入點投影回 A4
+   的渲染座標，不進 blocks、serialize、分頁或 PDF clone。 */
+#pe-page-caret{
+  position:fixed;z-index:969;width:2px;min-height:10px;border-radius:2px;
+  background:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);
+  pointer-events:none;transform:translateX(-1px);opacity:1;
+  animation:pe-page-caret-blink 1.05s steps(1,end) infinite;
+}
+#pe-page-caret.pe-caret-hidden{display:none}
+@keyframes pe-page-caret-blink{0%,48%{opacity:1}49%,100%{opacity:0}}
+@media print{#pe-page-caret{display:none!important}}
+#img-bar{
+  position:fixed;z-index:965;display:flex;gap:3px;align-items:center;
+  padding:4px 7px;user-select:none;font-size:var(--fs-12);
+}
+#img-bar.ib-hidden{display:none}
+#img-bar .ib-label{color:var(--text-muted);margin-right:2px}
+#img-bar button{
+  border:none;background:transparent;color:var(--text);font-size:var(--fs-12);line-height:1;
+  padding:5px 7px;border-radius:var(--r-sm);cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+#img-bar button:hover{background:var(--accent-soft)}
+#img-bar input{width:56px;padding:3px 6px;border-radius:var(--r-sm);border:1px solid var(--border-strong);
+  background:var(--bg);color:var(--text);font-size:var(--fs-12)}#grid-picker{
+  position:fixed;z-index:970;
+}
+#grid-picker.gp-hidden{display:none}.gp-cells{display:grid;grid-template-columns:repeat(8,18px)}.gp-cells .gp-c{width:18px;height:18px}
+.gp-label{text-align:center;margin-top:7px;font-size:var(--fs-12);color:var(--text-muted)}
+
+/* ===== Checkpoint 6:論文輸出模式(A4 分頁 + LaTeX 風排版) ===== */
+figure.md-fig{margin:.9em auto;text-align:center}
+figure.md-fig img{max-width:100%}
+#editor img{max-width:100%;height:auto}           /* 任何寫法的圖片皆不超出版心(CP9) */
+figure.md-fig figcaption{display:none}
+
+body.papermode #scroller{background:#82868d;position:relative;overflow-x:auto}
+#paper-bg{position:absolute;left:50%;transform:translateX(-50%);width:210mm;z-index:0;pointer-events:none}
+/* CP77:表格跨頁浮動表頭裝飾層 — paper-bg 同式 sibling(勿寄居其中:匯出以 paper-bg.children 數頁)。
+   DOM 序在 #editor 前=畫在紙上、壓在內容下;pointer-events:none=游標/編輯零觸碰。 */
+#pgth-bg{position:absolute;left:50%;transform:translateX(-50%);width:210mm;z-index:0;pointer-events:none}
+#pgth-bg .pgth{position:absolute;overflow:hidden}
+#paper-bg .sheet{position:absolute;left:0;width:210mm;height:297mm;background:#fff;
+  box-shadow:0 2px 16px rgba(0,0,0,.38);border-radius:1px}
+#paper-bg .sheet::after{content:attr(data-n);position:absolute;bottom:10mm;left:0;right:0;
+  text-align:center;font:700 10.5px Georgia,"EKdelta Book","Times New Roman",serif;color:#3c3c3c}
+body.papermode #editor{
+  box-sizing:border-box;width:156mm;max-width:none;margin:0 auto;padding:25mm 0 28mm;
+  background:transparent;position:relative;z-index:1;caret-color:#000;
+}
+/* —— LaTeX 風排版(螢幕與列印共用) —— */
+body.papermode #editor{
+  /* Lite：不再內嵌 Noto Serif TC；Latin 先走 Times/Georgia，中文依序使用系統明／宋體 fallback。 */
+  /* CP27:--paper-font 由偏好設定注入(inline 於 #editor);fallback 寫在消費端 → 未設定時零回歸,
+     且 PDF 複本 / SVG foreignObject 內無需任何 :root 定義即可解析 */
+  font-family:var(--paper-font, "Times New Roman","Georgia","Songti TC","Songti SC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif TW","STSong","Apple LiSung","LiSong Pro","PMingLiU","MingLiU","SimSun",serif);
+  color:#151515;counter-reset:pch pfig pappch;
+  /* CP16:容器只重置全域計數(章 pch、圖 pfig、附錄章 pappch)。節 psec / 小節 psub 的重置
+     交由各章 .block:has(>h1) 逐章處理——若在容器同時重置 psec/psub,會破壞
+     逐章巢狀計數的作用域,使節號變成全域連號(2.3、2.4…不歸零)。實測:容器
+     重置 psec 時失敗,移除後每章正確歸零。 */
+}
+/* CP21:論文類模式字體縮放 — A4 紙張(PAPER mm 常數)與頁邊距完全不動,只平移
+   .block 的 pt 字級;--fz-pd = fzPaper × 0.5pt,由 applyFontZoom() 內聯在 #editor。 */
+body.papermode #editor .block{font-size:calc(11.5pt + var(--fz-pd, 0pt));line-height:2.02;text-align:justify;color:#151515}
+/* 會影響換行、而瀏覽器各有預設或將來可能改預設的，一律寫明，換行才不會因瀏覽器或版本而變 */
+body.papermode #editor{text-autospace:no-autospace;text-wrap:wrap;line-break:auto;word-break:normal;hanging-punctuation:none;font-kerning:normal;hyphens:manual;-webkit-hyphens:manual;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+/* 排版前先靠左量一次自然的字距，找出會被撐得太開的行（layout/even-lines.ts）；量完在同一個工作內還原，畫面不會看到 */
+body.papermode #editor[data-measuring] :is(.block,p.md-p,li),
+body.papermode #editor .block[data-measuring],body.papermode #editor .block[data-measuring] :is(p.md-p,li){text-align:left!important}
+/* 公式不跟著內文對齊。寫明之後，上面靠左、還原時，瀏覽器就不必把公式裡面的每個元素重算一次 */
+body.papermode #editor .mjx{text-align:left}
+body.papermode #editor p.md-p{text-indent:2em;margin:.12em 0}
+/* text-indent 是可繼承屬性,會滲進 inline-block(.mjx/.math-error)與
+   被 flex 塊化的數學子元素(mrbody 等),造成公式開頭出現 2em 巨大空格 → 一律歸零 */
+body.papermode #editor :is(.mjx,.math-error,.math-edit,pre,code,table,figure,figcaption,li,blockquote,.md-math-block){text-indent:0}
+body.papermode #editor .md-math-block{margin:.3em 0}      /* 公式段距減半 */
+body.papermode #editor .md-empty{line-height:1.05}        /* 空白行別佔一整個 2 倍行高 */
+body.papermode #editor h1,body.papermode #editor h2,body.papermode #editor h3,
+body.papermode #editor h4,body.papermode #editor h5,body.papermode #editor h6{
+  font-family:inherit;text-align:left;color:#111;font-weight:700;border:none;
+}
+body.papermode #editor h1{font-size:1.85em;margin:1.5em 0 1.1em;padding-bottom:.32em;border-bottom:1.5px solid #222}
+body.papermode #editor h2{font-size:1.32em;margin:1.5em 0 .7em}
+body.papermode #editor h3{font-size:1.12em;margin:1.25em 0 .55em}
+/* 自動章節編號(偏好設定可關)
+   CP16 根修:計數的 increment/reset 從標題移到其 .block 外框(用 :has)。
+   病因:標題被 .block 包住,counter-reset:psec 下在 h1 時,作用域僅及 h1 及其
+   「後續兄弟」——但下一節的 h2 在另一個 .block 內,不是 h1 的兄弟 → reset 傳不到,
+   psec 變成全域連號(2.3、2.4、3.5…不重置)。改在同層級的 .block 間 reset/increment,
+   作用域即涵蓋後續兄弟 .block,每章正確歸零。 */
+body.papermode.papernum #editor .block:has(> h1){counter-increment:pch;counter-reset:psec}
+body.papermode.papernum #editor h1::before{
+  content:counter(pch);display:block;font-size:2.5em;line-height:1;text-align:right;
+  color:#9a9a9a;font-weight:400;margin-bottom:.12em;
+}
+body.papermode.papernum #editor .block:has(> h2){counter-increment:psec;counter-reset:psub}
+body.papermode.papernum #editor h2::before{content:counter(pch) "." counter(psec) "　"}
+body.papermode.papernum #editor .block:has(> h3){counter-increment:psub}
+body.papermode.papernum #editor h3::before{content:counter(pch) "." counter(psec) "." counter(psub) "　"}
+/* 圖與圖說 */
+body.papermode #editor figure.md-fig{margin:1.15em auto}
+/* CP14:含圖區塊建立 BFC,阻止 figure 上邊距收合穿透 .block。否則分頁引擎
+   加 padding 推移後收合失效,圖塊落點比頁頂高約一個 figure 邊距(~15px),
+   使整張圖被切成兩頁。只作用於含圖區塊,不影響段落節奏。 */
+body.papermode #editor .block:has(> figure.md-fig){display:flow-root}
+body.papermode #editor figure.md-fig figcaption{
+  display:block;font-size:.88em;line-height:1.7;margin-top:.55em;color:#222;text-align:center;text-indent:0;
+}
+body.papermode.papernum #editor figure.md-fig figcaption{counter-increment:pfig}
+body.papermode.papernum #editor figure.md-fig figcaption::before{content:"圖 " counter(pfig) ".:  ";font-weight:700}
+/* CP14:英文介面時圖說前綴改 "Fig." */
+body.lang-en.papermode.papernum #editor figure.md-fig figcaption::before{content:"Fig. " counter(pfig) ":  "}
+/* booktabs 風表格:上下重線、無直線 */
+body.papermode #editor table.md-table{
+  display:table;margin:1.15em auto;font-size:.92em;overflow:visible;
+  max-width:100%;                                  /* 表格自動縮至版心寬(CP9,適寬顯示) */
+}
+body.papermode #editor table.md-table img{max-width:100%;height:auto}
+body.papermode #editor table.md-table th,
+body.papermode #editor table.md-table td{
+  border:none;background:none;padding:5px 15px;min-width:0;
+}
+/* CP90:只有實測超出版心的寬表格才收進 100% 版心。先微縮左右 padding，
+   再允許長欄名於必要處換行；一般表格完全不掛 data-pfit，維持既有幾何。 */
+body.papermode #editor table.md-table[data-pfit]{width:100%;max-width:100%}
+body.papermode #editor table.md-table[data-pfit] th,
+body.papermode #editor table.md-table[data-pfit] td{
+  padding-left:var(--pfit-x,12px);padding-right:var(--pfit-x,12px);
+  overflow-wrap:anywhere;
+}
+body.papermode #editor table.md-table thead th{
+  border-top:1.6px solid #111;border-bottom:1px solid #111;font-weight:700;
+}
+body.papermode #editor table.md-table tbody tr:last-child td{border-bottom:1.6px solid #111}
+body.papermode #editor table.md-table tbody tr:nth-child(2n) td{background:none}
+/* 引言 / 程式碼 / 連結 / 分隔線 */
+body.papermode #editor blockquote.md-quote{border-left:2px solid #777;color:#333;font-size:.95em;margin:.9em 1.6em;padding:.1em 1em}
+body.papermode #editor pre.md-pre,body.papermode #editor .md-pre{
+  font-size:.8em;line-height:1.6;background:#f7f7f4;border:1px solid #d8d8d2;border-radius:2px;
+}
+body.papermode #editor code.md-code{background:#f2f2ee;border:1px solid #ddd;font-size:.85em}
+body.papermode #editor a.md-a{color:#20409a}
+/* ===== CP14:論文輸出模式的「黑暗模式」(僅螢幕;匯出 PDF 仍白紙)===== */
+/* 桌面(紙張後方)改純黑;紙張以近黑深色 + 淺色描邊 + 陰影,自黑底浮出、邊緣分明 */
+body.paper-dark.papermode #scroller{background:#000}
+body.paper-dark #paper-bg .sheet{
+  background:#17181c;
+  box-shadow:0 0 0 1px rgba(255,255,255,.09),   /* 淺色細描邊:在純黑上切出紙緣 */
+             0 12px 36px rgba(0,0,0,.85),         /* 落影:製造懸浮深度 */
+             0 0 26px 2px rgba(255,255,255,.045); /* 微弱外暈:進一步與黑底分離 */
+}
+body.paper-dark #paper-bg .sheet::after{color:#9aa0a8}
+body.paper-dark.papermode #editor{color:#d7dae0;caret-color:#fff}
+body.paper-dark.papermode #editor .block{color:#d7dae0}
+body.paper-dark.papermode #editor h1,body.paper-dark.papermode #editor h2,
+body.paper-dark.papermode #editor h3,body.paper-dark.papermode #editor h4,
+body.paper-dark.papermode #editor h5,body.paper-dark.papermode #editor h6{color:#eceef2}
+body.paper-dark.papermode #editor h1{border-bottom-color:#4a4f57}
+body.paper-dark.papermode.papernum #editor h1::before{color:#6a7078}
+body.paper-dark.papermode #editor figure.md-fig figcaption{color:#b8bcc4}
+body.paper-dark.papermode #editor table.md-table thead th{border-top-color:#c8ccd4;border-bottom-color:#c8ccd4}
+body.paper-dark.papermode #editor table.md-table tbody tr:last-child td{border-bottom-color:#c8ccd4}
+body.paper-dark.papermode #editor blockquote.md-quote{border-left-color:#6a7078;color:#b0b4bc}
+body.paper-dark.papermode #editor pre.md-pre,body.paper-dark.papermode #editor .md-pre{background:#2b2e33;border-color:#3a3e45}
+body.paper-dark.papermode #editor code.md-code{background:#2b2e33;border-color:#3a3e45}
+body.paper-dark.papermode #editor a.md-a{color:#8ab4f8}
+/* ============================================================
+   CP16 — 臺灣論文排版（classicthesis 風格）
+   依實際口試 PDF 校準:CJK 楷體 + Latin Palatino、12pt、右對齊大灰章號 +
+   分隔線、前置標題左對齊、封面無頁碼、前置羅馬/正文阿拉伯頁碼、自動目錄。
+   ============================================================ */
+body.twthesis-thesis{
+  /* CP127:中山制式封面以紙面絕對座標定位；電子／紙本各自扣除 TW_THESIS 版心上緣。 */
+  --twthesis-cover-page-top:25mm;
+  --twthesis-cover-usable:244mm;
+  /* 英文固定用內嵌的 EKdelta Book，換行才不會因電腦而異（layout/thesis-fonts.ts）。中文依序用 Windows 標楷體、
+     全字庫楷體、macOS 楷體、Linux 楷體；每個中文字都是一個字寬，用哪一種都不影響換行。 */
+  --twthesis-font:"EKdelta Book","Palatino Linotype","Book Antiqua","Palatino","URW Palladio L","TeX Gyre Pagella","P052","Tinos","Times New Roman","Times","DFKai-SB","標楷體","TW-Kai","BiauKai","Kaiti TC","Kaiti SC","STKaiti","KaiTi","AR PL UKai TW","AR PL KaitiM Big5","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif TW","Songti TC","PMingLiU","MingLiU",serif;
+}
+body.twthesis-thesis #editor{ font-family:var(--twthesis-font); color:#1a1a1a; }
+/* 有些中文字型帶有標點擠壓資料，Chrome 會照著把連續標點壓窄，別的字型則不會；一律不壓，換行才不看字型 */
+body.twthesis-thesis #editor{text-spacing-trim:space-all}
+body.twthesis-thesis #editor .block{font-size:calc(12pt + var(--fz-pd, 0pt));line-height:1.72;color:#1a1a1a}   /* CP21:12pt + 縮放差量(0.5pt/級) */
+/* CP160:中文版 TW_THESIS 一般正文由偏好設定控制；變數掛在 #editor inline style，
+   讓畫面、向量 PDF 與點陣備援共用同一值。未帶新設定時仍安全回退兩字。 */
+body.twthesis-thesis #editor p.md-p{text-indent:var(--twthesis-zh-body-indent,2em);margin:.15em 0}
+/* CP116:TW_THESIS／TW_THESIS2 正文的 Palatino／楷體可見字面高度明顯小於 KaTeX 預設字面；
+   KaTeX 內層固定以 1.21em 排版，故只在兩種論文模式把外層 .mjx 校正為 .75em。
+   簡單行內公式的可見字高因此由正文約 1.38～1.40 倍收斂至約 1.03～1.05 倍；
+   一般 Markdown 主題仍維持原本 1em，電子／紙本與向量／點陣 PDF 共用同一規則。 */
+body.twthesis-thesis #editor .mjx{font-size:.75em}
+/* 獨立公式那一行至少和內文一行同高（0.9.x 就是這樣；1.x 改版面時少了，矮的公式上下會變擠，換頁位置也跟著變） */
+body.twthesis-thesis #editor .md-math-block > .mjx{display:inline-block}
+/* —— 章(h1):右上大灰章號 → 標題左對齊 → 分隔線 —— */
+/* CP16:章計數同樣走 .block:has()(承接上方 papermode 基底規則);此處只需
+   把「前置章節(摘要/誌謝/目錄,.twthesis-fm)」的 block 排除在章號之外——否則正文
+   第一章會被前置的四個 h1 累加成第五章。 */
+body.twthesis-thesis.papernum #editor .block:has(> h1.twthesis-fm){counter-increment:none}
+body.twthesis-thesis #editor h1:not(.twthesis-fm){
+  font-family:var(--twthesis-font);text-align:left;font-weight:700;color:#111;
+  font-variant:small-caps;letter-spacing:.02em;font-size:1.55em;
+  margin:0 0 .15em;padding:0 0 .3em;border-bottom:1px solid #2a2a2a;border-top:none;
+}
+body.twthesis-thesis.papernum #editor h1:not(.twthesis-fm)::before{
+  content:counter(pch);display:block;text-align:right;
+  font-family:var(--twthesis-font);font-size:4.6em;line-height:.85;
+  color:#c9c9c9;font-weight:700;font-variant:normal;letter-spacing:0;margin:0 0 -.05em;
+}
+/* —— 前置章節(摘要/誌謝/目錄):不編號、左對齊、分隔線(同章樣式但無號)—— */
+body.twthesis-thesis #editor h1.twthesis-fm{
+  font-family:var(--twthesis-font);text-align:left;font-variant:small-caps;letter-spacing:.03em;
+  font-weight:700;font-size:1.55em;color:#111;
+  margin:0 0 .15em;padding:0 0 .3em;border-bottom:1px solid #2a2a2a;
+}
+body.twthesis-thesis.papernum #editor h1.twthesis-fm::before{content:none}
+/* —— 節 / 小節:小型大寫編號 —— */
+body.twthesis-thesis #editor h2,body.twthesis-thesis #editor h3{
+  font-family:var(--twthesis-font);text-align:left;color:#1a1a1a;border:none;font-weight:700;
+}
+body.twthesis-thesis #editor h2{font-size:1.15em;font-variant:small-caps;letter-spacing:.02em;margin:1.5em 0 .5em}
+/* CP20:小節(h3)改為直立(非斜體),與範例論文一致——他們各級標題皆直立;
+   以字級 + 節號 + 間距區分層級,不用斜體。 */
+body.twthesis-thesis #editor h3{font-size:1.05em;font-style:normal;font-weight:700;margin:1.2em 0 .4em}
+body.twthesis-thesis.papernum #editor h2::before{
+  content:counter(pch) "." counter(psec) "\2002";font-variant:small-caps;color:#222;
+}
+body.twthesis-thesis.papernum #editor h3::before{
+  content:counter(pch) "." counter(psec) "." counter(psub) "\2002";font-style:normal;font-variant:small-caps;color:#222;
+}
+/* —— 圖說 "Figure N:" —— */
+body.twthesis-thesis.papernum #editor figure.md-fig figcaption::before{content:"Figure " counter(pfig) ":  ";font-weight:400;font-variant:small-caps}
+body.twthesis-thesis #editor figure.md-fig figcaption{font-style:normal;color:#333;font-size:.9em}
+/* —— CP131.3:中英文手寫圖／表說採「標籤欄 + 說明欄」的懸掛對齊 ——
+   整個圖說仍以 fit-content 置中；長文字只在第二欄換行，因此第二、三行固定
+   對齊「圖 1.1：」／「Figure 1.1:」右側，而不會回到整段最左邊。 */
+body.twthesis-thesis #editor p.twthesis-cap{
+  display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.3em;
+  width:fit-content;max-width:92%;text-align:left;text-indent:0;font-size:.9em;line-height:1.62;
+  color:#333;margin:.35em auto 1.15em
+}
+body.twthesis-thesis #editor p.twthesis-cap .twthesis-capnum{
+  font-weight:700;color:#1a1a1a;white-space:nowrap;align-self:start
+}
+body.twthesis-thesis #editor p.twthesis-cap .twthesis-captext{
+  min-width:0;text-align:left;text-indent:0;overflow-wrap:break-word;word-break:normal
+}
+/* —— CP17:引用 [[N]](綠色,連參考文獻)—— */
+body.twthesis-thesis #editor .twthesis-cite{color:#2e7d57;font-size:.95em;white-space:nowrap}
+body.twthesis-thesis #editor .twthesis-cite .twthesis-citelink{color:#2e7d57;text-decoration:none;cursor:pointer}
+body.twthesis-thesis #editor .twthesis-cite .twthesis-citelink:hover{text-decoration:underline}
+/* —— CP17:參考文獻條目(懸掛縮排 + 錨點 id=twthesis-ref-N)—— */
+body.twthesis-thesis #editor p.twthesis-ref{text-indent:0;padding-left:2.5em;margin:.26em 0;font-size:.92em;line-height:1.55;text-align:left}
+body.twthesis-thesis #editor p.twthesis-ref .twthesis-refnum{display:inline-block;width:2.5em;margin-left:-2.5em;color:#444}
+body.twthesis-thesis #editor p.twthesis-ref.twthesis-cite-hit{background:rgba(46,125,87,.13)}
+/* —— CP17:附錄(字母章號 A/B/C;專屬計數 pappch,節號 A.1 / A.1.1)—— */
+body.twthesis-thesis.papernum #editor .block.twthesis-app:has(> h1:not(.twthesis-fm)){counter-increment:pappch;counter-reset:psec}
+body.twthesis-thesis.papernum #editor .twthesis-app h1:not(.twthesis-fm)::before{content:counter(pappch,upper-alpha)}
+body.twthesis-thesis.papernum #editor .twthesis-app h2::before{content:counter(pappch,upper-alpha) "." counter(psec) "\2002"}
+body.twthesis-thesis.papernum #editor .twthesis-app h3::before{content:counter(pappch,upper-alpha) "." counter(psec) "." counter(psub) "\2002"}
+body.twthesis-thesis #editor .twthesis-appendix-marker{height:0;margin:0;padding:0;overflow:hidden}
+/* —— CP17:圖目錄 / 表目錄(長圖說可換行,頁碼右對齊)——
+   CP24:標籤(圖 X.Y)獨立成欄,長說明換行時第二行對齊說明欄起點(懸掛縮排),不再掉到標籤下方 */
+.twthesis-lof .twthesis-toc-row,.twthesis-lot .twthesis-toc-row{display:grid;grid-template-columns:max-content 1fr auto;column-gap:.6em;
+  align-items:baseline;white-space:normal;margin:.34em 0 .34em 0}
+.twthesis-lof .twthesis-toc-row .lbl,.twthesis-lot .twthesis-toc-row .lbl{white-space:normal}
+.twthesis-lof .twthesis-capnum,.twthesis-lot .twthesis-capnum{font-weight:700;white-space:nowrap}
+.twthesis-lof .twthesis-toc-row .dots,.twthesis-lot .twthesis-toc-row .dots{display:none}
+.twthesis-lof .twthesis-toc-row .pg,.twthesis-lot .twthesis-toc-row .pg{color:#3a5f8a;white-space:nowrap;text-align:right}
+body.twthesis-thesis #editor blockquote.md-quote{border-left:2px solid #999;color:#333;font-style:italic}
+body.twthesis-thesis #editor a.md-a{color:#3a5f8a}
+/* —— 書名頁:封面(第 1 頁,置中)+ 書名背頁(第 2 頁,置底)—— */
+.twthesis-titlepage{font-family:var(--twthesis-font,serif)}
+.twthesis-cover{min-height:calc(297mm - 25mm - 28mm);display:flex;flex-direction:column;text-align:center}
+.twthesis-titleback{min-height:calc(297mm - 25mm - 28mm);display:flex;flex-direction:column;justify-content:flex-end}
+.twthesis-tp-fill{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.twthesis-tp-title{color:#800000;font-size:1.7em;font-weight:400;line-height:1.4;margin:0 0 .35em;max-width:90%}
+.twthesis-tp-title-en{color:#800000;font-size:1.08em;line-height:1.42;margin:0 0 1.6em;max-width:84%}
+.twthesis-tp-author{font-size:1.2em;margin:0 0 1.4em}
+.twthesis-tp-logo{width:46mm;height:auto;margin:0 0 1.7em;display:block;transform:scale(var(--twthesis-logo-scale,1));transform-origin:center center}
+.twthesis-tp-line{font-size:1.02em;line-height:1.55;margin:.05em 0}
+.twthesis-tp-gap{height:.9em}
+.twthesis-tp-time{margin-top:1.1em}
+.twthesis-tp-foot{border-top:none;font-size:.92em;text-align:left;color:#222;line-height:1.6;align-self:stretch}
+.twthesis-tp-foot .twthesis-tp-cite{font-style:normal;margin-bottom:1em}
+.twthesis-tp-foot .twthesis-tp-cite i{font-style:italic}
+.twthesis-tp-foot .twthesis-tp-kv{margin-bottom:.7em}
+
+/* ============================================================
+   CP131 — Taiwan Thesis (English)排版校正與語言隔離
+   原則：中文版 CSS／seed 不動；英文版以中文版已驗證的分頁、目錄、引用核心為
+   基底，只在 twthesis-en-thesis 下覆寫教授 LaTeX 明確指定的英文排版語彙。
+   mathpazo 的優先字體依序嘗試 Palatino／Palladio／TeX Gyre Pagella／P052；
+   系統沒有時由內嵌 Pagella 保住 Latin，CJK 則落到系統明／宋體 fallback。
+   LaTeX 的 \linespread{1.5} 乘上 12pt 預設 baseline 後約等於 CSS 1.8 leading。
+   ============================================================ */
+body.twthesis-en-thesis{
+  /* 英文固定用內嵌的 Pagella，每台電腦換行才會一樣；中文用系統的明／宋體。
+     每個 face 保留來源字型全部 670 個可公開輸入字元、完整排版 feature 與 hinting。 */
+  --twthesis-font:"TW_THESIS Pagella Embedded","TW_THESIS Pagella Local","Palatino Linotype","Book Antiqua","Palatino","URW Palladio L","TeX Gyre Pagella","P052","Tinos","Times New Roman","Times","Songti TC","Songti SC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif TW","STSong","Apple LiSung","LiSong Pro","PMingLiU","MingLiU","SimSun",serif;
+  /* 小型大寫也固定用內嵌的 Pagella（保留 smcp/c2sc），Master of Science、Contents 與章名才會每台電腦都一致。 */
+  --twthesis-sc-font:"TW_THESIS Pagella Embedded","TW_THESIS Pagella Local","Palatino Linotype","Palatino","Book Antiqua","URW Palladio L","P052","Songti TC","Songti SC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif TW","STSong","Apple LiSung","LiSong Pro","PMingLiU","MingLiU","SimSun","Times New Roman","Times",serif;
+  /* 章號用內嵌的 Euler（只含 0–9／A–Z）。 */
+  --twthesis-euler-font:"TW_THESIS Euler Embedded","TW_THESIS Pagella Embedded","TW_THESIS Pagella Local","Palatino Linotype","Palatino","Songti TC","Songti SC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif TW","STSong","Apple LiSung","LiSong Pro","PMingLiU","MingLiU","SimSun",serif;
+}
+body.twthesis-en-thesis #editor{
+  font-family:var(--twthesis-font);hyphens:auto;color:#111;
+  /* CP131.6: the source Pagella keeps both onum and lnum capabilities, but ordinary
+     scientific-thesis prose must default to lining figures.  Keeping onum in the font is
+     not permission to enable it globally: years, citations, section numbers and DOI data
+     otherwise acquire ascenders/descenders and look like superscripts/subscripts. */
+  font-variant-numeric:lining-nums proportional-nums;
+  font-feature-settings:"lnum" 1,"onum" 0;
+}
+body.twthesis-en-thesis #editor .block{
+  font-size:calc(12pt + var(--fz-pd,0pt));line-height:1.8;color:#111;text-align:justify;
+}
+/* CP160:English TW_THESIS 提供三種可持久化規範。正文與「標題後首段」分開使用
+   兩個變數，避免把 A4 新頁誤認成章節起首；預設全部不縮排。 */
+body.twthesis-en-thesis #editor p.md-p{
+  margin:.12em 0;text-indent:var(--twthesis-en-body-indent,0);text-align:justify;orphans:2;widows:2;
+}
+/* LaTeX titlesec: large gray chapter number, regular small-caps chapter title,
+   regular roman section, italic subsection. */
+body.twthesis-en-thesis #editor h1:not(.twthesis-fm),
+body.twthesis-en-thesis #editor h1.twthesis-fm,
+body.twthesis-en-thesis #editor .twthesis-toc-title{
+  font-family:var(--twthesis-sc-font);font-size:1.44em;line-height:1.25;font-weight:400;
+  font-variant:small-caps;font-variant-caps:small-caps;
+  font-variant-numeric:lining-nums proportional-nums;
+  font-feature-settings:"smcp" 1,"kern" 1,"lnum" 1,"onum" 0;
+  font-synthesis-small-caps:none;font-kerning:normal;text-rendering:optimizeLegibility;
+  letter-spacing:0;color:#111;
+  margin:0 0 .15em;padding:0 0 .3em;border-bottom:1px solid #777;text-align:left;
+}
+body.twthesis-en-thesis.papernum #editor h1:not(.twthesis-fm)::before{
+  /* LaTeX uses eurb10 for the chapter numeral.  Ask for Euler-family fonts first;
+     if unavailable, fall through to Palladio/Palatino and finally the embedded serif. */
+  font-family:var(--twthesis-euler-font);
+  font-size:5em;line-height:.86;color:#aaa;font-weight:400;font-variant:normal;
+  letter-spacing:0;margin:0 0 -.02em;
+}
+body.twthesis-en-thesis #editor h2{
+  font-family:var(--twthesis-font);font-size:1em;line-height:1.3;font-variant:normal;
+  letter-spacing:0;font-style:normal;font-weight:400;margin:1.68em 0 .68em;
+}
+body.twthesis-en-thesis.papernum #editor h2::before{
+  font-variant:small-caps;font-variant-caps:small-caps;font-weight:400;
+  font-variant-numeric:lining-nums proportional-nums;
+}
+body.twthesis-en-thesis #editor h3{
+  font-family:var(--twthesis-font);font-size:1em;line-height:1.3;font-style:italic;
+  font-weight:400;margin:1.38em 0 .58em;
+}
+body.twthesis-en-thesis.papernum #editor h3::before{
+  font-style:normal;font-variant:small-caps;font-variant-caps:small-caps;font-weight:400;
+  font-variant-numeric:lining-nums proportional-nums;
+}
+/* CP160:只有「標題後首段不縮排」模式把第二變數設為 0；APA／MLA／
+   Turabian 模式則與一般段落同為 .5in。decorateTwThesis() 依文件結構掛語意 class，
+   不依賴 :has()、不看分頁位置，因此舊宿主與 PDF clone 也能一致判斷。 */
+body.twthesis-en-thesis #editor p.md-p.twthesis-heading-first{
+  text-indent:var(--twthesis-en-heading-first-indent,0);
+}
+body.twthesis-en-thesis #editor p.twthesis-cap{
+  font-size:.96em;line-height:1.6;margin:.35em auto 1.15em;max-width:100%;text-indent:0;
+}
+body.twthesis-en-thesis #editor p.twthesis-cap .twthesis-capnum{font-weight:400;color:#111}
+body.twthesis-en-thesis #editor p.twthesis-ref{font-size:1em;line-height:1.6;margin:.22em 0}
+/* CP131.6 permanent numeric policy: prose/citations/section labels use lining proportional
+   figures; tables and folios use lining tabular figures.  This is English-only. */
+body.twthesis-en-thesis #editor .twthesis-cite,
+body.twthesis-en-thesis #editor .twthesis-citelink,
+body.twthesis-en-thesis #editor h1,
+body.twthesis-en-thesis #editor h2,
+body.twthesis-en-thesis #editor h3{font-variant-numeric:lining-nums proportional-nums}
+body.twthesis-en-thesis #editor table.md-table{font-variant-numeric:lining-nums tabular-nums}
+/* CP131.1：English theme 的一般 p.md-p 規則在本區較晚出現，會以相同權重
+   蓋掉共用 TW_THESIS 對圖說／參考文獻設定的 text-align、text-indent。結果與文件
+   語言無關：任何文件只要切到 twthesis-en，都會讓 [10] 在 2.5em label box 內被
+   justify + break-word 拆成兩行，並可能在頁尾撞上 folio。專用段落必須在
+   English theme 內重新收斂；中文版 CSS、renderer 與 seed 完全不動。 */
+body.twthesis-en-thesis #editor p.md-p.twthesis-cap{
+  text-align:left;text-indent:0;
+}
+body.twthesis-en-thesis #editor p.md-p.twthesis-ref{
+  text-align:left;text-indent:0;padding-left:3em;overflow-wrap:break-word;word-break:normal;
+}
+body.twthesis-en-thesis #editor p.md-p.twthesis-ref .twthesis-refnum{
+  display:inline-block;width:3em;min-width:3em;margin-left:-3em;
+  white-space:nowrap;text-align:left;overflow-wrap:normal;word-break:keep-all;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+body.twthesis-en-thesis #editor .twthesis-toc-body{font-size:1em;line-height:1.8}
+body.twthesis-en-thesis #editor .twthesis-lof .twthesis-capnum,
+body.twthesis-en-thesis #editor .twthesis-lot .twthesis-capnum{font-weight:400}
+body.twthesis-en-thesis #editor .twthesis-lof .twthesis-toc-row,
+body.twthesis-en-thesis #editor .twthesis-lot .twthesis-toc-row{
+  grid-template-columns:2.25em 1fr auto;column-gap:.55em;margin:.34em 0;
+}
+/* 英文封面：只保留教授模板真正的文字／校徽定位；不嵌入章節示範照片。 */
+.twthesis-en-titlepage,.twthesis-en-titlebackpage{font-family:var(--twthesis-font,serif);text-indent:0}
+.twthesis-en-cover{position:relative;height:var(--twthesis-cover-usable);min-height:var(--twthesis-cover-usable);text-align:center;overflow:visible}
+/* CP131.3 cover geometry check:教授 PDF 因 scrreprt BCOR8.5mm，封面內容中心相對
+   實體 A4 左移約 4.15mm（半個 binding correction），是「版心中心」而非紙張中心。
+   本程式封面刻意維持實體紙面 50% 中線；正文紙本邊距仍另外保留裝訂內緣。 */
+.twthesis-en-cover>div,.twthesis-en-cover>img{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box}
+.twthesis-en-lab{top:calc(50.5mm - var(--twthesis-cover-page-top));width:166mm;font-size:16.3pt;line-height:1.35;letter-spacing:0}
+.twthesis-en-lab-nsysu{display:inline-block;margin-top:.15em}
+.twthesis-en-title{top:calc(76.6mm - var(--twthesis-cover-page-top));width:166mm;color:#800000;font-size:20.5pt;line-height:1.20;font-weight:400}
+.twthesis-en-author{top:calc(92.5mm - var(--twthesis-cover-page-top));width:150mm;font-size:17pt;line-height:1.25}
+.twthesis-en-logo{top:calc(103.5mm - var(--twthesis-cover-page-top));width:60mm!important;height:49mm!important;max-width:none!important;object-fit:contain!important;display:block}
+.twthesis-en-cover>img.twthesis-en-logo{transform:translateX(-50%) scale(var(--twthesis-logo-scale,1));transform-origin:center center}
+/* Titlepage in LaTeX uses normal flow between title and author.  The HTML cover is
+   coordinate-based so it needs bounded length classes to preserve the same separation
+   for realistic multi-line thesis titles.  These classes affect the English cover only. */
+.twthesis-en-cover.twthesis-en-title-long .twthesis-en-title{
+  top:calc(73.5mm - var(--twthesis-cover-page-top));width:170mm;font-size:18.2pt;line-height:1.18
+}
+.twthesis-en-cover.twthesis-en-title-long .twthesis-en-author{top:calc(96.5mm - var(--twthesis-cover-page-top))}
+.twthesis-en-cover.twthesis-en-title-long .twthesis-en-logo{top:calc(107.5mm - var(--twthesis-cover-page-top))}
+.twthesis-en-cover.twthesis-en-title-very-long .twthesis-en-title{
+  top:calc(70.0mm - var(--twthesis-cover-page-top));width:172mm;font-size:16.4pt;line-height:1.16
+}
+.twthesis-en-cover.twthesis-en-title-very-long .twthesis-en-author{top:calc(96.5mm - var(--twthesis-cover-page-top))}
+.twthesis-en-cover.twthesis-en-title-very-long .twthesis-en-logo{top:calc(107.5mm - var(--twthesis-cover-page-top))}
+.twthesis-en-cover.twthesis-en-title-ultra-long .twthesis-en-title{
+  top:calc(67.5mm - var(--twthesis-cover-page-top));width:174mm;font-size:14.6pt;line-height:1.14
+}
+.twthesis-en-cover.twthesis-en-title-ultra-long .twthesis-en-author{top:calc(97.0mm - var(--twthesis-cover-page-top))}
+.twthesis-en-cover.twthesis-en-title-ultra-long .twthesis-en-logo{top:calc(108.0mm - var(--twthesis-cover-page-top))}
+.twthesis-en-statement{top:calc(160.3mm - var(--twthesis-cover-page-top));width:166mm;font-size:17pt;line-height:1.35}
+.twthesis-en-degree{top:calc(173mm - var(--twthesis-cover-page-top));width:166mm;font-size:19pt;line-height:1.25}
+.twthesis-en-department{top:calc(188mm - var(--twthesis-cover-page-top));width:166mm;font-size:17pt;line-height:1.25}
+.twthesis-en-university{top:calc(200mm - var(--twthesis-cover-page-top));width:176mm;font-size:17pt;line-height:1.25}
+.twthesis-en-date{top:calc(216mm - var(--twthesis-cover-page-top));width:150mm;font-size:17pt;line-height:1.25}
+.twthesis-en-titlebackpage{position:relative;height:var(--twthesis-cover-usable);min-height:var(--twthesis-cover-usable);overflow:visible}
+.twthesis-en-titleback{position:absolute;top:calc(159mm - var(--twthesis-cover-page-top));left:0;right:0;font-size:12pt;line-height:1.5;text-align:left}
+.twthesis-en-titleback-summary{margin:0 0 7mm}
+.twthesis-en-titleback-lab{font-weight:700;margin:0 0 1.5mm}
+.twthesis-en-titleback-title{font-style:italic}
+.twthesis-en-titleback-degree{}
+.twthesis-en-titleback-kv{margin:0 0 4mm}
+.twthesis-en-titleback-kv span{display:block}
+/* CP131.3:封面、titleback、Contents 與章名共用同一個真正 small-caps 優先鏈。
+   若系統只有 Palatino 而沒有 smcp，禁止瀏覽器以縮小 uppercase 合成，改用正常
+   title case，避免後半段細瘦。也禁止 text-shadow／-webkit-text-stroke，避免
+   Skia 向量 PDF 把同一文字重複寫入可搜尋文字層。 */
+body.twthesis-en-thesis .twthesis-en-lab,
+body.twthesis-en-thesis .twthesis-en-degree,
+body.twthesis-en-thesis .twthesis-en-titleback-degree{
+  font-family:var(--twthesis-sc-font);font-variant:small-caps;font-variant-caps:small-caps;
+  font-variant-numeric:lining-nums proportional-nums;
+  font-feature-settings:"smcp" 1,"kern" 1,"lnum" 1,"onum" 0;
+  font-synthesis-small-caps:none;font-kerning:normal;text-rendering:optimizeLegibility;font-weight:400
+}
+/* CP156：English Print 的內文頁面完整沿用中文版紙本版已驗證的雙面書冊家具：
+   odd=實體右頁、even=實體左頁；頁碼位於書口外側，headings 頁使用章／節
+   running head 與通欄 headsepline。封面、titleback、英文正文、英文字型、字級、
+   行距與斷行均不改；Digital 仍維持對稱版面且不顯示 running head。英文頁碼與
+   頁首中的數字繼續使用 lining figures，不承接中文版的 oldstyle figures。 */
+body.twthesis-en-thesis.twthesis-print #paper-bg .sheet::after{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-feature-settings:"lnum" 1,"onum" 0,"tnum" 1;
+}
+body.twthesis-en-thesis.twthesis-print #paper-bg .sheet[data-style="headings"]::before{
+  font-variant-numeric:lining-nums proportional-nums;
+  font-feature-settings:"lnum" 1,"onum" 0;
+}
+body.paper-dark.twthesis-en-thesis .twthesis-en-title,body.paper-dark.twthesis-en-thesis .twthesis-en-titleback{color:#eceef2}
+/* —— 目錄 / 圖目錄 —— */
+.twthesis-toc-title{font-family:var(--twthesis-font);font-variant:small-caps;letter-spacing:.03em;
+  font-size:1.55em;color:#111;margin:0 0 1.1em;padding:0 0 .3em;border-bottom:1px solid #2a2a2a}
+.twthesis-toc-body{font-size:.98em;line-height:1.9}
+.twthesis-toc-row{display:flex;align-items:baseline;white-space:nowrap;overflow:hidden}
+.twthesis-toc-row .lbl{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+/* CP120:依 LaTeX tocline 的階層座標重設 numwidth：下一層編號必須從上一層標題軸開始。
+   numwidth 已含編號後留白，不再另加 margin-right，避免章→節→小節的空隙逐級放大。 */
+.twthesis-toc-body{
+  --twthesis-toc-ch-num:1.5em;
+  --twthesis-toc-sec-num:2.3em;
+  --twthesis-toc-sub-num:3.2em;
+}
+.twthesis-toc-row .num{display:inline-block;margin-right:0}
+.twthesis-toc-ch  .num{min-width:var(--twthesis-toc-ch-num)}
+.twthesis-toc-sec .num{min-width:var(--twthesis-toc-sec-num)}
+.twthesis-toc-sub .num{min-width:var(--twthesis-toc-sub-num)}
+/* CP24:引導線改 classicthesis 式「較大圓點 + 寬間距」,以背景圖右緣錨定使跨列點位對齊;
+   空 span 在 baseline flex 中底緣即落在文字基線上,點正好坐在基線 */
+.twthesis-toc-row .dots{flex:1 1 auto;min-width:1.4em;height:.68em;margin:0 .5em;border:0;transform:none;
+  color:#3c3c3c;
+  background-image:radial-gradient(circle, currentColor 1.05px, transparent 1.5px);
+  background-size:.62em .68em;background-repeat:repeat-x;background-position:right 0 bottom 1px}
+.twthesis-toc-row .pg{flex:0 0 3em;min-width:3em;text-align:right;color:#3a5f8a;font-variant-numeric:tabular-nums}
+/* CP121:目錄／圖目錄／表目錄的頁碼改為真正 anchor；畫面點擊由 JS 攔截後精準捲動。
+   只改動態 DOM，不把 id、href 或展開後目錄寫回 Markdown。 */
+.twthesis-toc-row a.pg{display:block;text-decoration:none;cursor:pointer;border-radius:2px}
+.twthesis-toc-row a.pg:hover{text-decoration:underline;text-underline-offset:.13em}
+.twthesis-toc-row a.pg:focus-visible{outline:1px solid currentColor;outline-offset:2px;text-decoration:underline}
+.twthesis-toc-row .pg[data-pg-placeholder="1"]{visibility:hidden}
+#editor .twthesis-nav-hit{animation:twthesis-nav-flash 1.8s ease-out}
+@keyframes twthesis-nav-flash{0%,28%{background:rgba(58,95,138,.22);box-shadow:0 0 0 3px rgba(58,95,138,.16)}100%{background:transparent;box-shadow:none}}
+body.paper-dark #editor .twthesis-nav-hit{animation-name:twthesis-nav-flash-dark}
+@keyframes twthesis-nav-flash-dark{0%,28%{background:rgba(143,180,224,.20);box-shadow:0 0 0 3px rgba(143,180,224,.13)}100%{background:transparent;box-shadow:none}}
+@media print{#editor .twthesis-nav-hit{animation:none!important;background:transparent!important;box-shadow:none!important}}
+.twthesis-toc-ch{font-weight:700;margin-top:.85em}
+.twthesis-toc-ch .dots{background-image:none}   /* classicthesis:章列無引導點 */
+.twthesis-toc-ch .pg{font-weight:700}
+/* CP120:節號對齊章標題；小節號對齊節標題。使用同一組 numwidth 推導，避免手寫縮排漂移。 */
+.twthesis-toc-sec{margin-left:var(--twthesis-toc-ch-num)}
+.twthesis-toc-sub{margin-left:calc(var(--twthesis-toc-ch-num) + var(--twthesis-toc-sec-num));color:#333}
+body.paper-dark .twthesis-toc-row .dots{color:#8b9099}
+body.paper-dark .twthesis-toc-sub{color:#c2c6cd}
+/* —— 暗色 —— */
+body.paper-dark .twthesis-tp-title,body.paper-dark .twthesis-tp-title-en{color:#e39aa6}
+body.paper-dark .twthesis-tp-foot{color:#c8ccd4}
+body.paper-dark.twthesis-thesis #editor h1:not(.twthesis-fm),body.paper-dark.twthesis-thesis #editor h1.twthesis-fm,
+body.paper-dark.twthesis-thesis .twthesis-toc-title{color:#eceef2;border-bottom-color:#555}
+body.paper-dark.twthesis-thesis.papernum #editor h1:not(.twthesis-fm)::before{color:#54565c}
+body.paper-dark.twthesis-thesis #editor h2,body.paper-dark.twthesis-thesis #editor h3{color:#d7dae0}
+body.paper-dark.twthesis-thesis.papernum #editor h2::before,body.paper-dark.twthesis-thesis.papernum #editor h3::before{color:#aab0b8}
+/* CP17 暗色:引用 / 圖說 / 參考文獻 / 附錄字母 / 圖表目錄頁碼 */
+body.paper-dark.twthesis-thesis #editor .twthesis-cite,body.paper-dark.twthesis-thesis #editor .twthesis-cite .twthesis-citelink{color:#6cc38c}
+body.paper-dark.twthesis-thesis #editor p.twthesis-cap{color:#c2c6cd}
+body.paper-dark.twthesis-thesis #editor p.twthesis-cap .twthesis-capnum{color:#e6e8ec}
+body.paper-dark.twthesis-thesis #editor p.twthesis-ref{color:#c8ccd4}
+body.paper-dark.twthesis-thesis.papernum #editor .twthesis-app h1:not(.twthesis-fm)::before{color:#54565c}
+body.paper-dark.twthesis-thesis #editor .twthesis-lof .twthesis-toc-row .pg,body.paper-dark.twthesis-thesis #editor .twthesis-lot .twthesis-toc-row .pg{color:#8fb4e0}
+body.papermode #editor hr.md-hr{height:1px;background:#333;width:42%;margin:1.6em auto}
+body.papermode #editor .mjx-d{color:#111}
+body.papermode #editor .block.active{
+  background:none;border-radius:0;
+  box-shadow:inset 3px 0 0 var(--accent-soft);   /* 極淡左緣提示,不再整段黃底 */
+  text-indent:2em;                                /* 段落原始碼與渲染縮排對齊,減少跳動 */
+}
+body.papermode #editor .block.active[class*="raw-h"],
+body.papermode #editor .block.active.raw-mono{text-indent:0}
+/* ============================================================
+   CP25 — TW_THESIS 紙本版(雙面書冊):臺灣論文 LaTeX 模板頁面樣式
+   量測基準(scrreprt twoside openright BCOR8.5mm DIV12 12pt):
+   版心 151.13mm;CP127 修正為右(奇)頁內緣 33.58 / 外緣 25.29mm,左(偶)頁鏡像;
+   文字區頂 38.77mm、底邊距 45.07mm;頁首盒 24.75→31.12mm + headsepline;
+   頁碼:底部外側、基線距頁底 ≈27.2mm。
+   CP28→CP29(0.9.17)螢幕呈現法定案:
+   使用者要的效果 = 「每張 A4 紙邊緣對齊,但紙內文字左右偏移(奇偶裝訂邊
+   不同)」。理想解需讓每頁文字獨立成塊各自平移,但本版 #editor 是單一
+   連續內容層(width 151.13mm、margin auto),整體只有一個水平位置,無法
+   逐頁給不同 margin,故做不到「紙齊+文字逐頁偏」。改採使用者明確批准
+   的替代方案:
+     · 需偏移頁(正文/前置章,style plain|headings):紙張(.sheet)沿
+       data-side 左右反向位移 ±4.145mm → 文字相對紙緣呈現裝訂邊距,
+       代價是這些頁的紙緣不對齊(使用者接受)。
+     · 不需偏移頁(封面/書名背頁 style none、openright 空白頁 blank、
+       無墨跡 empty):.sheet 不位移、置中對齊(left:0)。此即修正「封面
+       被鏡像帶偏」的痛點——封面永遠正中。
+   CP25 的舊 bug 是「所有頁一律位移」把封面也捲入;CP28 一度矯枉過正
+   「所有頁一律置中」使偏移全失。CP29 = 逐頁條件位移:該偏的偏、該正
+   的正。頁碼(.sheet::after)與 running head(.sheet::before)本就錨在
+   .sheet 上,隨紙一起位移,故與所見文字塊恆對齊,無需額外處理。
+   版心寬 151.13mm 不變 → 斷行/分頁/頁碼決策與 PDF 仍逐頁一致;PDF 端
+   維持既有鏡像(封面例外置中),與螢幕觀感相符。
+   全部規則錨在 body.twthesis-print,絕不洩漏到電子版 / A4 / 一般模式。
+   ============================================================ */
+body.twthesis-print.papermode #editor{width:151.13mm;padding:38.77mm 0 45.07mm}
+body.twthesis-thesis.twthesis-print{--twthesis-cover-page-top:38.77mm;--twthesis-cover-usable:213.16mm}
+/* CP29:紙張逐頁條件位移 —— 該偏的偏、該正的正。
+   預設(需偏移的正文/前置章):奇頁向左 -4.145mm、偶頁向右 +4.145mm,
+   使文字相對紙緣呈現雙面裝訂邊距。之後以更高特異度規則把「不該偏」的
+   頁面(封面/書名背頁 none、openright 空白 blank、無墨跡 empty)拉回置中。
+   注意:此處只動螢幕紙張背景層(#paper-bg .sheet),不影響文字層 #editor,
+   也不影響匯出 PDF(PDF 走 renderPageJpeg 自己的逐頁左緣)。 */
+body.twthesis-print #paper-bg .sheet[data-side="odd"]{left:-4.145mm}
+body.twthesis-print #paper-bg .sheet[data-side="even"]{left:4.145mm}
+body.twthesis-print #paper-bg .sheet[data-style="none"],
+body.twthesis-print #paper-bg .sheet[data-style="empty"],
+body.twthesis-print #paper-bg .sheet[data-style="blank"]{left:0}
+/* 角落頁碼:底部外側,隨紙位移故對齊該頁文字塊外緣;Palatino 舊式數字(同 LaTeX pagella 風) */
+body.twthesis-print #paper-bg .sheet::after{
+  bottom:26.3mm;font:400 12pt/1 var(--twthesis-font,serif);color:#1a1a1a;
+  font-variant-numeric:oldstyle-nums;
+}
+/* CP127:頁碼仍在書口外側；交換裝訂邊距後，外緣距離為 25.29mm。 */
+body.twthesis-print #paper-bg .sheet[data-side="odd"]::after{left:auto;right:25.29mm;text-align:right}
+body.twthesis-print #paper-bg .sheet[data-side="even"]::after{right:auto;left:25.29mm;text-align:left}
+body.twthesis-print #paper-bg .sheet[data-front="1"]::after{left:0!important;right:0!important;bottom:10mm!important;text-align:center!important;font-variant-numeric:lining-nums tabular-nums}
+body.twthesis-print #paper-bg .sheet[data-front="1"]::before{content:none!important;border:0!important}
+body.twthesis-print #paper-bg .sheet[data-style="none"]::after,
+body.twthesis-print #paper-bg .sheet[data-style="empty"]::after,
+body.twthesis-print #paper-bg .sheet[data-style="blank"]::after{content:none}
+/* running head:義大利體標記 + 通欄 headsepline 細線,外側對齊 */
+body.twthesis-print #paper-bg .sheet[data-style="headings"]::before{
+  content:attr(data-mark);position:absolute;top:24.75mm;height:6.4mm;box-sizing:border-box;
+  border-bottom:.4pt solid #1a1a1a;font:italic 400 10.95pt/8.2mm var(--twthesis-font,serif);
+  font-variant-numeric:oldstyle-nums;color:#1a1a1a;white-space:nowrap;overflow:hidden;
+}
+/* CP127:通欄線對齊正文版心；奇頁左側是較寬裝訂內緣，偶頁左側是較窄書口外緣。 */
+body.twthesis-print #paper-bg .sheet[data-side="odd"][data-style="headings"]::before{
+  left:33.58mm;width:151.13mm;text-align:right}
+body.twthesis-print #paper-bg .sheet[data-side="even"][data-style="headings"]::before{
+  left:25.29mm;width:151.13mm;text-align:left}
+/* 暗色螢幕對應(僅螢幕;匯出 PDF 恆白紙) */
+body.paper-dark.twthesis-print #paper-bg .sheet::after{color:#c9cdd4}
+body.paper-dark.twthesis-print #paper-bg .sheet[data-style="headings"]::before{
+  color:#c9cdd4;border-color:#8a8f98}
+
+/* ============================================================
+   CP133 — 中文 TW_THESIS 三版型
+   電子版 1（compact）保留 0.9.113.1 的 25/28mm 精簡垂直版心、無 running head；
+   電子版 2（book）保留 0.9.113.2 的 38.77/45.07mm 書冊版心與章／節 running head；
+   紙本版維持鏡像裝訂邊距、外側頁碼與 openright。兩種電子版皆為 27mm 對稱
+   左右邊距、頁底中央頁碼、透明正式向量 PDF，且不插入裝訂空白頁。
+   ============================================================ */
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-compact.papermode #editor{
+  width:156mm;padding:25mm 0 28mm
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-compact{
+  --twthesis-cover-page-top:25mm;--twthesis-cover-usable:244mm
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book.papermode #editor{
+  width:156mm;padding:38.77mm 0 45.07mm
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book{
+  --twthesis-cover-page-top:38.77mm;--twthesis-cover-usable:213.16mm
+}
+/* 兩種 Digital folio：前置與正文皆在頁底中央；封面／空白頁不顯示。 */
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet::after{
+  left:0;right:0;bottom:10mm;text-align:center;
+  font:400 12pt/1 var(--twthesis-font,serif);font-variant-numeric:oldstyle-nums;
+  color:#1a1a1a
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet[data-front="1"]::after{
+  font-variant-numeric:lining-nums tabular-nums
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet[data-style="none"]::after,
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet[data-style="empty"]::after,
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet[data-style="blank"]::after{content:none}
+/* 只有電子版 2 繪製與 Print 同式 running head；電子版 1 保持無頁首。 */
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book #paper-bg .sheet[data-style="headings"]::before{
+  content:attr(data-mark);position:absolute;top:24.75mm;left:27mm;width:156mm;height:6.4mm;
+  box-sizing:border-box;border-bottom:.4pt solid #1a1a1a;
+  font:italic 400 10.95pt/8.2mm var(--twthesis-font,serif);font-variant-numeric:oldstyle-nums;
+  color:#1a1a1a;white-space:nowrap;overflow:hidden
+}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book #paper-bg .sheet[data-side="odd"][data-style="headings"]::before{text-align:right}
+body.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book #paper-bg .sheet[data-side="even"][data-style="headings"]::before{text-align:left}
+body.paper-dark.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print) #paper-bg .sheet::after{color:#c9cdd4}
+body.paper-dark.twthesis-thesis:not(.twthesis-en-thesis):not(.twthesis-print).twthesis-digital-book #paper-bg .sheet[data-style="headings"]::before{
+  color:#c9cdd4;border-color:#8a8f98
+}
+
+/* ============================================================
+   CP87 — 臺灣論文制式封面（範例論文 1 為主、範例論文 2 交叉驗證）
+   完整鑑識來源：範例論文 1 共 87 頁。紙本正文 11.13pt / 19.01pt
+   基線距，版心 140.66mm；奇頁左 30.78mm、偶頁左 38.50mm；
+   running rule y=43.29mm、footer rule y=261.27mm。原 TW_THESIS 模式零改。
+   ============================================================ */
+/* CP107:電子版與紙本版共用同一垂直版心(上 50.78mm/下 47mm/可用 199.22mm)與
+   140.66mm 版心寬。0.9.95 以前電子版誤沿用一般 papermode 幾何(25/28/244mm、
+   寬 156mm),版心比頁尾家具的量測基準(範例論文 1:頁尾線 y=261.27mm、頁碼距底
+   29.60mm)高出約 44.8mm,使正文幾乎每個滿頁都壓過頁尾線與頁碼;紙本版不受影響。
+   家具座標本身正確、維持不動;改為把電子版版心對齊紙本版,兩版從此僅剩水平擺放
+   差異(電子版對稱置中 34.67mm;紙本版奇偶鏡像 30.78/38.50mm)——這也讓螢幕與
+   兩條 PDF 路徑既有的電子版內容錨點 TW_THESIS2_PRINT.center 首次真正對齊。 */
+body.twthesis2-thesis{
+  --twthesis2-page-top:50.78mm;
+  --twthesis2-page-bottom:47mm;
+  --twthesis2-usable:199.22mm;
+  --twthesis-cover-page-top:50.78mm;
+  --twthesis-cover-usable:199.22mm;
+  --twthesis2-text-width:140.66mm;
+  --twthesis2-body-size:11.13pt;
+  --twthesis2-body-leading:1.708;
+}
+body.twthesis2-thesis.papermode #editor{width:140.66mm;padding:50.78mm 0 47mm}
+body.twthesis2-thesis #editor{font-family:var(--twthesis-font);color:#111;hyphens:auto}
+body.twthesis2-thesis #editor .block{font-size:calc(var(--twthesis2-body-size) + var(--fz-pd,0pt));line-height:var(--twthesis2-body-leading);color:#111}
+body.twthesis2-thesis #editor p.md-p{margin:.10em 0;text-indent:var(--twthesis-zh-body-indent,2em);orphans:2;widows:2}
+/* CP92:單段首行縮排切換。Markdown 以 <!-- noindent --> 隱藏標記保存語意；
+   一般段落與引言內文共用同一 p.md-p class，螢幕、向量 PDF 與點陣備援一致。 */
+body.papermode #editor p.md-p.no-indent,
+body.twthesis-thesis #editor p.md-p.no-indent,
+body.twthesis2-thesis #editor p.md-p.no-indent,
+body.papermode #editor .block.active.no-indent{text-indent:0}
+/* CP95:依範例論文摘要頁重設中英文關鍵字。標籤獨立一行、詞列另起一行，
+   兩行都齊版心左緣且不承接正文 2em 首行縮排；標籤維持一般字重。
+   selector 同時要求論文主題與 renderer 專用 class，普通段落／普通粗體不受影響。 */
+body.twthesis-thesis #editor p.md-p.twthesis-keywords{
+  text-indent:0;
+  text-align:left;
+}
+/* CP160:English 章節首段已有獨立結構 class；語意上明確要求零縮排的段落
+   仍必須壓過該結構規則。這些例外不受任何全域英文模式影響。 */
+body.twthesis-en-thesis #editor p.md-p:is(.no-indent,.twthesis-cap,.twthesis-ref,.twthesis-keywords){
+  text-indent:0!important;
+}
+body.twthesis-thesis #editor p.md-p.twthesis-keywords > strong:first-child{
+  display:block;
+  font-weight:400;
+}
+body.twthesis-thesis #editor p.md-p.twthesis-keywords-invalid{outline:1px dashed #b23b3b;outline-offset:3px}
+body.twthesis-thesis #editor p.md-p.twthesis-keywords-invalid::after{content:"關鍵詞需 5–7 個（目前 " attr(data-keyword-count) " 個）";display:block;color:#a32121;font:400 9.5pt/1.4 sans-serif;margin-top:.35em}
+@media print{body.twthesis-thesis #editor p.md-p.twthesis-keywords-invalid{outline:0}body.twthesis-thesis #editor p.md-p.twthesis-keywords-invalid::after{display:none}}
+/* CP115:論文章節標題 #／##／### 與既有 ####～###### 一致使用粗體；
+   電子版、紙本版與兩條 PDF 路徑皆沿用同一渲染 CSS。 */
+body.twthesis2-thesis #editor h1,body.twthesis2-thesis #editor h2,body.twthesis2-thesis #editor h3{
+  font-family:var(--twthesis-font);font-variant:normal;letter-spacing:0;font-style:normal;color:#111;font-weight:700
+}
+/* 範例論文 1 章首頁：內容頂 50.78mm；保留既有大章號構圖，讓標題線落在約 100mm。 */
+body.twthesis2-thesis #editor .block:has(>h1:not(.twthesis-fm)){padding-top:22.2mm}
+body.twthesis2-thesis #editor h1:not(.twthesis-fm){
+  font-size:1.44em;line-height:1.20;margin:0 0 8.5mm;padding:0 0 3.5mm;
+  border-bottom:.4pt solid #1a1a1a;font-weight:700
+}
+body.twthesis2-thesis.papernum #editor h1:not(.twthesis-fm)::before{
+  font-family:var(--twthesis-font);
+  font-size:3.47em;line-height:1;color:#979797;font-weight:400;
+  margin:0 0 -1.8mm;text-align:right;transform:translateY(-9mm)
+}
+/* 前置章／參考文獻／目錄：16.02pt 標題與細線。 */
+body.twthesis2-thesis #editor .block:has(>h1.twthesis-fm):not(:has(>h1.twthesis2-toc-only)),
+body.twthesis2-thesis #editor .block:has(>.twthesis-toc){padding-top:23.5mm}
+body.twthesis2-thesis #editor h1.twthesis-fm{
+  font-size:1.44em;line-height:1.20;margin:0 0 8.5mm;padding:0 0 3.5mm;
+  border-bottom:.4pt solid #1a1a1a;font-weight:700
+}
+body.twthesis-thesis #editor h1.twthesis2-toc-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}
+body.twthesis2-thesis #editor h2{font-size:1em;line-height:1.55;margin:1.55em 0 .48em;font-weight:700}
+body.twthesis2-thesis #editor .block:has(>h1:not(.twthesis-fm)) + .block:has(>h2) > h2{margin-top:5mm}
+body.twthesis2-thesis #editor .block:has(>h1:not(.twthesis-fm)) + .block:has(>.md-empty) + .block:has(>h2) > h2{margin-top:.5mm}
+body.twthesis2-thesis #editor h3{font-size:1em;line-height:1.55;margin:1.15em 0 .40em;font-weight:700}
+body.twthesis2-thesis.papernum #editor h2::before,
+body.twthesis2-thesis.papernum #editor h3::before{font-variant:normal;color:#111}
+/* CSS 先表達語意，實際自訂分頁器另以 CP87 keep-with-next 契約執行。 */
+body.twthesis2-thesis #editor .block:has(>h2),body.twthesis2-thesis #editor .block:has(>h3){break-after:avoid-page;page-break-after:avoid}
+body.twthesis2-thesis #editor .block:has(>figure.md-fig),body.twthesis2-thesis #editor .block:has(>table.md-table),
+body.twthesis2-thesis #editor .block:has(>.md-math-block),body.twthesis2-thesis #editor .block:has(>pre.md-code){break-inside:avoid-page;page-break-inside:avoid}
+/* 圖表、圖說、三線表。 */
+body.twthesis2-thesis #editor figure.md-fig{margin:.85em auto .25em}
+body.twthesis2-thesis #editor p.twthesis-cap{font-size:.90em;line-height:1.50;margin:.25em auto 1.05em;max-width:96%}
+body.twthesis2-thesis #editor p.twthesis-cap .twthesis-capnum{font-weight:400}
+body.twthesis2-thesis #editor table.md-table{font-size:.92em;margin:.85em auto}
+body.twthesis2-thesis #editor table.md-table th,
+body.twthesis2-thesis #editor table.md-table td{padding:4px 10px}
+body.twthesis2-thesis #editor .twthesis-cite,
+body.twthesis2-thesis #editor .twthesis-cite .twthesis-citelink{color:#2d7c49}
+body.twthesis2-thesis #editor p.twthesis-ref{
+  font-size:1em;line-height:1.58;padding-left:8.5mm;margin:.25em 0;text-indent:0;orphans:2;widows:2
+}
+body.twthesis2-thesis #editor p.twthesis-ref .twthesis-refnum{
+  display:inline-block;width:5.3mm;margin-left:-8.5mm;text-align:right;white-space:nowrap
+}
+body.twthesis2-thesis #editor p.twthesis-ref a.md-a{color:#b22323}
+body.twthesis2-thesis #editor h1.twthesis2-ref-title{letter-spacing:.28em}
+/* 目錄：Palladio 相容頁碼、穩定點線與防拆列。 */
+body.twthesis2-thesis .twthesis-toc-title{
+  font-family:var(--twthesis-font);font-variant:normal;letter-spacing:.28em;
+  font-size:1.44em;line-height:1.20;color:#111;margin:0 0 16mm;padding:0 0 3.5mm;
+  border-bottom:.4pt solid #1a1a1a
+}
+body.twthesis2-thesis .twthesis-toc-body{font-size:.98em;line-height:1.82}
+body.twthesis-thesis .twthesis-toc-row{break-inside:avoid;page-break-inside:avoid}
+body.twthesis2-thesis .twthesis-toc-ch{font-weight:700;margin-top:.62em}
+body.twthesis2-thesis .twthesis-toc-fm{font-weight:700;margin-top:0}
+body.twthesis2-thesis .twthesis-toc-row .pg,
+body.twthesis2-thesis .twthesis-lof .twthesis-toc-row .pg,
+body.twthesis2-thesis .twthesis-lot .twthesis-toc-row .pg{
+  color:#4068e1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1
+}
+body.twthesis2-thesis .twthesis-toc-row .dots{background-size:.52em .68em}
+body.twthesis2-thesis .twthesis-lof .twthesis-toc-row,
+body.twthesis2-thesis .twthesis-lot .twthesis-toc-row{column-gap:.55em;margin:.28em 0}
+/* 單頁中山制式封面：CP132 依校方退件規格統一字級。
+   中文校名、中文系所、中文論文類型與中文題名 = 18pt；其他封面文字 = 16pt。 */
+.twthesis2-titlepage{font-family:var(--twthesis-font);text-indent:0}
+.twthesis2-cover{position:relative;height:var(--twthesis-cover-usable);min-height:var(--twthesis-cover-usable);text-align:center;overflow:visible}
+/* CP133.3：中文版封面改為明確的上／中／下資訊區塊。
+   上區只放校徽與中英文校系／論文類型；中區只放中英文題名；
+   下區再拆成人員與日期。區塊座標固定，內容長短只在各區內調整，
+   不再以逐行絕對座標互相擠壓。 */
+.twthesis2-cover>.twthesis2-cover-zone{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box}
+.twthesis2-cover-head{top:calc(27.5mm - var(--twthesis-cover-page-top));width:184mm;display:flex;flex-direction:column;align-items:center}
+.twthesis2-logo{position:static;display:block;width:38mm!important;height:27.78mm!important;max-width:none!important;object-fit:contain!important;margin:0 0 9.2mm;transform:scale(var(--twthesis-logo-scale,1));transform-origin:center center}
+.twthesis2-uni-dept-zh{position:static;width:184mm;font-size:18pt;line-height:1.20;display:flex;justify-content:center;align-items:baseline;gap:0;white-space:nowrap;margin:0 0 6.3mm}
+.twthesis2-uni-dept-zh .twthesis2-uni-zh,.twthesis2-uni-dept-zh .twthesis2-dept-zh{position:static;left:auto;transform:none;width:auto;font:inherit;line-height:inherit}
+.twthesis2-degree-zh{position:static;width:176mm;font-size:18pt;line-height:1.20;margin:0 0 6.0mm}
+.twthesis2-cover-en-group{width:184mm;display:flex;flex-direction:column;align-items:center;gap:3.2mm}
+.twthesis2-dept-en,.twthesis2-uni-en,.twthesis2-degree-en{position:static;width:184mm;font:400 16pt/1.20 "Tinos","Times New Roman",Times,serif}
+.twthesis2-cover-title-zone{top:calc(132.0mm - var(--twthesis-cover-page-top));width:184mm;height:42mm;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5.5mm}
+.twthesis2-title-zh{position:static;width:174mm;font-size:18pt;line-height:1.30;font-weight:600}
+.twthesis2-title-en{position:static;width:178mm;font:400 16pt/1.45 "Tinos","Times New Roman",Times,serif}
+.twthesis2-cover.twthesis2-title-long .twthesis2-cover-title-zone{gap:4.8mm}
+.twthesis2-cover.twthesis2-title-long .twthesis2-title-zh{width:178mm;font-size:18pt;line-height:1.25}
+.twthesis2-cover.twthesis2-title-long .twthesis2-title-en{width:180mm;font:400 16pt/1.38 "Tinos","Times New Roman",Times,serif}
+.twthesis2-cover.twthesis2-title-very-long .twthesis2-cover-title-zone{gap:4.0mm}
+.twthesis2-cover.twthesis2-title-very-long .twthesis2-title-zh{width:180mm;font-size:18pt;line-height:1.20}
+.twthesis2-cover.twthesis2-title-very-long .twthesis2-title-en{width:182mm;font:400 16pt/1.30 "Tinos","Times New Roman",Times,serif}
+.twthesis2-cover-person-zone{top:calc(190.0mm - var(--twthesis-cover-page-top));width:184mm;display:flex;flex-direction:column;gap:3.23mm}
+.twthesis2-student-zh,.twthesis2-student-en,.twthesis2-advisor-zh,.twthesis2-advisor-en{position:static;width:184mm;display:grid;grid-template-columns:50% 50%;column-gap:0;align-items:start;white-space:nowrap;overflow:visible;font-size:16pt;line-height:1.20}
+.twthesis2-person-label{text-align:right}.twthesis2-person-name{text-align:left}
+.twthesis2-student-en,.twthesis2-advisor-en{font-family:"Tinos","Times New Roman",Times,serif}
+.twthesis2-cover-date-zone{top:calc(239.0mm - var(--twthesis-cover-page-top));width:176mm;display:flex;flex-direction:column;align-items:center;gap:3.23mm}
+.twthesis2-date-zh{position:static;width:176mm;font-size:16pt;line-height:1.20}
+.twthesis2-date-en{position:static;width:176mm;font:400 16pt/1.20 "Tinos","Times New Roman",Times,serif}
+/* 審定書：保留頁底 folio 空間，圖片區儘可能放大；電子版可用 mix-blend-mode 去白底。 */
+.twthesis2-approvalpage{position:relative;height:var(--twthesis-cover-usable);min-height:var(--twthesis-cover-usable);overflow:visible;text-indent:0}
+.twthesis2-approval-img{position:absolute;left:50%;top:0;transform:translateX(-50%);width:190mm!important;height:230mm!important;max-width:none!important;object-fit:contain;margin:0!important;border-radius:0!important}
+.twthesis2-approval-img[data-knockout-white="1"]{mix-blend-mode:multiply}
+.twthesis2-approval-date{position:absolute;left:50%;top:232mm;transform:translateX(-50%);width:185mm;text-align:center;font-size:16pt;line-height:1.2;color:#111}
+.twthesis2-approval-placeholder{position:absolute;left:50%;top:0;transform:translateX(-50%);width:190mm;height:230mm;box-sizing:border-box;border:1px dashed #8c8c8c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center;color:#666;font-size:16pt;line-height:1.6;padding:12mm;background:transparent}
+.twthesis2-approval-placeholder strong{font-size:18pt;font-weight:400;color:#222}
+/* 紙本版心：奇頁左 30.78mm、偶頁左 38.50mm，中心偏移 ±3.86mm。 */
+body.twthesis2-print #paper-bg .sheet[data-side="odd"]{left:3.86mm}
+body.twthesis2-print #paper-bg .sheet[data-side="even"]{left:-3.86mm}
+body.twthesis2-print #paper-bg .sheet[data-style="none"],
+body.twthesis2-print #paper-bg .sheet[data-style="approval"],
+body.twthesis2-print #paper-bg .sheet[data-style="blank"]{left:0}
+/* 頁尾線：y=261.27mm，與版心同寬；電子版採同寬對稱版心
+   (CP107 起電子版垂直版心亦與紙本一致，正文保證停在 250mm 之上，不再壓線)。 */
+body.twthesis2-print #paper-bg .sheet[data-style="plain"],
+body.twthesis2-print #paper-bg .sheet[data-style="headings"]{
+  background-image:linear-gradient(#1a1a1a,#1a1a1a);background-repeat:no-repeat;background-size:140.66mm .4pt
+}
+body.twthesis2-print #paper-bg .sheet[data-side="odd"][data-style="plain"],
+body.twthesis2-print #paper-bg .sheet[data-side="odd"][data-style="headings"]{background-position:30.78mm 261.27mm}
+body.twthesis2-print #paper-bg .sheet[data-side="even"][data-style="plain"],
+body.twthesis2-print #paper-bg .sheet[data-side="even"][data-style="headings"]{background-position:38.50mm 261.27mm}
+body.twthesis2-thesis:not(.twthesis2-print) #paper-bg .sheet[data-style="plain"],
+body.twthesis2-thesis:not(.twthesis2-print) #paper-bg .sheet[data-style="headings"]{
+  background-image:linear-gradient(#1a1a1a,#1a1a1a);background-repeat:no-repeat;
+  background-size:140.66mm .4pt;background-position:34.67mm 261.27mm
+}
+/* 頁碼仍固定紙面中央；封面、審定書與空白頁隱藏。 */
+body.twthesis2-thesis #paper-bg .sheet::after{
+  left:0;right:0;bottom:29.60mm;text-align:center;font:400 11.13pt/1 var(--twthesis-font,serif);
+  color:#111;font-variant-numeric:oldstyle-nums
+}
+body.twthesis2-thesis #paper-bg .sheet[data-style="none"]::after,
+body.twthesis2-thesis #paper-bg .sheet[data-style="blank"]::after{content:none}
+/* 紙本續頁 running head：文字頂約 38.1mm，細線 y=43.29mm。 */
+body.twthesis2-print #paper-bg .sheet[data-style="headings"]::before{
+  content:attr(data-mark);position:absolute;top:37.09mm;height:6.20mm;box-sizing:border-box;
+  border-bottom:.4pt solid #1a1a1a;font:normal 400 11.13pt/6.20mm var(--twthesis-font,serif);
+  color:#111;white-space:nowrap;overflow:hidden
+}
+body.twthesis2-print #paper-bg .sheet[data-side="odd"][data-style="headings"]::before{
+  left:30.78mm;width:140.66mm;text-align:right
+}
+body.twthesis2-print #paper-bg .sheet[data-side="even"][data-style="headings"]::before{
+  left:38.50mm;width:140.66mm;text-align:left
+}
+/* 暗色螢幕覆蓋；PDF 輸出複本不帶 paper-dark。 */
+body.paper-dark.twthesis2-thesis #editor,body.paper-dark.twthesis2-thesis #editor .block{color:#d7dae0}
+body.paper-dark.twthesis2-thesis #editor h1,body.paper-dark.twthesis2-thesis #editor h2,body.paper-dark.twthesis2-thesis #editor h3{color:#eceef2}
+body.paper-dark.twthesis2-thesis #editor h1:not(.twthesis-fm),body.paper-dark.twthesis2-thesis #editor h1.twthesis-fm,
+body.paper-dark.twthesis2-thesis .twthesis-toc-title{border-bottom-color:#8a8f98;color:#eceef2}
+body.paper-dark.twthesis2-thesis #paper-bg .sheet[data-style="plain"],
+body.paper-dark.twthesis2-thesis #paper-bg .sheet[data-style="headings"]{background-image:linear-gradient(#8a8f98,#8a8f98)}
+body.paper-dark.twthesis2-thesis #paper-bg .sheet::after{color:#c9cdd4}
+body.paper-dark.twthesis2-print #paper-bg .sheet[data-style="headings"]::before{color:#c9cdd4;border-color:#8a8f98}
+body.paper-dark.twthesis2-thesis .twthesis2-approval-placeholder{color:#b8bcc4;border-color:#777}
+body.paper-dark.twthesis2-thesis .twthesis2-approval-placeholder strong{color:#eceef2}
+
+/* ============================================================
+   CP119 — 表格版面設定／單頁適配
+   同一份持久設定在兩種編輯器採不同呈現：
+   一般 Markdown 只做緊湊、適寬預覽；Paper/TW_THESIS/TW_THESIS2 才實際量測 A4 版心、
+   整表移頁與自動壓縮。動態 --tbl-auto-* 僅由分頁器暫時注入，永不寫回 Markdown。
+   ============================================================ */
+.tbl-bar{max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.tbl-bar button[data-tact="singlePage"].active{background:var(--accent);color:#fff;font-weight:600}
+#tbl-layout-panel{
+  position:fixed;z-index:995;width:min(360px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 24px));
+  overflow:auto;background:var(--bg-panel);color:var(--text-strong);border:1px solid var(--border-strong);
+  border-radius:var(--mac-radius-popover);box-shadow:var(--mac-shadow-popover);padding:0;backdrop-filter:none;
+  -webkit-backdrop-filter:none;font-size:var(--fs-13);user-select:none
+}
+#tbl-layout-panel.tlp-hidden{display:none}
+#tbl-layout-panel .tlp-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600}
+#tbl-layout-panel .tlp-head button{margin-left:auto;width:25px;height:25px;border-radius:var(--r-sm);color:var(--text-muted);font-size:var(--fs-16)}
+#tbl-layout-panel .tlp-head button:hover{background:var(--bg-hover);color:var(--text-strong)}
+#tbl-layout-panel .tlp-body{padding:10px 12px 12px}
+#tbl-layout-panel .tlp-note{font-size:var(--fs-12);line-height:1.55;color:var(--text-muted);padding:8px 9px;margin-bottom:9px;background:var(--bg-code);border-radius:var(--r-sm)}
+#tbl-layout-panel .tlp-grid{display:grid;grid-template-columns:108px minmax(0,1fr);gap:7px 9px;align-items:center}
+#tbl-layout-panel label{color:var(--text);line-height:1.35}
+#tbl-layout-panel select{width:100%;min-width:0;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--bg-editor);color:var(--text-strong);padding:5px 7px;font:inherit;outline:none}
+#tbl-layout-panel select:focus{border-color:var(--accent)}
+#tbl-layout-panel .tlp-presets{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 8px}
+#tbl-layout-panel .tlp-presets button,#tbl-layout-panel .tlp-foot button{border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:5px 8px;background:transparent;color:var(--text);font:inherit}
+#tbl-layout-panel .tlp-presets button:hover,#tbl-layout-panel .tlp-foot button:hover{background:var(--accent-soft);border-color:var(--accent)}
+#tbl-layout-panel .tlp-foot{display:flex;justify-content:space-between;gap:7px;padding-top:9px;border-top:1px solid var(--border)}
+#tbl-layout-panel .tlp-status{font-size:var(--fs-12);line-height:1.45;color:var(--text-muted);margin:8px 0 0}
+/* 持久欄寬以百分比 colgroup 表示；不同版心下仍保持比例。 */
+body #editor table.md-table[data-tcols="1"]{table-layout:fixed;overflow-wrap:anywhere}
+/* 一般 Markdown：沒有頁面幾何，不推到下一頁，也不製造紙張空白。 */
+body:not(.papermode) #editor table.md-table[data-tlayout]{
+  width:var(--tbl-width,auto);max-width:100%;
+  font-size:calc(.95em * var(--tbl-font-scale,1));
+  line-height:var(--tbl-line,inherit)
+}
+body:not(.papermode) #editor table.md-table[data-tlayout] th,
+body:not(.papermode) #editor table.md-table[data-tlayout] td{
+  padding-top:var(--tbl-pad-y,6px);padding-bottom:var(--tbl-pad-y,6px);
+  padding-left:var(--tbl-pad-x,13px);padding-right:var(--tbl-pad-x,13px)
+}
+body:not(.papermode) #editor table.md-table[data-tpage="single"]{
+  width:var(--tbl-width,100%);
+  font-size:calc(.95em * var(--tbl-font-scale,.94));
+  line-height:var(--tbl-line,1.35)
+}
+body:not(.papermode) #editor table.md-table[data-tpage="single"] th,
+body:not(.papermode) #editor table.md-table[data-tpage="single"] td{
+  padding-top:var(--tbl-pad-y,3px);padding-bottom:var(--tbl-pad-y,3px);
+  padding-left:var(--tbl-pad-x,8px);padding-right:var(--tbl-pad-x,8px)
+}
+/* A4/Paper：動態單頁結果優先於手動值；未啟用單頁時仍只吃持久手動值。 */
+body.papermode #editor table.md-table[data-tlayout]{
+  width:var(--tbl-auto-width,var(--tbl-width,auto));max-width:100%;
+  font-size:calc(.92em * var(--tbl-auto-font,var(--tbl-font-scale,1)));
+  line-height:var(--tbl-auto-line,var(--tbl-line,inherit));
+  margin:var(--tbl-auto-margin,1.15em auto)
+}
+body.papermode #editor table.md-table[data-tlayout] th,
+body.papermode #editor table.md-table[data-tlayout] td{
+  padding-top:var(--tbl-auto-pad-y,var(--tbl-pad-y,5px));
+  padding-bottom:var(--tbl-auto-pad-y,var(--tbl-pad-y,5px));
+  padding-left:var(--tbl-auto-pad-x,var(--tbl-pad-x,15px));
+  padding-right:var(--tbl-auto-pad-x,var(--tbl-pad-x,15px))
+}
+body.twthesis2-thesis #editor table.md-table[data-tlayout]{margin:var(--tbl-auto-margin,.85em auto)}
+body.twthesis2-thesis #editor table.md-table[data-tlayout] th,
+body.twthesis2-thesis #editor table.md-table[data-tlayout] td{
+  padding-top:var(--tbl-auto-pad-y,var(--tbl-pad-y,4px));
+  padding-bottom:var(--tbl-auto-pad-y,var(--tbl-pad-y,4px));
+  padding-left:var(--tbl-auto-pad-x,var(--tbl-pad-x,10px));
+  padding-right:var(--tbl-auto-pad-x,var(--tbl-pad-x,10px))
+}
+body.papermode #editor table.md-table[data-tsingle-failed="1"]{outline:1px dashed rgba(190,80,55,.45);outline-offset:3px}
+@media print{#tbl-layout-panel{display:none!important}}
+/* —— 列印:所見即所得輸出 PDF ——
+   核心原則:**印的就是畫面本身**。列印前引擎以「頁距 0」重排
+   (sheet 首尾相接),@page 設 A4 邊界 0 → 每一張 .sheet 恰好對應
+   PDF 的一頁,文字位置、斷頁、頁碼與螢幕完全一致。 */
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff}
+  body.papermode #titlebar,body.papermode #menubar,body.papermode #sidebar,body.papermode #statusbar,
+  body.papermode #findbar,body.papermode #math-preview,body.papermode #grid-picker,
+  body.papermode #toast,body.papermode #modal-overlay{display:none!important}
+body.pdf-diag-open #modal-overlay{display:flex!important}
+  body.papermode #main,body.papermode #editor-wrap{
+    display:block!important;height:auto!important;overflow:visible!important;
+  }
+  body.papermode #scroller{
+    display:block!important;height:auto!important;overflow:visible!important;
+    background:none!important;position:relative;   /* #paper-bg 的定位基準,不可拿掉 */
+  }
+  body.papermode #paper-bg .sheet{box-shadow:none;border-radius:0}
+  body.papermode #editor .block.active{background:none}
+  body.papermode ::selection{background:none}
+}
+@page{size:A4;margin:0}
+
+/* ===== CP139：現代 macOS 27 互動介面設計系統 =====
+   導覽與工具表面使用 tinted glass；內容與文件保持實體表面。全域採一致的
+   圓角、髮絲邊框、陰影、焦點環與按壓回饋，不改 Markdown／Paper／PDF 幾何。 */
+/* 1.2.7：這裡原本定義 --mac-* 設計變數（全域一份、逐主題五份）。已併入檔案開頭的主題區塊與「舊名稱對照」，
+   全軟體只剩那一份定義。 */
+/* 共同互動語言 */
+button,.mb-item,.sb-tab,.file-item,.outline-item,.qo-row,.dd-item,.fb-btn,
+#ty-toolbar .tb-btn,#ty-tbmore .tbm-item,.tbl-bar button,.tbl-menu button,.ctx-menu button,
+#img-bar button,.pref-action,.pref-choice,.pref-logo-option,.prefs-tab,.font-reset,
+.pref-logo-scale-step,#modal-close,#tpl-copy-btn{
+  transition:background-color var(--mac-dur-fast) var(--mac-ease-out),color var(--mac-dur-fast) var(--mac-ease-out),border-color var(--mac-dur-fast) var(--mac-ease-out),
+             box-shadow var(--mac-dur-fast) var(--mac-ease-out),transform var(--mac-dur-instant) var(--mac-ease-out),opacity var(--mac-dur-fast) var(--mac-ease-out);
+}
+button:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,
+.mb-item:focus-visible,.sb-tab:focus-visible,.dd-item:focus-visible{
+  outline:none;box-shadow:var(--mac-focus-ring);
+}
+button:active:not(:disabled),.mb-item:active,.sb-tab:active,.dd-item:active,
+.file-item:active,.outline-item:active,.qo-row:active,.pref-action:active,
+.pref-logo-option:active,#ty-toolbar .tb-btn:active:not(:disabled){transform:scale(.97)}
+
+/* 統一的頂部導覽層 */
+#menubar{
+  height:28px;flex-basis:28px;padding:0 10px;
+  background:var(--mac-glass-strong);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-bottom:.5px solid var(--mac-separator);box-shadow:none;font-size:var(--fs-13);
+}
+.mb-item{margin:3px 1px;padding:0 9px;border-radius:var(--mac-radius-small)}
+.mb-item.appname{font-weight:600;letter-spacing:0}
+.mb-item:hover{background:var(--mac-control-hover)}
+.mb-item.open{background:var(--accent);color:#fff;box-shadow:var(--mac-shadow-control)}
+#mb-right{gap:12px;font-size:var(--fs-12);opacity:.82}
+
+#titlebar{
+  height:46px;flex-basis:46px;padding:0 12px;
+  background:var(--mac-toolbar-glass);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-bottom:.5px solid var(--mac-hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+#traffic{gap:8px}
+.tl{width:12px;height:12px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18),0 .5px 1px rgba(0,0,0,.12)}
+#doc-title{font-size:var(--fs-13);font-weight:600;letter-spacing:0}
+#dirty-dot{width:7px;height:7px;flex-basis:7px;background:var(--accent)}
+#tb-actions{gap:2px;align-items:center}
+.tb-btn{width:32px;height:30px;border-radius:var(--mac-radius-control);color:color-mix(in srgb,var(--text-strong) 58%,transparent)}
+.tb-btn:hover{background:var(--mac-control-hover);color:var(--text-strong);box-shadow:inset 0 0 0 .5px var(--mac-hairline)}
+.tb-btn.on{background:var(--mac-selected);color:var(--accent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 28%,transparent)}
+.tb-btn svg{width:16px;height:16px;stroke-width:1.65}
+/* CP139.3：放大字體控制組的光學尺寸，並把回復箭頭上提到真正的右上角。
+   三個 A（A- / A+ / A↺）維持同源 SVG；額外把字體控制圖示放大到更接近月亮按鈕的
+   視覺尺寸，並讓回復箭頭約有一半高於 A 的頂端。 */
+#btn-fz-minus svg,
+#btn-fz-plus svg,
+#btn-fz-reset .fz-reset-icon{width:18px;height:18px}
+#btn-fz-reset .fz-reset-icon .fz-reset-arrow,
+#btn-fz-reset .fz-reset-icon .fz-reset-arrowhead{
+  stroke-width:1.5;
+}
+
+/* 現代 edge-to-edge 側邊欄與分段控制 */
+#main{background:var(--bg-editor)}
+#sidebar{
+  width:252px;flex-basis:252px;background:var(--mac-sidebar-glass);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-right:.5px solid var(--mac-hairline);box-shadow:inset -1px 0 0 rgba(255,255,255,.08);
+  transition:margin-left var(--mac-dur-panel) var(--mac-ease-out);
+}
+body.no-sidebar #sidebar{margin-left:-253px}
+#sb-tabs{
+  gap:2px;margin:10px 10px 6px;padding:3px;
+  background:var(--mac-control);border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-popover);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.05),0 1px 0 rgba(255,255,255,.18);
+}
+.sb-tab{padding:5px 6px;border-radius:var(--mac-radius-small);font-size:var(--fs-12);font-weight:600;color:var(--text-muted)}
+.sb-tab.on{background:var(--mac-card);color:var(--text-strong);font-weight:600;box-shadow:var(--mac-shadow-control)}
+.sb-tab:not(.on):hover{background:var(--mac-control-hover);color:var(--text-strong)}
+#sb-body{padding:4px 8px 10px}
+.file-item{gap:8px;padding:6px 9px;border-radius:var(--mac-radius-control);margin:1px 0;font-size:var(--fs-13)}
+.file-item:hover{background:var(--mac-control-hover)}
+.file-item.on{background:var(--mac-selected);color:var(--text-strong);font-weight:600;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 18%,transparent)}
+.file-item.on .fi-icon,.file-item.builtin .fi-icon{stroke:var(--accent)}
+.file-item .fi-x{border-radius:var(--mac-radius-small)}
+.file-separator{background:var(--mac-separator);margin:9px 9px 10px}
+.outline-item{padding-top:5px;padding-bottom:5px;border-radius:var(--mac-radius-small)}
+.outline-item:hover{background-color:var(--mac-control-hover)}
+.outline-item.ol-cur{background-color:var(--mac-selected);color:var(--accent);font-weight:650}
+.ol-tg{border-radius:var(--mac-radius-small)}
+#fs-head,#ol-head{background:linear-gradient(to bottom,var(--mac-sidebar-glass) 78%,transparent);padding:3px 2px 9px}
+#fs-input,#ol-filter,#qo-input{
+  border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-control);background:var(--mac-control);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.04);padding:6px 9px;
+}
+#fs-input:focus,#ol-filter:focus,#qo-input:focus{border-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:var(--mac-focus-ring)}
+#fs-cs{border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-control);background:var(--mac-control);padding:0 9px}
+#fs-cs.on{background:var(--mac-selected);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 26%,transparent)}
+.fs-file .fs-fcount{background:var(--mac-control);border-radius:999px}
+.fs-hit{border-radius:var(--mac-radius-small)}.fs-hit:hover{background:var(--mac-control-hover)}
+#sb-footer{padding:8px 10px;border-top:.5px solid var(--mac-separator);background:color-mix(in srgb,var(--mac-sidebar-glass) 88%,transparent)}
+#btn-newfile{padding:7px 9px;border-radius:var(--mac-radius-control);font-weight:600}
+#btn-newfile:hover{background:var(--mac-control-hover);color:var(--text-strong)}
+
+/* 工具列與狀態列共用同一導航材料 */
+#editor-wrap{background:var(--bg-editor)}
+#ty-toolbar{
+  flex-basis:auto;height:auto;min-height:48px;background:var(--mac-toolbar-glass);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-bottom:.5px solid var(--mac-hairline);box-shadow:inset 0 1px 0 rgba(255,255,255,.11);
+}
+#ty-toolbar .tb-row{min-height:48px;gap:3px;padding:7px 10px}
+/* 1.1.5.6.2 兩排模式：原本寬度一不足就整批收進「⋯」小清單，切到國際期刊分屏
+   時左半變窄，常用鈕會大量消失。使用者裁示改成「先攤成兩排，兩排還塞不下
+   才收納」。.tb-two 由 tbLayout() 依實際量測加掛，不用媒體查詢猜寬度——
+   分屏分隔條是使用者拖出來的，寬度不對應任何斷點。
+   ★ 錨在 CP139 設計層而不是基礎層：基礎層那條 height:44px 早就被這裡蓋掉，
+   改基礎層完全沒有效果（第一版就踩到，建置直接報接點不存在）。 */
+#ty-toolbar.tb-two .tb-row{align-items:flex-start}
+#ty-toolbar.tb-two .tb-items{flex-wrap:wrap;row-gap:4px;overflow:visible}
+#ty-toolbar.tb-two .tb-more-btn{align-self:flex-start}
+#ty-toolbar .tb-btn.row-start{margin-left:0}
+#ty-toolbar .tb-btn.row-start::before{display:none}
+#ty-toolbar .tb-history{gap:2px;padding-right:8px;margin-right:4px;border-right:.5px solid var(--mac-separator)}
+#ty-toolbar .tb-btn{min-width:32px;height:32px;border:.5px solid transparent;border-radius:var(--mac-radius-control);font-weight:600}
+#ty-toolbar .tb-btn:hover{background:var(--mac-control-hover);border-color:var(--mac-hairline);box-shadow:var(--mac-shadow-control)}
+#ty-toolbar .tb-btn.active{background:var(--mac-selected);border-color:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--accent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 14%,transparent)}
+#ty-toolbar .tb-btn.group-start::before{background:var(--mac-separator);height:20px;top:6px}
+#ty-toolbar .tb-paragraph{min-width:82px}
+#ty-toolbar .tb-more-btn{font-size:var(--fs-20)}
+/* 1.2.6 收納：「⋯」是第二排最後一顆小按鈕；被收起的工具在它下方的小框裡用原本的
+   圖示排列（像格式列的第三、四排），滑過一樣有名稱提示。小框放在 #ty-toolbar 裡，
+   所以 #ty-toolbar 本身不再裁切，改由 .tb-row 裁切按鈕列。 */
+#ty-toolbar{overflow:visible}
+#ty-toolbar .tb-row{overflow:hidden}
+#ty-toolbar .tb-btn.tb-overflow-btn{min-width:24px;width:24px;padding:0 0 3px;font-size:var(--fs-16);letter-spacing:0;color:var(--text-muted)}
+#ty-toolbar .tb-btn.tb-overflow-btn[hidden]{display:none!important}
+#ty-toolbar .tb-btn.tb-overflow-btn[aria-expanded="true"]{background:var(--mac-control-hover);color:var(--text-strong)}
+#ty-toolbar .tb-overflow-pop{position:absolute;z-index:3;top:calc(100% + 4px);display:flex;flex-wrap:wrap;align-items:center;gap:3px;row-gap:4px;
+  box-sizing:border-box;width:max-content;padding:6px;background:var(--bg-panel);border:.5px solid var(--border-strong);
+  border-radius:var(--mac-radius-popover,10px);box-shadow:var(--mac-shadow-popover,0 8px 24px rgba(0,0,0,.18))}
+#ty-toolbar .tb-overflow-pop[hidden]{display:none}
+#ty-toolbar .tb-overflow-pop .tb-btn.group-start.row-start{margin-left:0}
+#ty-toolbar .tb-overflow-pop .tb-btn.group-start.row-start::before{display:none}
+#ty-tbtip{z-index:199}
+#statusbar{
+  height:30px;flex-basis:30px;padding:0 12px;background:var(--mac-toolbar-glass);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  border-top:.5px solid var(--mac-hairline);font-size:var(--fs-12);
+}
+#sb-right{gap:4px}
+#sb-right>span,#sb-left>span{padding:3px 6px;border-radius:var(--mac-radius-small)}
+#view-zoom:hover,#app-ver:hover{background:var(--mac-control-hover);color:var(--text-strong)}
+#save-state.unsaved{background:var(--mac-selected);color:var(--accent)}
+
+/* 選單、快速開啟、搜尋與所有浮動工具採同一 popover 材料 */
+.dropdown,#qo-panel,#findbar,#ty-tbmore,#math-preview,#ty-suggest,.tbl-bar,.tbl-menu,.ctx-menu,
+#pe-panel,#img-bar,#grid-picker,#tpl-copy-bar{
+  background:var(--mac-glass-strong);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:.5px solid var(--mac-hairline);box-shadow:var(--mac-shadow-popover);
+}
+.dropdown{min-width:240px;padding:5px;border-radius:var(--mac-radius-popover);animation:ddIn var(--mac-dur-instant) var(--mac-ease-out)}
+.dd-item{padding:5px 10px 5px 24px;border-radius:var(--mac-radius-small)}
+.dd-item:hover{background:var(--accent);color:#fff}
+.dd-sep{background:var(--mac-separator);margin:5px 9px}
+#qo-panel{border-radius:var(--mac-radius-panel);padding:9px;width:min(500px,88vw)}
+.qo-row{padding:7px 10px;border-radius:var(--mac-radius-control)}.qo-row:hover{background:var(--mac-control-hover)}
+.qo-row.on{background:var(--accent);color:#fff;box-shadow:var(--mac-shadow-control)}
+#findbar{top:12px;right:16px;border-radius:var(--mac-radius-panel);padding:9px 10px;gap:7px}
+#findbar input,#pe-text,#img-bar input{
+  border:.5px solid var(--mac-hairline);background:var(--mac-control);box-shadow:inset 0 1px 2px rgba(0,0,0,.05);
+}
+#findbar input{border-radius:var(--mac-radius-control);padding:5px 9px}
+#findbar input:focus,#img-bar input:focus{border-color:color-mix(in srgb,var(--accent) 62%,transparent);box-shadow:var(--mac-focus-ring)}
+.fb-btn{min-width:27px;padding:3px 7px;border-radius:var(--mac-radius-small)}
+.fb-btn:hover{background:var(--mac-control-hover)}
+.fb-btn.on{background:var(--mac-selected);color:var(--accent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 20%,transparent)}
+#ty-tbtip{padding:6px 9px;border-radius:var(--mac-radius-control);background:rgba(32,32,34,.94);box-shadow:0 8px 24px rgba(0,0,0,.24);font-size:var(--fs-12)}
+#ty-tbmore{border-radius:var(--mac-radius-popover);padding:5px}
+#ty-tbmore .tbm-item{border-radius:var(--mac-radius-small);padding:7px 9px}
+#ty-tbmore .tbm-item:hover{background:var(--mac-control-hover)}
+#ty-tbmore .tbm-item[aria-checked="true"]{background:var(--mac-selected);color:var(--accent)}
+#ty-tbmore .tbm-sep{background:var(--mac-separator)}
+#math-preview{border-radius:var(--mac-radius-popover);padding:11px 16px}
+#ty-suggest{border-radius:var(--mac-radius-popover);padding:3px;max-height:340px}
+#ty-suggest li{padding:6px 9px;border-radius:var(--mac-radius-small)}
+#ty-suggest li:not(.active):hover{background:var(--mac-control-hover)}
+#ty-suggest li.active{background:var(--accent);box-shadow:var(--mac-shadow-control)}
+.tbl-bar,#img-bar{border-radius:var(--mac-radius-popover);padding:4px 6px}
+.tbl-bar button,#img-bar button{border-radius:var(--mac-radius-small);padding:5px 8px}
+.tbl-bar button:hover,#img-bar button:hover{background:var(--mac-control-hover)}
+.tbl-bar button.active{background:var(--mac-selected);color:var(--accent)}
+.tbl-menu,.ctx-menu{border-radius:var(--mac-radius-popover);padding:5px}
+.tbl-menu button,.ctx-menu button{padding:7px 10px;border-radius:var(--mac-radius-small)}
+.tbl-menu button:hover,.ctx-menu button:hover{background:var(--accent);color:#fff}
+.tbl-menu .tm-sep,.ctx-menu .cm-sep{background:var(--mac-separator)}
+#grid-picker{border-radius:var(--mac-radius-popover);padding:11px}
+.gp-cells{gap:4px}.gp-cells .gp-c{border:.5px solid var(--mac-hairline);border-radius:var(--r-xs);background:var(--mac-control)}
+.gp-cells .gp-c.on{background:var(--mac-selected);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
+#pe-panel{border-radius:var(--mac-radius-panel)}
+#pe-head{padding:10px 13px;border-bottom:.5px solid var(--mac-separator);background:color-mix(in srgb,var(--mac-toolbar-glass) 92%,transparent)}
+#pe-text{background:color-mix(in srgb,var(--bg-editor) 88%,transparent);padding:13px 15px}
+#pe-foot{padding:9px 12px;border-top:.5px solid var(--mac-separator);background:color-mix(in srgb,var(--mac-toolbar-glass) 92%,transparent)}
+#pe-foot button{border:.5px solid var(--mac-hairline);background:var(--mac-control);border-radius:var(--mac-radius-control);padding:6px 13px;box-shadow:var(--mac-shadow-control)}
+#pe-foot button:hover{background:var(--mac-control-hover)}
+#pe-foot button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#tpl-copy-bar{border-radius:999px;padding:7px 8px 7px 14px}
+/* 1.2.6：模板提示在視窗標題列中間（取代檔名），不蓋住格式列 */
+#titlebar #tpl-copy-bar{top:50%;transform:translate(-50%,-50%);padding:3px 4px 3px 12px;font-size:var(--fs-12);gap:8px;
+  box-shadow:none;z-index:5;max-width:calc(100% - 340px)}
+#titlebar #tpl-copy-msg{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#titlebar #tpl-copy-btn{padding:3px 10px;border-radius:999px;flex:0 0 auto}
+body.tpl-in-title #doc-title{visibility:hidden}
+/* 1.2.6：狀態列一律單行；寬度不夠時字數等資訊以「…」截斷（滑鼠移上去看完整內容） */
+#statusbar{min-width:0;overflow:hidden}
+#sb-left{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sb-right{flex:0 1 auto;min-width:0;overflow:hidden}
+#sb-right>span{white-space:nowrap;flex:0 0 auto}
+#sb-right>#word-count{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#tpl-copy-btn{border-radius:999px;padding:6px 13px;box-shadow:var(--mac-shadow-control)}
+
+/* 通用對話框與 sheet */
+#modal-overlay{
+  background:rgba(17,18,20,.34);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+#modal{
+  background:var(--mac-glass-strong);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-window);box-shadow:var(--mac-shadow-window);
+  padding:28px 30px;
+}
+#modal h2{font-size:18px;letter-spacing:-.015em}
+#modal .kbd-row{border-bottom:.5px solid var(--mac-separator)}
+#modal kbd{background:var(--mac-control);border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-small);box-shadow:var(--mac-shadow-control)}
+#modal-close{margin-top:20px;min-height:32px;background:var(--accent);border-radius:var(--mac-radius-control);padding:7px 18px;font-weight:600;box-shadow:var(--mac-shadow-control)}
+#modal-close:hover{filter:brightness(1.04)}
+
+
+/* CP141：快捷鍵速查使用 macOS／Windows／Linux 分段切換，主指令與情境操作分層。 */
+#modal.shortcut-modal{
+  width:min(940px,95vw);height:min(820px,90vh);max-height:90vh;padding:0;overflow:hidden;position:relative;
+}
+#modal.shortcut-modal #modal-close{
+  position:absolute;right:22px;bottom:16px;z-index:5;margin:0;min-width:86px;
+}
+.shortcut-shell{height:100%;display:flex;flex-direction:column;min-height:0}
+.shortcut-head{
+  flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:22px;
+  padding:24px 28px 18px;border-bottom:.5px solid var(--mac-separator);
+  background:color-mix(in srgb,var(--mac-glass-strong) 94%,transparent);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.shortcut-title-wrap{min-width:0}.shortcut-title-wrap h2{margin:0 0 5px!important}
+.shortcut-subtitle{margin:0;color:var(--text-muted);font-size:var(--fs-12);line-height:1.55}
+.shortcut-platform-switch{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:var(--mac-radius-popover);
+  background:var(--mac-control);border:.5px solid var(--mac-hairline);box-shadow:var(--mac-shadow-control);
+}
+.shortcut-platform-btn{
+  min-width:76px;height:30px;padding:0 11px;border-radius:var(--mac-radius-small);color:var(--text-muted);font-size:var(--fs-12);font-weight:600;
+}
+.shortcut-platform-btn:hover{background:var(--mac-control-hover);color:var(--text-strong)}
+.shortcut-platform-btn[aria-selected="true"]{background:var(--accent);color:#fff;box-shadow:var(--mac-shadow-control)}
+.shortcut-content{flex:1;min-height:0;overflow:auto;padding:20px 28px 82px}
+.shortcut-command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shortcut-group{min-width:0;padding:12px 14px 10px;border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-popover);background:var(--mac-card)}
+.shortcut-group-title{margin:0 0 6px;font-size:var(--fs-12);font-weight:600;color:var(--text-muted);letter-spacing:0}
+#modal .shortcut-command-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:6px 0;border:0;font-size:var(--fs-13)}
+.shortcut-command-label{min-width:0;color:var(--text-strong)}
+.shortcut-keys{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:290px}
+.shortcut-menu-only{font-size:var(--fs-12);color:var(--text-muted);white-space:nowrap}
+.shortcut-context-title{margin:22px 0 9px;font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.shortcut-context-list{display:grid;gap:7px}
+.shortcut-context-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,max-content);align-items:center;gap:28px;
+  padding:9px 12px;border:0;border-radius:var(--mac-radius-popover);background:color-mix(in srgb,var(--mac-card) 64%,transparent);
+}
+.shortcut-context-copy{min-width:0}.shortcut-context-name{display:block;font-size:var(--fs-13);font-weight:600;color:var(--text-strong)}
+.shortcut-context-desc{display:block;margin-top:2px;font-size:var(--fs-12);line-height:1.5;color:var(--text-muted)}
+.shortcut-note{margin:18px 0 0;padding:13px 14px;border-radius:var(--mac-radius-popover);background:var(--mac-control);color:var(--text-muted);font-size:var(--fs-12);line-height:1.7}
+.shortcut-note code{font-size:11px}
+@media(max-width:760px){
+  #modal.shortcut-modal{width:96vw;height:92vh;max-height:92vh}
+  .shortcut-head{padding:18px 18px 14px;flex-direction:column;gap:12px}
+  .shortcut-platform-switch{align-self:stretch}.shortcut-platform-btn{flex:1;min-width:0}
+  .shortcut-content{padding:16px 16px 78px}.shortcut-command-grid{grid-template-columns:1fr}
+  .shortcut-context-row{grid-template-columns:1fr;gap:7px}.shortcut-keys{justify-content:flex-start;max-width:none}
+}
+
+/* 偏好設定：System Settings 式左側分類 + 右側內容 */
+#modal.preferences-modal{
+  width:min(1040px,95vw);height:min(800px,90vh);max-height:90vh;
+  border:.5px solid var(--mac-hairline);border-radius:18px;background:var(--mac-glass-strong);
+}
+#modal.preferences-modal::after{
+  left:228px;height:66px;background:color-mix(in srgb,var(--mac-glass-strong) 94%,transparent);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-top:.5px solid var(--mac-separator);
+}
+#modal.preferences-modal #modal-close{right:24px;bottom:16px;min-width:86px;padding:7px 20px;border-radius:var(--mac-radius-control)}
+.prefs-shell{display:grid;grid-template-columns:228px minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
+.prefs-head{
+  grid-column:1;grid-row:1;min-width:0;padding:24px 14px 80px;
+  border:0;border-right:.5px solid var(--mac-hairline);background:var(--mac-sidebar-glass);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.prefs-heading{display:grid;grid-template-columns:46px minmax(0,1fr);gap:11px;align-items:center;padding:0 8px}
+.prefs-heading-icon{
+  width:46px;height:46px;flex-basis:46px;border-radius:var(--mac-radius-popover);color:#fff;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 70%,#fff 30%),var(--accent));
+  box-shadow:0 7px 18px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.46);
+}
+.prefs-heading-icon svg{width:22px;height:22px;stroke-width:1.9}
+#modal.preferences-modal h2{font-size:19px;letter-spacing:-.02em;margin-bottom:3px}
+.prefs-subtitle{font-size:var(--fs-11);line-height:1.45;color:var(--text-muted)}
+.prefs-tabs{display:grid;grid-template-columns:1fr;gap:4px;margin-top:26px}
+.prefs-tab{
+  width:100%;justify-content:flex-start;padding:9px 10px;border-radius:var(--mac-radius-control);color:var(--text-strong);
+  font-size:var(--fs-13);font-weight:600;text-align:left;
+}
+.prefs-tab:hover{background:var(--mac-control-hover);color:var(--text-strong)}
+.prefs-tab[aria-selected="true"]{
+  background:var(--accent);color:#fff;font-weight:600;box-shadow:var(--mac-shadow-control);
+}
+.prefs-tab[aria-selected="true"]::after{display:none}
+.prefs-tab[aria-selected="true"] svg{stroke:#fff}
+.prefs-scroll{
+  grid-column:2;grid-row:1;min-width:0;padding:28px 30px 90px;background:color-mix(in srgb,var(--bg-editor) 92%,var(--mac-glass) 8%);
+  scrollbar-gutter:stable;
+}
+.prefs-page-intro{max-width:760px;margin:0 auto 20px;align-items:flex-start}
+.prefs-page-intro h3{font-size:22px;letter-spacing:-.025em;margin-bottom:5px}
+.prefs-page-intro p{font-size:12px;line-height:1.6}
+.pref-scope-badge{padding:5px 9px;border-radius:999px;background:var(--mac-selected);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 18%,transparent)}
+.prefs-grid{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto;gap:18px}
+.pref-card,.font-group,.pref-storage-root,.pref-logo-scale{
+  background:var(--mac-card);border:.5px solid var(--mac-hairline);box-shadow:0 1px 0 rgba(255,255,255,.16),0 5px 20px rgba(0,0,0,.045);
+}
+.pref-card{padding:18px 20px;border-radius:var(--mac-radius-panel)}
+.pref-card-head{gap:12px;margin-bottom:15px}
+.pref-card-icon{
+  width:36px;height:36px;flex-basis:36px;border-radius:var(--mac-radius-popover);background:var(--mac-selected);color:var(--accent);
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.pref-card-title{font-size:var(--fs-14);font-weight:600;letter-spacing:0}
+.pref-card-desc{font-size:var(--fs-11);line-height:1.55}
+.pref-control-row,.pref-switch-row,.font-field,.pref-segment-block+.pref-segment-block,.pref-logo-footer,.pref-path-details{
+  border-color:var(--mac-separator);
+}
+.pref-control-row{padding:11px 0}
+.pref-control-label,.pref-switch-title{font-weight:600}
+.pref-select,.pref-text,.font-input,.pref-range-value{
+  border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-control);background:var(--mac-control);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.045);min-height:34px;
+}
+.pref-select:focus,.pref-text:focus,.font-input:focus{border-color:color-mix(in srgb,var(--accent) 62%,transparent);box-shadow:var(--mac-focus-ring)}
+.pref-range{height:18px}
+.pref-range-value{display:grid;place-items:center;padding:6px 8px}
+.pref-switch-row input[type="checkbox"]{
+  width:40px;height:22px;flex-basis:40px;border:.5px solid var(--mac-hairline);background:var(--mac-control);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.10);
+}
+.pref-switch-row input[type="checkbox"]::after{width:18px;height:18px;left:1.5px;top:1.5px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.24)}
+.pref-switch-row input[type="checkbox"]:checked{background:var(--accent);border-color:var(--accent)}
+.pref-switch-row input[type="checkbox"]:checked::after{left:20px}
+.pref-choice,.pref-logo-option{
+  border:.5px solid var(--mac-hairline);background:var(--mac-control);border-radius:var(--mac-radius-popover);transform:none;
+}
+.pref-choice:hover,.pref-logo-option:hover,.pref-logo-option.dragover{background:var(--mac-control-hover);border-color:color-mix(in srgb,var(--accent) 30%,var(--mac-hairline));transform:none}
+.pref-choice:has(input:checked),.pref-logo-option.selected{
+  border-color:color-mix(in srgb,var(--accent) 58%,transparent);background:var(--mac-selected);
+  box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.pref-choice-icon{background:var(--mac-control);border-radius:var(--mac-radius-control)}
+.pref-action,.font-reset,.pref-logo-scale-step{
+  min-height:32px;border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-control);background:var(--mac-control);
+  box-shadow:var(--mac-shadow-control);transform:none;
+}
+.pref-action:hover,.font-reset:hover,.pref-logo-scale-step:hover{
+  background:var(--mac-control-hover);border-color:color-mix(in srgb,var(--accent) 42%,var(--mac-hairline));transform:none;
+}
+.pref-action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.pref-action.danger{color:var(--mac-danger)}
+.pref-path,.pref-fallback,.pref-storage-state,.pref-note-box{background:var(--mac-control);border-radius:var(--mac-radius-control)}
+.pref-note-box{border-left:3px solid var(--accent)}
+.pref-fallback-chip{background:var(--mac-card);border:.5px solid var(--mac-hairline)}
+.font-group{border-radius:var(--mac-radius-popover);padding:14px}
+.font-group-tag{background:var(--mac-selected)}
+.font-reset{background:var(--mac-control)}
+.font-preview{border:.5px dashed var(--mac-hairline);background:var(--mac-control);border-radius:var(--mac-radius-control)}
+.pref-segment{padding:3px;border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-control);background:var(--mac-control);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.pref-segment label{min-height:32px;border-radius:var(--mac-radius-small)}
+.pref-segment label:has(input:checked){background:var(--mac-card);color:var(--text-strong);box-shadow:var(--mac-shadow-control)}
+.pref-logo-thumb{background:color-mix(in srgb,var(--bg-editor) 91%,var(--mac-card) 9%);border-radius:var(--mac-radius-control)}
+.pref-logo-placeholder{border:.5px dashed var(--mac-hairline)}
+.pref-logo-state,.pref-logo-scale-out{background:var(--mac-selected)}
+.pref-logo-scale-controls input[type="range"]{accent-color:var(--accent)}
+
+/* 通知 */
+#toast{
+  bottom:46px;padding:9px 16px;border:.5px solid var(--mac-hairline);border-radius:var(--mac-radius-popover);
+  background:var(--mac-glass-strong);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:var(--mac-shadow-popover);font-size:var(--fs-13);
+}
+
+/* 透明材質不可用時退回穩定實體底色。 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #menubar,#titlebar,#sidebar,#ty-toolbar,#statusbar,.dropdown,#qo-panel,#findbar,#ty-tbmore,
+  #math-preview,#ty-suggest,.tbl-bar,.tbl-menu,.ctx-menu,#pe-panel,#img-bar,#grid-picker,
+  #tpl-copy-bar,#modal,#toast,.prefs-head{background:var(--bg-panel)}
+}
+@media(prefers-contrast:more){
+  :root{--mac-hairline:var(--border-strong);--mac-separator:var(--border)}
+  #menubar,#titlebar,#sidebar,#ty-toolbar,#statusbar,#modal,.dropdown,#findbar,#qo-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(max-width:820px){
+  #modal.preferences-modal{width:96vw;height:92vh;max-height:92vh;border-radius:var(--mac-radius-window)}
+  #modal.preferences-modal::after{left:0}
+  .prefs-shell{display:flex;flex-direction:column}
+  .prefs-head{padding:16px 18px 0;border-right:0;border-bottom:.5px solid var(--mac-hairline)}
+  .prefs-heading{display:flex;padding:0}
+  .prefs-heading-icon{width:42px;height:42px;flex-basis:42px}
+  .prefs-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;gap:4px}
+  .prefs-tab{justify-content:center;padding:9px 8px;border-radius:var(--mac-radius-control) 9px 0 0}
+  .prefs-scroll{padding:22px 18px 86px}
+  .prefs-page-intro,.prefs-grid{max-width:none}
+  .font-groups{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  #sidebar{width:228px;flex-basis:228px}body.no-sidebar #sidebar{margin-left:-229px}
+  #titlebar{padding-inline:9px}.tb-btn{width:30px}
+  #ty-toolbar .tb-row{padding-inline:6px}
+  .prefs-page-intro h3{font-size:20px}
+}
+
+/* ★ 本程式的減量動畫政策（CP139 起）：reduce 模式下用 !important 全域
+   歸零所有 CSS 動畫與過渡。任何非 !important 的 CSS 減量變體都會被這條
+   蓋掉——這正是 1.1.3.20.2–10.3 期間「設定面板減量淡入四種 CSS 寫法
+   全部不觸發」的真正根因（當時誤判為 Chromium 對 display 切換的觸發
+   時機問題）。需要「gentler, not zero」的例外回饋，一律走 WAAPI
+   （element.animate 不受 CSS 層級影響），見 cp171-57 的 show()。 */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* 1.2.7：CP169B2 舊校樣畫布的樣式移除；程式已不再產生 #cp169b2-* 元素（M29 盤點 H12）。 */
+

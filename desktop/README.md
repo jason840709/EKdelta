@@ -1,37 +1,43 @@
-# EKdelta Desktop 1.2.8
+# EKdelta 桌面外殼
 
-這個資料夾是 **EKdelta Desktop** 的 Electron 桌面殼（1.2.7 叫 EKdelta，1.2.6 以前叫 Ekdeta，更早叫 Typora HTML）。它載入 repository 根目錄同一份 `EKdelta.html`；Browser 版與 Desktop 版共用一個 Core。
+Electron 外殼，只管視窗、選單、關窗前存檔和 LaTeX 引擎。畫面程式在上層的 `src/`，建置到 `dist/desktop/`，打包時放進 App。
 
-1.2.8 起 App 名稱、選單、視窗標題與安裝器都叫 EKdelta Desktop（1.2.7 叫 EKdelta），圖示在 `resources/icons/`。升級時沿用既有的使用者資料夾：依序找「EKdelta」→「Ekdeta」→「Typora HTML」，找到哪個用哪個，文件、HTML 版本庫與引擎設定不必搬移（`src/profile.js`）。
+| 檔案 | 負責 |
+|---|---|
+| `src/main.js` | 視窗、關窗流程、各項指令 |
+| `src/protocol.js` | `ekdeta://`：供應內附畫面與引擎檔案 |
+| `src/bridge.js` | 注入頁面，讀出選單、執行指令、存檔 |
+| `src/menu.js` | 把頁面的選單變成原生選單 |
+| `src/store.js` | 使用者資料夾裡的設定與引擎 |
+| `src/profile.js` | 決定使用者資料夾；沿用舊名稱的資料夾，不搬資料 |
+| `src/journal.js`、`src/journal-preload.js` | Linux 內附的 Tectonic 編譯（其他平台用引擎包） |
 
-## macOS
+## 使用者的資料在哪裡
 
-雙擊：
+macOS 是 `~/Library/Application Support/` 底下的 EKdelta、Ekdeta 或 Typora HTML（依序找已存在的那一個）。
+文件存在其中的瀏覽器資料庫，更新或移除 App 都不會動到。
 
-```text
-release-tools/製作 macOS 安裝包.command
+## 打包
+
+```sh
+npm --prefix .. ci && npm ci
+npm run dist:mac:arm64     # macOS（Apple 晶片）
+npm run dist -- --win      # Windows，請在 Windows 上執行
 ```
 
-維護者需要 Node.js；建置後會得到 `.dmg`、`.pkg`、`.zip`。一般使用已建好的 App 不需要 Node.js。
+打包完用成品再測一次；開發時的 Electron 沒問題，不代表包好的 App 沒問題：
 
-## Windows x64：推薦先用免 Node.js portable
-
-雙擊：
-
-```text
-release-tools/製作 Windows x64 免安裝版_免Node.cmd
+```sh
+EKDELTA_APP="$PWD/dist/mac-arm64/EKdelta Desktop.app/Contents/MacOS/EKdelta Desktop" npm --prefix .. run test:desktop
 ```
 
-它會下載固定 Electron 33.4.11 Windows x64 runtime，使用 Electron 官方 `SHASUMS256.txt` 驗證，再產生 portable ZIP。解壓後直接執行 `EKdelta Desktop.exe`；需要固定安裝時，雙擊 portable 內的 `安裝 Portable 到本機.cmd`。
+不要用 `electronDist` 指到已解開的 Electron。electron-builder 複製時會漏掉空的 `*.lproj` 資料夾，
+macOS 就當成 App 只有英文，選單和介面都變英文。
 
-如果你是維護者，要產生正式 NSIS `.exe`，改用：
+也可以雙擊 `release-tools/製作 macOS 安裝包.command`。目前沒有 Apple 開發者簽章，
+在別人的 Mac 上第一次開啟會被擋，要到「系統設定 → 隱私權與安全性」允許。
 
-```text
-release-tools/製作 Windows x64 安裝包.cmd
-```
+## 測試用的環境變數
 
-這條路需要 Node.js。
-
-## REVTeX Engine
-
-一般 Markdown / MathLive / 臺灣論文不需要。真正 REVTeX 編譯才需要外部 Engine Pack，請看 [`../docs/REVTeX-ENGINE.md`](../docs/REVTeX-ENGINE.md)。
+- `EKDELTA_USER_DATA`：改用指定的資料夾，不碰平常的資料
+- `EKDELTA_HIDDEN=1`：不顯示視窗

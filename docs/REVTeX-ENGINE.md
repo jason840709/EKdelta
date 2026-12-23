@@ -8,9 +8,9 @@ EKdelta does not load a large TeX runtime just because you are writing Markdown.
 
 You need the Engine Pack only when EKdelta must actually compile REVTeX / LaTeX and show the real TeX PDF.
 
-## Version used by EKdelta 1.2.3
+## Version used by EKdelta
 
-The 1.2.3 Core is locked to:
+EKdelta 1.2.3 and later are locked to:
 
 ```text
 texlyre-busytex 1.2.3
@@ -37,7 +37,7 @@ texlive-recommended.data
 
 The upstream build project is <https://github.com/TeXlyre/texlyre-busytex-build>.
 
-## Exact values checked by EKdelta 1.2.3
+## Exact values checked by EKdelta
 
 | File | Size (bytes) | SHA-256 |
 | --- | ---: | --- |

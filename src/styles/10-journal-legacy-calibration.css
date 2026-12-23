@@ -1,0 +1,56 @@
+
+/* CP168 — official REVTeX 4.2f PDF calibration.  These rules affect only the REVTeX page projection. */
+body.revtex-thesis #revtex-wysiwyg{counter-reset:rvxsec rvxsub rvxsubsub rvxfig rvxtab rvxeq;--revtex-font:"STIX","STIXGeneral","Times New Roman",Times,serif}
+.rvx-live-page{font-family:var(--revtex-font,"STIX","STIXGeneral","Times New Roman",Times,serif);line-height:var(--revtex-leading,12pt)}
+.rvx-live-page .rvx-running-head{position:absolute;z-index:3;left:var(--rvx-pad-left);right:var(--rvx-pad-right);top:5.2mm;display:flex;align-items:center;justify-content:space-between;color:#111;font-size:8pt;line-height:1;pointer-events:none}
+.rvx-live-page .rvx-running-head.bottom{top:auto;bottom:7mm;justify-content:center;font-size:10pt}
+.rvx-live-page .rvx-running-head.hidden{display:none}
+body.paper-dark .rvx-live-page .rvx-running-head{color:#ddd}
+/* The old generic page-number pseudo-element is replaced by class-aware running matter. */
+.rvx-live-page::after{content:none!important}
+.rvx-live-block .revtex-frontmatter{margin:0 auto .68em;line-height:1.2}
+.rvx-live-block .revtex-title{max-width:100%;margin:.08em auto .48em;font-size:1.42em;line-height:1.12;letter-spacing:.006em}
+.rvx-live-block .revtex-author-groups{margin:.05em auto .18em;line-height:1.22}
+.rvx-live-block .revtex-author-group{margin:.16em auto .34em}
+.rvx-live-block .revtex-author-name{font-size:1em}
+.rvx-live-block .revtex-affiliation{font-size:.91em;font-style:italic;line-height:1.2}
+.rvx-live-page>.revtex-author-notes{position:absolute;left:var(--rvx-pad-left);bottom:8mm;max-width:44%;padding-top:2.2mm;border-top:.45pt solid currentColor;text-align:left;font-size:7.6pt;line-height:1.15}
+.rvx-live-page>.revtex-author-notes .revtex-author-note{margin:.08em 0}
+.rvx-live-block .revtex-date{margin:.34em 0 .08em;font-size:.92em}
+.rvx-live-block .revtex-abstract{max-width:100%;margin:.38em auto .55em;font-size:inherit;line-height:inherit;text-align:justify}
+.rvx-live-block .revtex-abstract-title:empty{display:none!important}
+.rvx-live-block .revtex-abstract-title{display:block;margin:0 0 .25em;text-align:left;font-weight:700}
+body.rvx-society-aps.rvx-mode-preprint .rvx-live-block .revtex-abstract-title{display:block!important;margin:0 0 .5pc;text-align:center;font-size:1.15em;font-weight:400}
+body.rvx-society-sor .rvx-live-block .revtex-abstract-title{display:block!important;margin:0 0 .25em;text-align:center;font-size:1.15em;font-weight:700}
+.rvx-live-block .revtex-abstract-meta{margin:.28em 0 0;text-align:left;font-size:.92em;line-height:1.22}
+.rvx-live-block .revtex-abstract-meta b{font-weight:400}
+.rvx-live-block .revtex-wide{margin:.45em 0;padding:.42em 0;border-top:.45pt solid currentColor;border-bottom:.45pt solid currentColor}
+/* Official ruledtabular appearance: horizontal rules only, no UI-gray cells. */
+.rvx-live-block .rvx-table-group{margin:.55em auto .65em}
+.rvx-live-block .rvx-table-group .revtex-table-caption,.rvx-live-block .rvx-table-group .revtex-table-caption-wrap{margin:0 0 .35em;font-size:.82em;line-height:1.22;text-align:left}
+.rvx-live-block .rvx-table-group .revtex-table-caption-wrap p{margin:0}
+body.rvx-society-sor .rvx-blank-unit{display:none!important;margin:0!important;height:0!important}
+.rvx-live-block .rvx-table-group .revtex-table-caption-wrap strong{text-transform:uppercase}
+.rvx-live-block table.md-table{width:100%;margin:0 auto;border-collapse:collapse;border-top:.7pt solid currentColor;border-bottom:.7pt solid currentColor;background:transparent!important;font-size:.80em;line-height:1.18}
+.rvx-live-block table.md-table thead{border-bottom:.45pt solid currentColor}
+.rvx-live-block table.md-table th,.rvx-live-block table.md-table td{padding:.22em .38em;border:0!important;background:transparent!important;box-shadow:none!important}
+/* Society-specific headings. */
+body.rvx-journal-prl .rvx-live-block h1::before,body.rvx-journal-prl .rvx-live-block h2::before,body.rvx-journal-prl .rvx-live-block h3::before{content:none!important}
+body.rvx-journal-prl .rvx-live-block h1{font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.02em}
+body.rvx-journal-prl .rvx-live-block h2{font-weight:600;font-style:normal;text-align:center}
+body.rvx-society-aip .rvx-live-block h1,body.rvx-society-aip .rvx-live-block h2,body.rvx-society-aip .rvx-live-block h3,
+body.rvx-society-aapm .rvx-live-block h1,body.rvx-society-aapm .rvx-live-block h2,body.rvx-society-aapm .rvx-live-block h3,
+body.rvx-society-sor .rvx-live-block h1,body.rvx-society-sor .rvx-live-block h2,body.rvx-society-sor .rvx-live-block h3{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-style:normal;text-align:left;letter-spacing:.01em}
+body.rvx-society-aip .rvx-live-block h1,body.rvx-society-aapm .rvx-live-block h1,body.rvx-society-sor .rvx-live-block h1{text-transform:uppercase}
+body.rvx-society-aip .rvx-live-block .revtex-title,body.rvx-society-aapm .rvx-live-block .revtex-title{font-family:Arial,Helvetica,sans-serif;text-align:left}
+body.rvx-society-sor .rvx-live-block .revtex-title{font-family:Arial,Helvetica,sans-serif;text-align:center}
+body.rvx-society-aip .rvx-live-block .revtex-frontmatter,body.rvx-society-aapm .rvx-live-block .revtex-frontmatter{text-align:left}
+body.rvx-society-sor .rvx-live-block .revtex-frontmatter{text-align:center}
+.rvx-live-columns.rvx-segment{display:grid;grid-template-columns:repeat(var(--rvx-cols),minmax(0,1fr));gap:var(--rvx-column-gap)}
+.rvx-live-wide-break{margin:.22em 0 .28em}
+/* Display equations are automatically numbered by REVTeX. */
+.rvx-live-block .md-math-block:not(:has(.katex .tag)){position:relative;counter-increment:rvxeq;padding-right:3.3em}
+.rvx-live-block .md-math-block:not(:has(.katex .tag))::after{content:"(" counter(rvxeq) ")";position:absolute;right:.1em;top:50%;transform:translateY(-50%);font-family:var(--revtex-font);font-size:.92em;font-style:normal}
+/* Preprint title material follows the society-specific title-page rules. */
+.rvx-live-page.rvx-front-page .rvx-live-columns{visibility:hidden}
+@media print{.rvx-live-page{overflow:hidden!important;box-sizing:border-box!important}}

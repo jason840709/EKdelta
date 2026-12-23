@@ -1,35 +1,27 @@
-# Third-party notices
+# 第三方元件
 
-EKdelta 1.2.5 的第一方程式碼與文件採 MIT License；下列第三方元件維持各自授權。
+EKdelta 的第一方程式碼與文件採 MIT License。下列第三方元件維持各自的授權，全文在 `licenses/`。
 
-## KaTeX 0.16.11
+| 元件 | 用途 | 授權 |
+|---|---|---|
+| KaTeX 0.16.11 | 數學公式顯示 | MIT，[全文](licenses/KaTeX/LICENSE) |
+| MathLive 0.110.0 | 視覺公式輸入 | MIT，[全文](licenses/MathLive/LICENSE)、[來源](licenses/MathLive/SOURCE_NOTICE.md) |
+| PDF.js 5.6.205 | 國際論文右半邊的 PDF 顯示 | Apache-2.0，[全文](licenses/pdfjs/LICENSE) |
+| TeX Gyre Pagella | 論文英文字型 | GUST Font License，[全文](licenses/fonts/GUST-FONT-LICENSE.txt) |
+| Euler Math | 論文章節數字 | SIL OFL 1.1，[全文](licenses/fonts/OFL-1.1.txt)、[來源](licenses/fonts/EULER_SOURCE_NOTICE.md) |
+| REVTeX 4.2f | 國際論文輸出 | LPPL 1.3c 以後，[上游說明](licenses/REVTeX/README-REVTEX-4.2f.txt)；全文見 <https://www.latex-project.org/lppl/> |
+| Electron、electron-builder | 桌面外殼與打包 | MIT 與各自相依套件的授權；版本記在 `desktop/package-lock.json` |
 
-用於 Markdown / 論文畫面的 TeX 數學渲染。MIT。授權副本：`third_party/KaTeX-LICENSE.txt`。
+MathLive 與 PDF.js 的檔案指紋記在 `src/vendor-hashes.json`。PDF.js 原樣內嵌，來源是 npm 套件 `pdfjs-dist@5.6.205`。
 
-## PDF.js 5.6.205
+## EKdelta Book（改自 TeX Gyre Pagella 2.004）
 
-國際論文模式右側用來繪製 TeX 編譯出的 PDF（1.2.4 起）。Mozilla，Apache-2.0。原樣內嵌 `pdf.min.mjs` 與 `pdf.worker.min.mjs`（legacy build），檔案雜湊記錄在 `source/src/vendor-hashes.json`。授權全文：`third_party/PDFjs-LICENSE.txt`。來源：<https://github.com/mozilla/pdf.js>。
+`src/assets/fonts/EKdelta-Book*.woff2` 是由 TeX Gyre Pagella 改製的四個字型，適用同一份 GUST Font License。改動：外框轉成 TrueType；行的上下緣、字距與部分符號的寬度調整成和 macOS 的 Palatino 相同；重做小型大寫與下標數字；移除 ff 類連字。不含 Palatino 的任何字形。改製步驟見 `tools/fonts/build_latin.py`，未改動的原版可從 <https://www.gust.org.pl/projects/e-foundry/tex-gyre/pagella> 取得。
 
-## MathLive 0.110.0
+## 不隨軟體散布的元件
 
-用於視覺公式輸入。MIT。來源與授權紀錄位於 `third_party/MathLive-LICENSE.txt` 與 `third_party/source-notices/MathLive/`。
-
-## TeX Gyre / Euler / fonts
-
-論文與數學畫面使用的字型素材保留原 GUST / OFL 等授權；紀錄位於 `third_party/source-notices/fonts/`。
-
-## REVTeX 4.2f
-
-EKdelta 的國際期刊流程使用官方 REVTeX 4.2 結構。相關上游 README / LPPL provenance 保留於 `third_party/source-notices/REVTeX/`。
-
-## Electron
-
-`desktop/` 使用 Electron 33.4.11 與 electron-builder 25.0.0 作為建置與桌面包裝工具。Electron 及 npm 相依套件維持其各自 license；固定版本與 integrity 由 `desktop/package-lock.json` 記錄。
-
-## BusyTeX / TeXlyre BusyTeX
-
-REVTeX 真實 PDF 編譯所需的 Engine Pack **不隨 EKdelta repository 或安裝包重新散布**。EKdelta 1.2.3 鎖定外部 TeXlyre BusyTeX Assets v1.2.3，使用者依 [`docs/REVTeX-ENGINE.md`](docs/REVTeX-ENGINE.md) 從上游 GitHub Release 取得。BusyTeX / TeXlyre BusyTeX 的授權由上游專案決定，使用者應依其 release / repository 的授權條款使用。
+REVTeX 真實編譯用的 TeXlyre BusyTeX 引擎包不在這個 repository 或安裝檔裡，使用者依 [docs/REVTeX-ENGINE.zh-TW.md](docs/REVTeX-ENGINE.zh-TW.md) 從上游取得，授權由上游決定。
 
 ## 臺灣論文模板與機構欄位
 
-內建學校、系所、封面標誌與格式是可編輯範例，不代表所有學校都保證接受。正式提交前仍應對照目標學校當期規範。
+內建的學校、系所、封面標誌與格式是可以修改的範例，標誌的權利屬於該校。正式提交前請對照學校當年度的規範。

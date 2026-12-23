@@ -1,0 +1,20 @@
+/* 瀏覽器的 ::selection、::highlight 不會往下繼承時才啟用（src/ui/theme.ts 的 ensureHighlightInheritance）：每個元素各套一份。
+   內容要和 01-app.css 裡寫在 html 與 #src-highlight 上的那幾條一致。 */
+::selection{background:var(--sel)}
+::highlight(ty-find-all){background-color:var(--find-hl,rgba(255,193,7,.38))}
+::highlight(ty-find-cur){background-color:var(--find-hl-cur,rgba(255,111,0,.55))}
+#src-highlight ::highlight(src-front){color:var(--quote-text)}
+#src-highlight ::highlight(src-quote){color:var(--quote-text)}
+#src-highlight ::highlight(src-marker){color:color-mix(in srgb,var(--quote-text) 76%,transparent)}
+#src-highlight ::highlight(src-list),#src-highlight ::highlight(src-task){color:var(--accent)}
+#src-highlight ::highlight(src-heading){color:var(--text-strong)}
+#src-highlight ::highlight(src-strong),#src-highlight ::highlight(src-em){color:var(--text-strong)}
+#src-highlight ::highlight(src-strike){color:var(--quote-text);text-decoration:line-through}
+#src-highlight ::highlight(src-code),#src-highlight ::highlight(src-fence){color:var(--accent);background-color:var(--bg-code)}
+#src-highlight ::highlight(src-link){color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#src-highlight ::highlight(src-url){color:var(--quote-text)}
+#src-highlight ::highlight(src-image){color:var(--accent)}
+#src-highlight ::highlight(src-html){color:var(--quote-text)}
+#src-highlight ::highlight(src-comment){color:color-mix(in srgb,var(--quote-text) 82%,transparent)}
+#src-highlight ::highlight(src-math){color:var(--accent)}
+#src-highlight ::highlight(src-table){color:var(--accent)}

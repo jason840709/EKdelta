@@ -2,14 +2,14 @@
  * main.js — EKdelta 桌面殼主行程（1.2.6 以前名為 Ekdeta，更早為 Typora HTML）
  *
  * 這支要做的事只有四件，任何一件失敗都不能讓 app 開不起來：
- *   1. 用 ekdeta:// 供應目前選定的 HTML 與引擎目錄
+ *   1. 用 ekdeta:// 供應 App 內附的畫面程式與引擎目錄
  *   2. 注入 bridge，反射 HTML 的選單成原生選單
  *   3. 隱藏 HTML 的假選單列與假紅黃綠燈，讓真的視窗鈕疊在原位
- *   4. 提供「匯入新版 HTML」「安裝引擎」等維護指令
+ *   4. 關窗前等文件存好；提供「安裝引擎」等維護指令
  * ========================================================================== */
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog, shell, nativeTheme } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, nativeTheme, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -25,7 +25,7 @@ const DEV = process.argv.includes('--dev');
    `electron .` 讀 package.json 的 productName；直接指定一個 .js 檔啟動時
    會退回內建的 "Electron"；打包後又是另一種。實測（xvfb + npx electron probe.js）
    拿到的是 "Electron"，與 `npm start` 不同 —— 那代表同一台機器上
-   使用者的 HTML 版本庫與 232MB 引擎會散在兩個目錄裡，看起來像「檔案不見了」。
+   使用者的文件與 232MB 引擎會散在兩個目錄裡，看起來像「檔案不見了」。
    在這裡設一次，所有啟動方式共用同一個資料夾。 */
 /* 1.2.8（M39）：App 名稱改為「EKdelta Desktop」；使用者資料夾仍由 profile.js 決定，不受 App 名稱影響。 */
 app.setName('EKdelta Desktop');
@@ -39,6 +39,12 @@ app.setPath('userData', profile.dir);
 proto.setScheme(profile.scheme);
 
 let win = null;
+const builtInJournal = process.platform === 'linux' && process.arch === 'x64';
+const journalRoot = path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', 'resources'),
+  'journal', 'linux-x64');
+const cancelJournal = builtInJournal ? require('./journal').install(
+  ipcMain, journalRoot, () => win && !win.isDestroyed() && win.webContents, proto.indexUrl()
+) : () => {};
 let cfg = null;
 let lastModel = null;
 let lang = 'zh';
@@ -70,7 +76,8 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
+      preload: builtInJournal ? path.join(__dirname, 'journal-preload.js') : undefined,
       /* 產品自己會用 Worker + WASM + IndexedDB，這些在 ekdeta:// (secure) 下都正常 */
       spellcheck: false,
       backgroundThrottling: false
@@ -93,7 +100,13 @@ function createWindow() {
   }
 
   win = new BrowserWindow(opts);
-  win.once('ready-to-show', () => win.show());
+  win.webContents.on('did-start-navigation', (_event, _url, sameDocument, mainFrame) => {
+    if (mainFrame && !sameDocument) cancelJournal();
+  });
+  win.webContents.on('render-process-gone', cancelJournal);
+  win.on('closed', cancelJournal);
+  if (!process.env.EKDELTA_HIDDEN) win.once('ready-to-show', () => win.show()); // 自動測試不跳出視窗
+  guardClose(win);
 
   /* 外部連結一律丟給系統瀏覽器，不在 app 內開新視窗 */
   if (cfg.openLinksExternally !== false) {
@@ -108,11 +121,47 @@ function createWindow() {
 
   win.webContents.on('did-finish-load', onPageReady);
   win.webContents.on('render-process-gone', (_e, d) => {
-    dialog.showErrorBox('頁面當掉了', '原因：' + (d && d.reason) + '\n\n可以用「桌面殼 → HTML 版本」切回上一個版本。');
+    if (quitting || (d && d.reason === 'clean-exit')) return; // 正在結束，不是當掉；跳視窗會反過來擋住結束
+    dialog.showErrorBox('頁面當掉了', '原因：' + (d && d.reason) + '\n\n文件在每次停筆後都會自動存檔。按「桌面殼 → 重新載入頁面」可以繼續。');
   });
 
   win.loadURL(proto.indexUrl());
 }
+
+/* ============================ 關窗 ============================ */
+/* 先請畫面把還沒存的內容存好，確認寫入才關。存不了就讓使用者決定，不默默丟掉，
+   也不會關不掉。頁面的 beforeunload 在 Electron 只會擋住關窗、不會出現詢問，所以要自己問。 */
+const FLUSH_TIMEOUT = 8000;
+function guardClose(w) {
+  let state = 'open';
+  w.on('close', (event) => {
+    if (state === 'ready' || w.webContents.isDestroyed() || w.webContents.isCrashed()) return;
+    event.preventDefault();
+    if (state === 'saving') return;
+    state = 'saving';
+    const timeout = new Promise((done) => setTimeout(done, FLUSH_TIMEOUT, { saved: false }));
+    const flush = w.webContents.executeJavaScript('window.__EKDETA_SHELL__ ? __EKDETA_SHELL__.flush() : { saved: true }', true)
+      .catch(() => ({ saved: false }));
+    Promise.race([flush, timeout]).then(async ({ saved }) => {
+      if (w.isDestroyed()) return;
+      if (!saved) {
+        const zh = lang !== 'en';
+        const { response } = await dialog.showMessageBox(w, {
+          type: 'warning', defaultId: 0, cancelId: 0,
+          message: zh ? '還有內容沒有存好' : 'Some changes are not saved',
+          detail: zh ? '關閉視窗會失去這些修改。可以先回去匯出備份（檔案 → 匯出備份）。' : 'Closing now discards them. You can go back and export a backup first.',
+          buttons: zh ? ['回去處理', '仍要關閉'] : ['Go Back', 'Close Anyway']
+        });
+        if (response === 0) { state = 'open'; quitting = false; return; }
+      }
+      state = 'ready';
+      if (quitting) app.quit(); else w.close();
+    });
+  });
+  w.webContents.on('will-prevent-unload', (event) => { if (state === 'ready') event.preventDefault(); });
+}
+let quitting = false;
+app.on('before-quit', () => { quitting = true; });
 
 /* ============================ 頁面就緒後的整併 ============================ */
 async function onPageReady() {
@@ -156,7 +205,7 @@ async function onPageReady() {
   /* 5. 登記 Electron Engine URL（1.1.7 lazy lifecycle）。
      普通 Markdown 不讀取 199MB data、不建立 Worker；真正進 REVTeX 時才初始化。
      沒裝就安靜略過，不擋一般 Markdown 使用。 */
-  if (cfg.engine && cfg.engine.autoLoad !== false) {
+  if (!builtInJournal && cfg.engine && cfg.engine.autoLoad !== false) {
     const st = store.engineStatus();
     if (st.installed) autoLoadEngine(true);
     else log('引擎未安裝，略過自動載入');
@@ -167,7 +216,7 @@ async function onPageReady() {
   /* 6. 第一次使用：用原生對話框做最小導引。
      安裝程式只負責把 App 放進 /Applications；Engine Pack 是可選的大檔，
      留到第一次開啟時才問，沒有引擎也能先寫 Markdown / 使用 MathLive。 */
-  setTimeout(() => { showOnboarding(false); }, 450);
+  if (!builtInJournal) setTimeout(() => { showOnboarding(false); }, 450);
 }
 
 /* ============================ 選單 ============================ */
@@ -199,6 +248,7 @@ function scheduleRebuild(delay) {
 function ctx() {
   return {
     lang,
+    journalRoot: builtInJournal ? journalRoot : null,
     nativeEditRoles: cfg.nativeEditRoles || ['cut', 'copy', 'paste'],
     invoke: async (mi, ii, label) => {
       if (!win || win.isDestroyed()) return;
@@ -217,9 +267,6 @@ function ctx() {
     rebuild: () => rebuildMenu(),
     reload: () => { if (win) win.webContents.reload(); },
     devtools: () => { if (win) win.webContents.toggleDevTools(); },
-    importHtml: () => cmdImportHtml(),
-    switchVersion: (file) => cmdSwitchVersion(file),
-    deleteVersion: () => cmdDeleteVersion(),
     installEngine: () => cmdInstallEngine(),
     removeEngine: () => cmdRemoveEngine(),
     engineStatus: () => cmdEngineStatus(),
@@ -227,56 +274,6 @@ function ctx() {
     onboarding: () => showOnboarding(true),
     about: () => cmdAbout()
   };
-}
-
-async function cmdImportHtml() {
-  const r = await dialog.showOpenDialog(win, {
-    title: '選擇新版的 EKdelta 產物',
-    filters: [{ name: 'HTML', extensions: ['html', 'htm'] }],
-    properties: ['openFile']
-  });
-  if (r.canceled || !r.filePaths.length) return;
-
-  let res;
-  try { res = store.importHtml(r.filePaths[0]); }
-  catch (e) { dialog.showErrorBox('匯入失敗', String(e && e.message || e)); return; }
-
-  if (res.problems.length) {
-    const ok = await dialog.showMessageBox(win, {
-      type: 'warning',
-      message: '這份 HTML 有可疑之處，仍要使用嗎？',
-      detail: res.problems.map(p => '· ' + p).join('\n') +
-        '\n\n（舊版本不會被刪除，隨時可以從「HTML 版本」切回去。）',
-      buttons: ['仍然使用', '只匯入不切換', '取消'],
-      defaultId: 1, cancelId: 2
-    });
-    if (ok.response === 2) { store.removeVersion(res.file); return; }
-    if (ok.response === 1) { scheduleRebuild(0); return; }
-  }
-  store.setCurrentName(res.file);
-  win.webContents.reload();
-}
-
-function cmdSwitchVersion(file) {
-  if (file === store.getCurrentName()) return;
-  store.setCurrentName(file);
-  win.webContents.reload();
-}
-
-async function cmdDeleteVersion() {
-  const list = store.listVersions();
-  if (list.length <= 1) { dialog.showMessageBox(win, { message: '只剩一個版本，不能刪除。' }); return; }
-  const labels = list.map(v => v.label + (v.current ? '（使用中）' : ''));
-  const r = await dialog.showMessageBox(win, {
-    type: 'question', message: '要刪除哪一個版本？',
-    detail: '刪除後無法復原（但你本機的原始 HTML 檔還在）。',
-    buttons: [...labels, '取消'], cancelId: labels.length
-  });
-  if (r.response >= labels.length) return;
-  const target = list[r.response];
-  store.removeVersion(target.file);
-  if (target.current) win.webContents.reload();
-  else scheduleRebuild(0);
 }
 
 async function cmdInstallEngine() {
@@ -323,6 +320,14 @@ async function cmdRemoveEngine() {
 }
 
 async function cmdEngineStatus() {
+  if (builtInJournal) {
+    const found = fs.existsSync(path.join(journalRoot, 'tex', 'revtex4-2.cls'));
+    return dialog.showMessageBox(win, {
+      type: found ? 'info' : 'warning', message: 'Tectonic / REVTeX 4.2',
+      detail: found ? '國際論文使用內附引擎。編譯時會檢查套件及隔離環境。'
+                    : '未找到內附 revtex4-2.cls，請修復離線排版資源。'
+    });
+  }
   const st = store.engineStatus();
   let page = { ok: false };
   try { page = await win.webContents.executeJavaScript('__EKDETA_SHELL__.engineState()', true); } catch (e) {}
@@ -339,6 +344,7 @@ async function cmdEngineStatus() {
 }
 
 async function autoLoadEngine(quiet) {
+  if (builtInJournal) return quiet ? undefined : cmdEngineStatus();
   if (!win || win.isDestroyed()) return;
   const base = (cfg.engine && cfg.engine.base) || './engine/';
   try {
@@ -360,6 +366,7 @@ async function autoLoadEngine(quiet) {
 }
 
 async function showOnboarding(force) {
+  if (builtInJournal) return cmdEngineStatus();
   if (!win || win.isDestroyed()) return;
   if (!force && onboardingShownThisSession) return;
   const state = store.onboardingState();
@@ -369,17 +376,14 @@ async function showOnboarding(force) {
   const zh = lang !== 'en';
   const T = (a, b) => (zh ? a : b);
   const eng = store.engineStatus();
-  const htmlName = store.getCurrentName() || T('目前 HTML', 'current HTML');
 
   if (eng.installed) {
     const done = await dialog.showMessageBox(win, {
       type: 'info',
       message: T('歡迎使用 EKdelta Desktop', 'Welcome to EKdelta Desktop'),
       detail: T(
-        '程式已可使用，LaTeX 引擎也已安裝。\n\n目前版本：' + htmlName +
-        '\n\n之後要更新程式內容，不必重新安裝 App：從「桌面殼 → HTML 版本 → 匯入新版 HTML…」即可。',
-        'The app is ready and the LaTeX engine is installed.\n\nCurrent version: ' + htmlName +
-        '\n\nFuture HTML updates do not require reinstalling the app; use Shell → HTML Versions → Import New HTML….'
+        '程式已可使用，LaTeX 引擎也已安裝。\n\n目前版本：' + SHELL_VERSION,
+        'The app is ready and the LaTeX engine is installed.\n\nCurrent version: ' + SHELL_VERSION
       ),
       buttons: [T('開始使用', 'Start Using')],
       checkboxLabel: T('之後不再自動顯示這個導引', 'Do not show this guide automatically again'),
@@ -395,10 +399,10 @@ async function showOnboarding(force) {
     detail: T(
       '一般 Markdown、表格、MathLive 公式可以直接使用，不需要先裝任何東西。\n\n' +
       '只有在要編譯 REVTeX / LaTeX PDF 時才需要 Engine Pack。你現在可以安裝，也可以先開始寫作。\n\n' +
-      '目前版本：' + htmlName,
+      '目前版本：' + SHELL_VERSION,
       'Markdown, tables and MathLive formulas work immediately.\n\n' +
       'The Engine Pack is only required for compiling REVTeX / LaTeX PDFs. You can install it now or start writing first.\n\n' +
-      'Current version: ' + htmlName
+      'Current version: ' + SHELL_VERSION
     ),
     buttons: [
       T('安裝 LaTeX 引擎…', 'Install LaTeX Engine…'),
@@ -440,12 +444,10 @@ function cmdAbout() {
     detail: [
       'Electron ' + process.versions.electron + '　Chromium ' + process.versions.chrome,
       '',
-      '目前 HTML：' + (store.getCurrentName() || '（無）'),
-      'HTML 版本庫：' + store.htmlDir(),
-      '引擎：' + (st.installed ? '已安裝' : '未安裝') + '　' + store.engineDir(),
+      builtInJournal ? '國際論文：Tectonic / REVTeX 4.2' : '引擎：' + (st.installed ? '已安裝' : '未安裝') + '　' + store.engineDir(),
       '選單整併來源：' + (lastModel && lastModel.source || '—'),
       '',
-      '這個殼不修改 HTML，只做外圍整併。換一份新的 HTML 用「桌面殼 → HTML 版本 → 匯入新版 HTML…」。'
+      '文件和設定存在上面的資料夾；更新 App 不會動到它們。'
     ].join('\n')
   });
 }
@@ -454,10 +456,7 @@ function cmdAbout() {
 app.whenReady().then(() => {
   cfg = store.loadConfig();
   store.ensureDirs();
-  const seeded = store.seedDefaultHtml();
-  if (seeded) log('已植入出廠 HTML：' + seeded);
-
-  proto.install(log);
+  proto.install();
   nativeTheme.themeSource = 'system';
   createWindow();
 

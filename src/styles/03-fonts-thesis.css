@@ -1,0 +1,22 @@
+/* CP131.5: English-only portable TeX typography with a 237,504-byte thesis-safe WOFF2 payload.
+   Each Pagella face keeps every public non-control/non-private-use Unicode cmap character offered
+   by the supplied source (670 codepoints), all source GSUB/GPOS features, and original CFF hinting.
+   OpenType closure keeps the private implementation glyphs required by true small caps, fractions,
+   numeral styles, ligatures and stylistic alternates. Euler remains a chapter-number-only subset.
+   Local families stay first; the embedded family is a complete fallback for the source font's normal
+   public writing repertoire rather than a sample-text subset. Raw OTF/standalone WOFF2 are not stored. */
+@font-face{font-family:"TW_THESIS Pagella Local";font-style:normal;font-weight:400;font-display:block;src:local("TeXGyrePagella-Regular"),local("TeX Gyre Pagella")}
+@font-face{font-family:"TW_THESIS Pagella Local";font-style:italic;font-weight:400;font-display:block;src:local("TeXGyrePagella-Italic"),local("TeX Gyre Pagella Italic")}
+@font-face{font-family:"TW_THESIS Pagella Local";font-style:normal;font-weight:700;font-display:block;src:local("TeXGyrePagella-Bold"),local("TeX Gyre Pagella Bold")}
+@font-face{font-family:"TW_THESIS Pagella Local";font-style:italic;font-weight:700;font-display:block;src:local("TeXGyrePagella-BoldItalic"),local("TeX Gyre Pagella Bold Italic")}
+@font-face{font-family:"TW_THESIS Pagella Embedded";font-style:normal;font-weight:400;font-display:block;src:url(asset:fonts/TW-THESIS-Pagella-Embedded.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"TW_THESIS Pagella Embedded";font-style:italic;font-weight:400;font-display:block;src:url(asset:fonts/TW-THESIS-Pagella-Embedded-italic.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"TW_THESIS Pagella Embedded";font-style:normal;font-weight:700;font-display:block;src:url(asset:fonts/TW-THESIS-Pagella-Embedded-700.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"TW_THESIS Pagella Embedded";font-style:italic;font-weight:700;font-display:block;src:url(asset:fonts/TW-THESIS-Pagella-Embedded-700-italic.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"TW_THESIS Euler Local";font-style:normal;font-weight:400;font-display:block;src:local("Euler-Math"),local("Euler Math")}
+@font-face{font-family:"TW_THESIS Euler Embedded";font-style:normal;font-weight:400;font-display:block;src:url(asset:fonts/TW-THESIS-Euler-Embedded.woff2|font/woff2) format("woff2")}
+/* 中文論文的英文字型，說明見 layout/thesis-fonts.ts */
+@font-face{font-family:"EKdelta Book";font-style:normal;font-weight:400;font-display:block;src:url(asset:fonts/EKdelta-Book.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"EKdelta Book";font-style:italic;font-weight:400;font-display:block;src:url(asset:fonts/EKdelta-Book-italic.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"EKdelta Book";font-style:normal;font-weight:700;font-display:block;src:url(asset:fonts/EKdelta-Book-700.woff2|font/woff2) format("woff2")}
+@font-face{font-family:"EKdelta Book";font-style:italic;font-weight:700;font-display:block;src:url(asset:fonts/EKdelta-Book-700-italic.woff2|font/woff2) format("woff2")}

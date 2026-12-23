@@ -8,7 +8,7 @@
  * 只有兩類項目是殼自己加的：
  *   1. 原生編輯角色（cut/copy/paste）——Electron 在 macOS 上非有不可，否則
  *      系統剪貼簿快捷鍵完全失效，而 HTML 的「編輯」選單裡沒有這三項。
- *   2. 「桌面殼」選單——匯入 HTML、切換版本、安裝引擎這些殼專屬功能。
+ *   2. 「桌面殼」選單——安裝引擎、開啟資料夾這些殼專屬功能。
  * ========================================================================== */
 'use strict';
 
@@ -72,17 +72,9 @@ function itemsToTemplate(menuIndex, items, invoke) {
 
 /* ---------- 殼自己的選單 ---------- */
 function shellMenu(ctx) {
-  const versions = store.listVersions();
   const eng = store.engineStatus();
   const zh = ctx.lang !== 'en';
   const T = (a, b) => (zh ? a : b);
-
-  const versionItems = versions.length ? versions.map(v => ({
-    label: v.label + (v.current ? '　（使用中）' : ''),
-    type: 'radio',
-    checked: !!v.current,
-    click: () => ctx.switchVersion(v.file)
-  })) : [{ label: T('（版本庫是空的）', '(no versions yet)'), enabled: false }];
 
   const engLabel = eng.installed
     ? T('引擎已安裝（' + (eng.totalBytes / 1048576).toFixed(0) + ' MB）',
@@ -96,19 +88,12 @@ function shellMenu(ctx) {
       { label: T('初始設定…', 'Initial Setup…'), click: () => ctx.onboarding() },
       { type: 'separator' },
       {
-        label: T('HTML 版本', 'HTML Versions'),
-        submenu: [
-          { label: T('匯入新版 HTML…', 'Import New HTML…'), click: () => ctx.importHtml() },
-          { type: 'separator' },
-          ...versionItems,
-          { type: 'separator' },
-          { label: T('刪除版本…', 'Delete Version…'), click: () => ctx.deleteVersion() },
-          { label: T('開啟 HTML 資料夾', 'Open HTML Folder'), click: () => shell.openPath(store.htmlDir()) }
-        ]
-      },
-      {
         label: T('LaTeX 引擎', 'LaTeX Engine'),
-        submenu: [
+        submenu: ctx.journalRoot ? [
+          { label: 'Tectonic / REVTeX 4.2', enabled: false },
+          { label: T('引擎狀態…', 'Engine Status…'), click: () => ctx.engineStatus() },
+          { label: T('開啟引擎資料夾', 'Open Engine Folder'), click: () => shell.openPath(ctx.journalRoot) }
+        ] : [
           { label: engLabel, enabled: false },
           { type: 'separator' },
           { label: T('安裝 Engine Pack…', 'Install Engine Pack…'), click: () => ctx.installEngine() },

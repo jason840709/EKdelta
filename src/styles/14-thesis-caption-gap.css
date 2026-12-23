@@ -1,0 +1,3 @@
+/* 圖說緊接在圖後面時靠近一點。只在臺灣論文模式啟用（src/ui/theme.ts 切換 media）：
+   這種「相鄰的兩個 .block」選擇器存在時，插入或刪除任何一段都會讓瀏覽器重算每一段的樣式。 */
+body.twthesis-thesis #editor .block:has(> figure.md-fig) + .block:has(> p.twthesis-cap){margin-top:-.55em}

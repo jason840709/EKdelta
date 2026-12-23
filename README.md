@@ -12,7 +12,7 @@
 
 <p align="center">
   A single-file academic writing environment for Markdown, Taiwan thesis workflows, and REVTeX 4.2.<br>
-  <strong>v1.2.8 · Browser + Electron desktop · Jason Chen</strong>
+  <strong>v2.0.1 · Browser + Electron desktop · Jason Chen</strong>
 </p>
 
 <table align="center">
@@ -43,13 +43,17 @@ The goal is not to make Markdown *look* vaguely like a paper. Markdown remains t
 
 ### The normal writing workspace
 
-![EKdelta main editor](docs/screenshots/ekdeta-main.png)
+![EKdelta main editor](docs/screenshots/ekdelta-main.png)
 
 The left side holds files, search, and the document outline. The main area behaves like a Typora-style Markdown editor: you can stay in rendered view most of the time, switch to full source when you want it, and use the toolbar for tables, equations, thesis structure, and journal tools.
 
+### Taiwan thesis: real A4 pages while you write
+
+![EKdelta Taiwan Thesis mode](docs/screenshots/ekdelta-thesis.png)
+
 ### REVTeX: Markdown on the left, the real compiled PDF on the right
 
-![EKdelta REVTeX 4.2 split view with Markdown and a real compiled PDF](docs/screenshots/ekdeta-revtex.png)
+![EKdelta REVTeX 4.2 split view with Markdown and a real compiled PDF](docs/screenshots/ekdelta-revtex.png)
 
 This is the part that matters for journal work. The right side is not an HTML imitation of a paper. Once the TeX Engine Pack is loaded, EKdelta runs the REVTeX / pdfLaTeX workflow and shows the resulting PDF. It recompiles shortly after you stop typing; if the text is mid-edit or a compile fails, the last good PDF stays on screen with a one-line note, and it recovers as soon as the text is valid again. You can inspect two-column layout, equations, references, floats, and line breaks before exporting the submission files.
 
@@ -60,7 +64,7 @@ This is the part that matters for journal work. The right side is not an HTML im
 Download this file from the GitHub Release:
 
 ```text
-EKdelta-1.2.8.html
+EKdelta-2.0.1.html
 ```
 
 Open it in Chrome or Edge. That single file is the full Core, not a demo. You can immediately use Markdown, MathLive, images, tables, and the Taiwan thesis workflow without installing a desktop app.
@@ -69,13 +73,9 @@ For long projects, link a storage folder so your Markdown and images also live i
 
 ### Prefer a normal desktop app?
 
-The repository also includes an Electron shell around the same Core.
+On a Mac with Apple silicon, download `EKdelta-Desktop-2.0.1-mac-arm64.dmg` from the same Release. The app is not signed with an Apple Developer ID, so macOS blocks it the first time; allow it in System Settings → Privacy & Security.
 
-- macOS maintainers can build `.dmg`, `.pkg`, and `.zip` packages.
-- Windows x64 maintainers can build an NSIS installer.
-- Windows users can also use the no-Node portable builder, which downloads a pinned Electron runtime and verifies its official SHA-256 before packaging EKdelta.
-
-See [Desktop builds](docs/DESKTOP.md). The GitHub Release also includes `EKdelta-Electron-Desktop-1.2.8.zip` as a complete desktop build kit. From 1.2.8 the desktop app is named EKdelta Desktop (EKdelta in 1.2.7, Ekdeta before that) and uses the ink-blue icon; it keeps using an existing EKdelta, Ekdeta or Typora HTML data folder, so documents and settings carry over.
+There is no Windows installer for this version yet. On Windows, use the single HTML file. Maintainers can build the desktop app themselves; see [desktop/README.md](desktop/README.md) (in Chinese). It keeps using an existing EKdelta, Ekdeta or Typora HTML data folder, so documents and settings carry over.
 
 ## Taiwan thesis workflow: Markdown to PDF
 
@@ -88,6 +88,8 @@ A typical workflow is straightforward:
 3. Write the body in Markdown.
 4. Use the thesis tools for cover data, contents, citations, and front/back matter.
 5. Export a vector/searchable PDF and review it page by page before submission.
+
+In Chinese theses, line and page breaks no longer depend on the computer or the display scale, and page breaks match between Chrome and Safari. Layout, font size and fonts are stored in the thesis file, so it opens the same way elsewhere. Chinese text uses the Kai font installed on the computer, so the shape of the characters can differ slightly.
 
 EKdelta handles the writing and layout workflow. Your university's current thesis rules remain the final authority, so check the exported PDF against the latest requirements before submitting it.
 
@@ -115,7 +117,7 @@ That lets you keep the speed of Markdown while still leaving with normal LaTeX f
 
 Ordinary Markdown, MathLive, and the Taiwan thesis PDF workflow do **not** require the large TeX Engine Pack.
 
-You only need it when EKdelta must actually compile REVTeX / LaTeX. EKdelta 1.2.8 uses the BusyTeX 1.2.3 / TeX Live 2026 recommended assets and validates five files by size and SHA-256:
+You only need it when EKdelta must actually compile REVTeX / LaTeX. EKdelta 2.0.1 uses the BusyTeX 1.2.3 / TeX Live 2026 recommended assets and validates five files by size and SHA-256:
 
 ```text
 busytex.js
@@ -151,43 +153,33 @@ The product itself can be used as one file:
 EKdelta.html
 ```
 
-The repository also keeps the small amount of source and tooling needed to maintain that file responsibly:
+It is generated from the source in this repository:
 
 ```text
 EKdelta/
-├── EKdelta.html              # ready-to-use single-file Core
-├── source/                  # deterministic Core source + tests
-├── desktop/                 # Electron shell for macOS / Windows
-├── assets/                  # app icon
-├── docs/                    # screenshots and setup guides
-├── third_party/             # third-party notices / source records
-├── README.md                # English
-└── README.zh-TW.md          # Traditional Chinese
+├── EKdelta.html     # ready-to-use single file, generated from the source
+├── src/             # TypeScript source, in seven layers
+├── desktop/         # Electron shell
+├── templates/       # thesis and journal templates
+├── docs/            # manuals, architecture, screenshots
+├── tests/           # automated checks
+└── licenses/        # third-party licences
 ```
 
-The much larger development handoff archive is intentionally not reproduced here. Historical AI conversations, checkpoint evidence, old patches, research material, and intermediate validation artifacts are useful during development, but they are not part of the public product.
+## Building it yourself
 
-## Rebuilding the single-file Core
+Requires Node.js 22.18 or later.
 
 ```bash
-python3 source/build.py --output EKdelta.html
+npm ci
+npm run build      # writes dist/EKdelta.html
+npm run check      # types and layering, a few seconds
 ```
 
-For 1.2.8, the public source has been checked to rebuild the release `EKdelta.html` byte-for-byte.
-
-Core checks:
-
-```bash
-node source/tests/behavior.mjs EKdelta.html
-node source/tests/semantic_checks.cjs source/src/scripts
-node source/tests/ui_content_checks.cjs EKdelta.html
-python3 source/tests/audit_product.py EKdelta.html --name EKdelta --version 1.2.8
-```
-
-See [VALIDATION.md](VALIDATION.md) for the reproducibility notes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the desktop app.
 
 ## Author and license
 
-EKdelta 1.2.8 is developed by **Jason Chen**.
+EKdelta 2.0.1 is developed by **Jason Chen**.
 
 First-party source code and documentation are released under the MIT License. KaTeX, MathLive, PDF.js, REVTeX, Electron, fonts, and the external BusyTeX Engine Pack keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.

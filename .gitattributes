@@ -1,6 +1,3 @@
-# EKdelta.html (Ekdeta.html before 1.2.5) is a deterministic generated single-file product. Some embedded
-# upstream vendor CSS/JS preserves upstream trailing spaces byte-for-byte.
-Ekdeta.html -whitespace
+# 由原始碼產生的單一檔案，保留第三方內容原本的空白
 EKdelta.html -whitespace
-source/src/scripts/*.js -whitespace
-third_party/** -whitespace
+src/vendor/** -whitespace

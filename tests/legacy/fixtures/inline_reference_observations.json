@@ -1,0 +1,24 @@
+{
+  "schema": "ek-inline-reference-observations/1",
+  "sourceFile": "renderer-matrix-reference-1.3.1-probes.json",
+  "sourceSHA256": "2b107bfa517b03d475db0c27e496228767e1ec15e811b377490ea6f8c1d79306",
+  "scope": "Observed reference renderer, not native bridge/physical IME validation",
+  "cases": [
+    {
+      "id": "title",
+      "raw": "[A](https://e/a_(b) \"T (x))\")"
+    },
+    {
+      "id": "nestedLabel",
+      "raw": "[**中😀** and `x`](https://e/a_(b))"
+    },
+    {
+      "id": "empty",
+      "raw": "[A]()"
+    },
+    {
+      "id": "spaceImage",
+      "raw": "![A](photo 2.png \"Title\")"
+    }
+  ]
+}

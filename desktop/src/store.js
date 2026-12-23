@@ -1,22 +1,8 @@
-/* ============================================================================
- * store.js — 使用者資料層
- *
- * 為什麼 HTML 與引擎都放在 userData 而不是 app 內：
- *   1. 引擎 232MB。塞進 app 會讓安裝檔破 250MB，而且**每換一次 HTML 就要重打包**
- *      才能連引擎一起帶走。放 userData 的話引擎只裝一次，之後換幾百次 HTML 都不用碰。
- *   2. app 目錄在 macOS 上是唯讀的（簽章後更是不能寫），使用者匯入的 HTML 沒地方放。
- *
- * 目錄結構：
- *   <userData>/
- *     shell.config.json     ← 從 resources 複製過來，之後使用者自己改
- *     html/
- *       1.1.5.8.html
- *       1.1.5.9.html
- *       current.json        ← { "file": "1.1.5.9.html", "importedAt": "..." }
- *     engine/
- *       busytex.js / busytex.wasm / busytex_pipeline.js /
- *       texlive-recommended.js / texlive-recommended.data
- * ========================================================================== */
+/* store.js — 使用者資料夾裡的東西：外殼設定、LaTeX 引擎、初次導引狀態。
+
+   畫面程式不放這裡，一律用 App 內附的那一份（見 protocol.js）。1.3.2 以前會把 HTML 複製到
+   使用者資料夾，更新 App 後仍可能載入舊畫面。那個 html/ 資料夾保留不動，只是不再讀取。
+   引擎約 236 MB，放在使用者資料夾，更新 App 時不用重裝。 */
 'use strict';
 
 const fs = require('fs');
@@ -34,14 +20,12 @@ const ENGINE_FILES = [
 ];
 
 function userDir() { return app.getPath('userData'); }
-function htmlDir() { return path.join(userDir(), 'html'); }
 function engineDir() { return path.join(userDir(), 'engine'); }
 function configPath() { return path.join(userDir(), 'shell.config.json'); }
 function onboardingPath() { return path.join(userDir(), 'onboarding.json'); }
-function currentPath() { return path.join(htmlDir(), 'current.json'); }
 
 function ensureDirs() {
-  for (const d of [userDir(), htmlDir(), engineDir()]) {
+  for (const d of [userDir(), engineDir()]) {
     try { fs.mkdirSync(d, { recursive: true }); } catch (e) {}
   }
 }
@@ -68,102 +52,6 @@ function loadConfig() {
   cfg.engine = Object.assign({ autoLoad: true, base: './engine/', quiet: true }, cfg.engine);
   if (!Array.isArray(cfg.nativeEditRoles)) cfg.nativeEditRoles = ['cut', 'copy', 'paste'];
   return cfg;
-}
-
-/* ---------- HTML 版本庫 ---------- */
-
-/* 從 HTML 內容抓版本號。單一事實來源是 build.py 的 APP_VERSION，
-   它在產物裡長這樣：const APP_VERSION = '1.1.5.8';  */
-function versionFromHtml(text) {
-  const m = /APP_VERSION\s*=\s*['"]([0-9][0-9A-Za-z.\-]*)['"]/.exec(text);
-  if (m) return m[1];
-  const m2 = /content\s*=\s*['"]([0-9]+\.[0-9][0-9A-Za-z.\-]*)['"]/.exec(text);
-  return m2 ? m2[1] : '';
-}
-
-/* 匯入前健檢：擋掉「選錯檔案」這種最常見的意外，避免 app 載入後一片空白。 */
-function inspectHtml(text) {
-  const problems = [];
-  if (!/<html[\s>]/i.test(text)) problems.push('看起來不是 HTML 檔（找不到 <html>）');
-  if (!/id="menubar"/.test(text)) problems.push('找不到 id="menubar"，這可能不是 EKdelta 的產物');
-  if (!/APP_VERSION/.test(text)) problems.push('找不到 APP_VERSION');
-  if (text.length < 200 * 1024) problems.push('檔案異常地小（' + Math.round(text.length / 1024) + ' KB），可能不是完整產物');
-  return { version: versionFromHtml(text), problems };
-}
-
-function listVersions() {
-  ensureDirs();
-  let names = [];
-  try {
-    names = fs.readdirSync(htmlDir()).filter(n => n.toLowerCase().endsWith('.html'));
-  } catch (e) { names = []; }
-  const cur = getCurrentName();
-  return names.sort().map(n => {
-    let size = 0, mtime = 0;
-    try { const st = fs.statSync(path.join(htmlDir(), n)); size = st.size; mtime = st.mtimeMs; } catch (e) {}
-    return { file: n, label: n.replace(/\.html$/i, ''), size, mtime, current: n === cur };
-  });
-}
-
-function getCurrentName() {
-  try {
-    const j = JSON.parse(fs.readFileSync(currentPath(), 'utf8'));
-    if (j && j.file && fs.existsSync(path.join(htmlDir(), j.file))) return j.file;
-  } catch (e) {}
-  /* current.json 壞掉或指到不存在的檔 → 退回「檔名排序最後一個」，不讓 app 開不起來 */
-  try {
-    const names = fs.readdirSync(htmlDir()).filter(n => n.toLowerCase().endsWith('.html')).sort();
-    if (names.length) return names[names.length - 1];
-  } catch (e) {}
-  return '';
-}
-
-function setCurrentName(file) {
-  ensureDirs();
-  fs.writeFileSync(currentPath(), JSON.stringify({ file, switchedAt: new Date().toISOString() }, null, 2), 'utf8');
-}
-
-function currentHtmlPath() {
-  const n = getCurrentName();
-  return n ? path.join(htmlDir(), n) : '';
-}
-
-/* 首次啟動：把出廠附帶的 HTML 複製進版本庫 */
-function seedDefaultHtml() {
-  ensureDirs();
-  if (listVersions().length) return null;
-  const src = path.join(__dirname, '..', 'resources', 'default', 'app.html');
-  if (!fs.existsSync(src)) return null;
-  let text = '';
-  try { text = fs.readFileSync(src, 'utf8'); } catch (e) { return null; }
-  const v = versionFromHtml(text) || 'default';
-  const dest = path.join(htmlDir(), v + '.html');
-  try { fs.copyFileSync(src, dest); setCurrentName(path.basename(dest)); return path.basename(dest); }
-  catch (e) { return null; }
-}
-
-/* 匯入一份新的 HTML。同版本號已存在時自動加尾碼，不覆蓋舊的（做錯要能退回）。 */
-function importHtml(srcPath) {
-  ensureDirs();
-  const text = fs.readFileSync(srcPath, 'utf8');
-  const info = inspectHtml(text);
-  const base = info.version || path.basename(srcPath).replace(/\.html?$/i, '');
-  let name = base + '.html';
-  let n = 2;
-  while (fs.existsSync(path.join(htmlDir(), name))) { name = base + '(' + n + ').html'; n++; }
-  fs.copyFileSync(srcPath, path.join(htmlDir(), name));
-  return { file: name, version: info.version, problems: info.problems };
-}
-
-function removeVersion(file) {
-  const p = path.join(htmlDir(), file);
-  if (!fs.existsSync(p)) return false;
-  fs.unlinkSync(p);
-  if (getCurrentName() === file) {
-    const rest = listVersions();
-    if (rest.length) setCurrentName(rest[rest.length - 1].file);
-  }
-  return true;
 }
 
 /* ---------- 引擎 ---------- */
@@ -253,7 +141,7 @@ function removeEngine() {
 }
 
 /* ---------- 初次使用導引 ----------
- * 導引狀態放在 userData，而不是綁在某一份 HTML；換 HTML 版本不會重新跳。
+ * 導引狀態放在 userData，更新 App 不會重新跳。
  * 使用者仍可從「桌面殼 → 初始設定…」手動重新開啟。 */
 function onboardingState() {
   ensureDirs();
@@ -282,11 +170,8 @@ function resetOnboarding() {
 
 module.exports = {
   ENGINE_FILES,
-  userDir, htmlDir, engineDir, configPath, onboardingPath, ensureDirs,
+  userDir, engineDir, configPath, onboardingPath, ensureDirs,
   loadConfig, defaultConfigPath,
-  versionFromHtml, inspectHtml,
-  listVersions, getCurrentName, setCurrentName, currentHtmlPath,
-  seedDefaultHtml, importHtml, removeVersion,
   engineStatus, installEngine, removeEngine, findEngineSource,
   onboardingState, markOnboardingDone, resetOnboarding
 };

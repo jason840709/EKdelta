@@ -1,30 +1,14 @@
-# macOS / editor
+# 建置產物：一律由原始碼重建，不進版本庫
+/EKdelta_v*.html
+/desktop/resources/default/app.html
+/desktop/resources/default/inline-scanner.js
+/node_modules/
+/desktop/node_modules/
+/desktop/dist/
+target/
+# 本機暫存
 .DS_Store
-.AppleDouble
-.idea/
-.vscode/
-
-# Python / Node generated
-__pycache__/
-*.pyc
-node_modules/
-
-# Electron generated
-desktop/resources/default/app.html
-desktop/dist/
-desktop/out/
-
-# Generated / temporary
 *.log
-*.tmp
-*.bak
-*.swp
+__pycache__/
 
-# Browser / test profiles
-playwright-report/
-test-results/
-.browser-profile/
-
-# Generated alternate product builds
-source/Ekdeta_v*.html
-source/EKdelta_v*.html
+/dist/

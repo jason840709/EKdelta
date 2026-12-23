@@ -326,8 +326,15 @@
     };
   }
 
+  /* 關窗前呼叫：把目前內容存好，回報是否真的寫入 */
+  function flush() {
+    if (!window.saveNeeded && !document.body.classList.contains('dirty')) return Promise.resolve({ saved: true });
+    return Promise.resolve(window.persist()).then(function () { return { saved: !window.saveNeeded }; });
+  }
+
   window.__EKDETA_SHELL__ = {
     __v: 1,
+    flush: flush,
     snapshot: snapshot,
     run: run,
     applyChrome: applyChrome,

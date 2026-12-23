@@ -1,0 +1,38 @@
+{
+  "schema": "ekdelta.container-payload-fixtures/1",
+  "tables": [
+    { "id": "ragged-one-cell", "raw": "| A | B |\n| --- | --- |\n| x |", "rows": [["A", "B"], ["x", ""]] },
+    { "id": "ragged-empty-cell", "raw": "| A | B |\n| --- | --- |\n| |", "rows": [["A", "B"], ["", ""]] },
+    { "id": "ragged-code-cell", "raw": "| A | B |\n| --- | --- |\n| `a|b` |", "rows": [["A", "B"], ["`a|b`", ""]] },
+    { "id": "ragged-escaped-pipe-cell", "raw": "| A | B |\n| --- | --- |\n| a\\|b |", "rows": [["A", "B"], ["a|b", ""]] },
+    { "id": "ragged-leading-pipe-only", "raw": "| A | B |\n| --- | --- |\n| x", "rows": [["A", "B"], ["x", ""]] },
+    { "id": "ragged-trailing-pipe-only", "raw": "| A | B |\n| --- | --- |\nx |", "rows": [["A", "B"], ["x", ""]] },
+    { "id": "no-outer-pipes", "raw": "A | B\n--- | ---\nx | y", "rows": [["A", "B"], ["x", "y"]] }
+  ],
+  "tableStops": [
+    { "id": "blank", "tail": "\nAfter", "firstAfter": "" },
+    { "id": "plain-paragraph", "tail": "After paragraph", "firstAfter": "After paragraph" },
+    { "id": "heading-with-pipe", "tail": "# After | heading", "firstAfter": "# After | heading" },
+    { "id": "backtick-fence-with-pipe", "tail": "```text | info\nAfter\n```", "firstAfter": "```text | info\nAfter\n```" },
+    { "id": "tilde-fence-with-pipe", "tail": "~~~text | info\nAfter\n~~~", "firstAfter": "~~~text | info\nAfter\n~~~" },
+    { "id": "list-with-pipe", "tail": "- After | item", "firstAfter": "- After | item" },
+    { "id": "quote-with-pipe", "tail": "> After | quote", "firstAfter": "> After | quote" },
+    { "id": "indented-code-with-pipe", "tail": "    After | code", "firstAfter": "    After | code" },
+    { "id": "escaped-pipe-is-not-delimiter", "tail": "After a\\|b", "firstAfter": "After a\\|b" },
+    { "id": "code-pipe-is-not-delimiter", "tail": "After `a|b`", "firstAfter": "After `a|b`" }
+  ],
+  "code": [
+    { "id": "reference-list-eight-spaces", "raw": "- Parent\n\n        - Literal\n\nEnd", "bodies": ["- Literal"], "contentStarts": [8], "basis": "renderer-matrix-reference-focused.json code/inList" },
+    { "id": "list-six-spaces", "raw": "- Parent\n\n      X\n\nEnd", "bodies": ["X"], "contentStarts": [6], "basis": "renderer-matrix-reference-1.3.1-indent-context.json code131/xEnd6" },
+    { "id": "list-eight-spaces", "raw": "- Parent\n\n        X\n\nEnd", "bodies": ["X"], "contentStarts": [8], "basis": "renderer-matrix-reference-1.3.1-indent-context.json code131/xEnd8" },
+    { "id": "list-ten-spaces", "raw": "- Parent\n\n          X\n\nEnd", "bodies": ["X"], "contentStarts": [10], "basis": "renderer-matrix-reference-1.3.1-indent-context.json code131/xEnd10" },
+    { "id": "list-relative-indentation", "raw": "- Parent\n\n        X\n          Y\n\nEnd", "bodies": ["X\n  Y"], "contentStarts": [8, 18], "basis": "renderer-matrix-reference-1.3.1-indent-context.json code131/mixedEnd" },
+    { "id": "list-relative-indent-at-eof", "raw": "- Parent\n\n        X\n          Y", "bodies": ["X\n  Y"], "contentStarts": [8, 18], "basis": "renderer-matrix-reference-1.3.1-indent.json code131/indentMixed" },
+    { "id": "strict-list-keeps-extra-code-indent", "raw": "- Parent\n\n        X\n          Y\n\nEnd", "strict": true, "bodies": ["  X\n    Y"], "contentStarts": [6, 16], "basis": "Product strict policy: remove one code prefix after the list prefix, not the loose Typora margin." },
+    { "id": "top-level-four-spaces", "raw": "    - Literal", "bodies": ["- Literal"] },
+    { "id": "top-level-extra-indent", "raw": "        X\n          Y", "bodies": ["    X\n      Y"], "basis": "Strip only one physical four-space code prefix; payload indentation is literal." },
+    { "id": "deep-list-without-blank", "raw": "- Parent\n      - Child", "bodies": [] },
+    { "id": "two-space-child-list", "raw": "- Parent\n  - Child", "bodies": [] },
+    { "id": "tab-child-list", "raw": "- Parent\n\t- Child", "bodies": [] }
+  ]
+}

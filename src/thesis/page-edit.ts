@@ -137,10 +137,11 @@ export function openPaperEditBase(i, off){
   const el = editor.children[i];
   if (el) el.classList.add('pe-target');
   const o = Math.min(ta.value.length, Math.max(0, off ?? ta.value.length));
+  // 面板顯示前同段可能已被再次點選。延後只補焦點，不重放第一次點擊的位置。
+  ta.setSelectionRange(o, o);
   const focusAt = () => {
     if (peIndex !== i || !paperEditContextValid() || pePanel().classList.contains('pe-hidden')) return;
     try { ta.focus({ preventScroll:true }); } catch(_){ ta.focus(); }
-    ta.setSelectionRange(o, o);
     schedulePaperPageCaret();
   };
   focusAt();

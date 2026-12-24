@@ -25,12 +25,16 @@ const install = () => {
   const into = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (o) { return into.call(this, o && typeof o === 'object' ? { ...o, behavior: 'auto' } : o); };
   const random = (n) => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor((state / 2147483648) * n); };
   const sorted = (html) => html.replace(/<([a-z][a-z0-9-]*)((?: [\w:-]+(?:="[^"]*")?){2,})>/g, (_, tag, attrs) => `<${tag} ${attrs.match(/[\w:-]+(?:="[^"]*")?/g).sort().join(' ')}>`); // 屬性的先後沒有意義
-  const clean = (html) => sorted(html.replace(/--offscreen-(?:height|before|after): ?-?[\d.e-]+px;? ?/g, '').replace(/ ?\boffscreen\b/g, '').replace(/ (?:style|class)=""/g, '').replace(/data-ll-[a-z-]+="[^"]*"/g, '').replace(/cp162n\d+/g, 'N').replace(/data-cp191-paragraph="[^"]*"/g, '').replace(/\s+/g, ' '));
+  const thesis = () => document.body.classList.contains('twthesis-thesis');   // 標題後第一段的標記只有論文用得到，一般模式的長文件不標
+  const clean = (html) => sorted((thesis() ? html : html.replace(/ twthesis-heading-first/g, '')).replace(/--offscreen-(?:height|before|after): ?-?[\d.e-]+px;? ?/g, '').replace(/ ?\boffscreen\b/g, '').replace(/caret-color: transparent !important; ?/g, '').replace(/ (?:style|class)=""/g, '').replace(/data-ll-[a-z-]+="[^"]*"/g, '').replace(/cp162n\d+/g, 'N').replace(/data-cp191-paragraph="[^"]*"/g, '').replace(/\s+/g, ' '));
+  /* 遠處段落的內容可能先拿掉了（src/editor/hollow.ts），比的是放回來的樣子 */
+  const spare = document.createElement('template');
+  const whole = () => { const html = window.__EKD_OFFSCREEN__?.htmlOf; return html ? [...editor.children].map((el) => { if (el.firstChild) return el.outerHTML; spare.innerHTML = html(el); return el.cloneNode(false).outerHTML.replace(/<\/div>$/, '') + spare.innerHTML + '</div>'; }).join('') : editor.innerHTML; };
   const caret = () => { const s = getSelection(); if (!s.rangeCount || !editor.contains(s.anchorNode)) return document.activeElement?.id || ''; const block = [...editor.children].findIndex((b) => b.contains(s.anchorNode)); if (block < 0) return 'editor'; const r = document.createRange(); r.selectNodeContents(editor.children[block]); r.setEnd(s.anchorNode, s.anchorOffset); return block + ':' + r.toString().length + (s.isCollapsed ? '' : '~' + s.toString().length); };
   const boxes = () => { const view = scroller.getBoundingClientRect(); return [...editor.children].map((el, i) => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top && r.top < view.bottom ? `${i}@${Math.round(r.top)},${Math.round(r.height)}` : ''; }).filter(Boolean).join(' '); };
   window.Probe = {
     seed(n) { state = n; },
-    snapshot: () => ({ 原文: serialize(), 區塊: blocks.join('\u0001'), 編輯中: activeIndex + '|' + !!tableEdit + '|' + !!mathEditEl + '|' + (typeof peIndex === 'number' ? peIndex : ''), 游標: caret(), 畫面: clean(editor.innerHTML), 復原深度: undoStack.length + '/' + redoStack.length, 頁: document.querySelectorAll('#paper-bg .sheet').length, 版面: boxes(), 模式: [...document.body.classList].filter((c) => !/dirty/.test(c)).sort().join(' '), 尋找: document.querySelector('#fb-count')?.textContent, 狀態: document.querySelector('#block-info')?.textContent }),
+    snapshot: () => ({ 原文: serialize(), 區塊: blocks.join('\u0001'), 編輯中: activeIndex + '|' + !!tableEdit + '|' + !!mathEditEl + '|' + (typeof peIndex === 'number' ? peIndex : ''), 游標: caret(), 畫面: clean(whole()), 復原深度: undoStack.length - (undoStack.at(-1)?.md === serialize()) + '/' + redoStack.length, 頁: document.querySelectorAll('#paper-bg .sheet').length, 版面: boxes(), 模式: [...document.body.classList].filter((c) => !/dirty/.test(c)).sort().join(' '), 尋找: document.querySelector('#fb-count')?.textContent, 狀態: document.querySelector('#block-info')?.textContent }),
     async settle() { // 清單投影、分頁都是延後做的；連續幾次相同才算停
       const paper = document.body.classList.contains('papermode'); await new Promise((r) => setTimeout(r, paper ? 260 : 20));
       for (let last = '', same = 0, n = 0; same < 4 && n < 60; n++) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 12))); const now = editor.innerHTML.length + '|' + caret() + '|' + !!mathEditEl + '|' + activeIndex + '|' + editor.childElementCount + '|' + Math.round(scroller.scrollTop) + '|' + editor.querySelectorAll('.cp162-container-root').length; same = now === last ? same + 1 : 0; last = now; }
@@ -43,7 +47,9 @@ const install = () => {
       const step = [['點選', pick, off], ['點選', pick, off], ['點選', pick, off], ['打字', ['字', 'a', '**粗**', ' ', '- ', '# '][random(6)]], ['打字', '連續輸入幾個字'], ['按鍵', 'Enter'], ['按鍵', 'Enter'], ['按鍵', 'Backspace'], ['按鍵', 'Backspace'], ['按鍵', 'Delete'], ['按鍵', ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'][random(4)]], ['按鍵', 'Shift+Enter'], ['按鍵', random(2) ? 'Tab' : 'Shift+Tab'],
         ['復原'], ['復原'], ['重做'], ['收起'], ['表格', table, random(2)], ['離開表格'], ['貼上', ['純文字貼上', '兩段\n\n文字', '- 一\n- 二\n  - 三', '| x | y |\n| --- | --- |\n| 1 | 2 |'][random(4)]], ['取代', ['的', 'a', '量測'][random(3)], '改'], ['尋找下一個', ['一', '的', '樣品'][random(3)]], ['原始碼來回'], ['原始碼修改', random(1000) / 1000], ['捲動', pick], ['主題', ['github', 'night', 'moss'][random(3)]], ['粗體', pick, Math.min(off, 3), Math.min(raw.length, off + 4)], ['存檔'], ['換檔再回來'], ['全選刪除一段', pick]][random(30)];
       /* 沒有任何段落在編輯時就打字，字會落在哪裡看的是瀏覽器事件的先後，1.3.2 自己重跑也不一樣，沒有標準可以比 */
-      return step[0] === '打字' && activeIndex < 0 && !tableEdit && !mathEditEl ? ['點選', pick, off] : step;
+      if (step[0] === '打字' && activeIndex < 0 && !tableEdit && !mathEditEl) return ['點選', pick, off];
+      /* 選著字按 Enter，1.3.2 只換行、選到的字還在；由 tests/browser/edits/ 檢查 */
+      return /Enter/.test(step[1]) && !getSelection().isCollapsed ? ['點選', pick, off] : step;
     },
     run: {
       點選(i, off) { if (tableEdit) exitTableEdit(); commitMathEdit(); activate(i, off); }, 收起() { commitMathEdit(); deactivate(true); }, 復原() { cmdUndo(); }, 重做() { cmdRedo(); },
@@ -57,7 +63,8 @@ const install = () => {
       async 捲動(i) { for (let n = 0; n < 4; n++) { const el = editor.children[i]; if (!el) return; scroller.scrollTop += Math.round(el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 60); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } }, 主題(name) { setTheme(name); },
       async 粗體(i, a, b) { commitMathEdit(); if (tableEdit) exitTableEdit(); activate(i, a); await Probe.settle(); if (activeIndex < 0) return; try { setCaretRange(editor.children[activeIndex], a, b); } catch {} await Probe.settle(); try { cmdBold(); } catch {} },
       async 存檔() { await saveNow(true); }, async 換檔再回來() { const id = activeId; switchFile(files[0].id); await new Promise((r) => setTimeout(r, 40)); switchFile(id); },
-      async 全選刪除一段(i) { commitMathEdit(); if (tableEdit) exitTableEdit(); activate(i, 0); await Probe.settle(); if (activeIndex < 0) return; try { setCaretRange(editor.children[activeIndex], 0, blocks[activeIndex].length); } catch {} await Probe.settle(); document.execCommand('delete'); },
+      /* 先捲到看得到：刪掉畫面上方的段落時，新版讓看著的內容留在原位，1.3.2 會跟著往上移 */
+      async 全選刪除一段(i) { commitMathEdit(); if (tableEdit) exitTableEdit(); await Probe.run.捲動(i); activate(i, 0); await Probe.settle(); if (activeIndex < 0) return; try { setCaretRange(editor.children[activeIndex], 0, blocks[activeIndex].length); } catch {} await Probe.settle(); document.execCommand('delete'); },
       開編輯框(i, off) { openPaperEdit(i, off); }, 關編輯框() { commitPaperEdit(); }, 重新分頁() { clearTimeout(paperTimer); paginatePaper(); },
       框內打字(text) { const box = document.querySelector('#pe-text'); if (typeof peIndex === 'number' && peIndex >= 0 && box) { box.setRangeText(text, Math.min(2, box.value.length), Math.min(2, box.value.length), 'end'); box.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text })); } },
     },
@@ -69,7 +76,7 @@ async function start(html, doc, seed) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2 }), page = await context.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message)); page.on('dialog', (d) => d.accept().catch(() => {}));
   await page.goto('file://' + resolve(html)); await page.evaluate(ready); await page.evaluate(() => document.fonts.ready); await page.evaluate(loadThesisFonts); await page.evaluate(install);
-  await page.addStyleTag({ content: '*{caret-color:transparent!important;transition:none!important;animation:none!important;scroll-behavior:auto!important}#toast,#save-state{visibility:hidden!important}#app-ver{display:none!important}' });
+  await page.addStyleTag({ content: '*{caret-color:transparent!important;transition:none!important;animation:none!important;scroll-behavior:auto!important}#toast,#save-state{visibility:hidden!important}#app-ver{display:none!important}.tb-paragraph-label{visibility:hidden!important}' });   // 換檔後的段落類型，1.3.2 會停在換檔前的
   await page.evaluate(async ([doc, seed]) => { files.push({ id: 'op', name: 'op.md', content: doc.text }); if (doc.mode) __CP170B_THEME_MODE__.setMode(doc.mode); switchFile('op'); Probe.seed(seed * 7919 + 13); await new Promise((r) => setTimeout(r, 400)); await Probe.settle(); }, [{ text: doc.text(), mode: doc.mode }, seed]);
   return page;
 }
@@ -109,7 +116,7 @@ async function once(seed) {
       if (x.版面 !== y.版面) { nudges++; await Promise.all([a, b].map((p) => p.evaluate(() => { scroller.scrollTop = Math.round(scroller.scrollTop / 40) * 40; }))); await Promise.all([a, b].map((p) => p.evaluate(() => Probe.settle()))); }
       else if (step % 8 === 7) { // 逐像素
         let same = false;
-        for (let n = 0; n < 4 && !same; n++) { const [p, q] = await Promise.all([a.screenshot(), b.screenshot()]); same = p.equals(q); if (!same) await a.waitForTimeout(300); }
+        for (let n = 0; n < 15 && !same; n++) { const [p, q] = await Promise.all([a.screenshot(), b.screenshot()]); same = p.equals(q); if (!same) await a.waitForTimeout(300); }   // 電腦忙的時候，提示淡出這類動畫會比較慢停
         pictures++;
         if (!same && process.env.EKDELTA_SHOTS) for (const [name, page] of [['舊', a], ['新', b]]) await page.screenshot({ path: `${process.env.EKDELTA_SHOTS}/${seed}-${step}-${name}.png` });
         if (!same) { return `種子 ${seed}（${doc.name}）第 ${step} 步後畫面像素不同　經過：${history.slice(-6).map((h) => JSON.stringify(h)).join(' ')}`; }

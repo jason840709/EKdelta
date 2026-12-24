@@ -10,11 +10,13 @@ import { ilArmUndo } from '../editor/inline-text-edit.ts';
 import { showMathPreview } from '../editor/math-preview.ts';
 import { blockElOf, blockIndexOf } from '../editor/rendered-mapping.ts';
 import { handleImageFiles } from '../images/insert.ts';
-import { splitToBlocks } from '../markdown/block-split.ts';
+import { listStateAt, splitToBlocks } from '../markdown/block-split.ts';
 import { htmlInlineToMd, htmlToMd, htmlUnescape, restorePasteCodeTokens } from '../markdown/paste-html.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { buildTableRaw, sheetTextToModel } from '../markdown/table-syntax.ts';
 import { enterTableEdit, syncTableFromDOM } from '../tables/exact-table.ts';
+import { placeAtCaret } from './image-place.ts';
+import { replaceSelection, selectionInTable } from './selection-edit.ts';
 
 /* ============ CP81:智慧貼上 v2 — HTML 表格 → 表格模型 ============ */
 /* 網頁/郵件/Word 複製的表格(text/html 含 <table>、text/plain 非 TSV/CSV)→ 解析首個
@@ -80,12 +82,14 @@ editor.addEventListener('paste', e => {
   /* 剪貼簿圖片(截圖 / 複製的圖片)→ 存檔並插入連結(CP6) */
   const imgItems = [...((e.clipboardData || {}).items || [])]
     .filter(it => it.kind === 'file' && /^image\//.test(it.type));
-  if (imgItems.length && !mathEditEl){
-    handleImageFiles(imgItems.map(it => it.getAsFile()).filter(Boolean), '貼上的圖片');
+  if (imgItems.length){
+    handleImageFiles(imgItems.map(it => it.getAsFile()).filter(Boolean), '貼上的圖片', placeAtCaret());
     return;
   }
   const text = (e.clipboardData || window.clipboardData).getData('text/plain');
   if (!text) return;
+  if (!mathEditEl && selectionInTable()) return;
+  const emptied = replaceSelection('', { raw:true });   // 選取的字先從原稿拿掉，接著就是在游標處貼上
   if (mathEditEl){                                   // 公式/樣式編輯:貼上壓成單行純文字
     ilArmUndo();                                     /* T8 v1.1:execCommand 未必觸發 beforeinput */
     document.execCommand('insertText', false, text.replace(/\s*\n+\s*/g, ' '));
@@ -111,7 +115,7 @@ editor.addEventListener('paste', e => {
        試算表 text/plain 為 TSV,既有 CP50 路徑優先;此為網頁/郵件/Word 表格後備)。 */
     else if (html) htmlSheet = htmlTableToModel(html);
   }
-  pushUndo();
+  if (!emptied) pushUndo();
   const multi = multiBlockSelection();
   if (multi) deleteMulti(multi);
   else if (!getSelection().isCollapsed) document.execCommand('delete');
@@ -141,7 +145,7 @@ editor.addEventListener('paste', e => {
     else { blocks[i] = head; ti = i + 1; insertBlockAfter(i, tblRaw); if (tailT) insertBlockAfter(ti, tail); }
     rerender(i);
     onEdited();
-    enterTableEdit(ti, { r: 0, c: 0 });
+    enterTableEdit(ti, { r: 0, c: 0 }, true); // 貼上前已記錄復原點，進入首格是同一個動作。
     return;
   }
   if (!ptext.includes('\n') || isCode){
@@ -151,7 +155,7 @@ editor.addEventListener('paste', e => {
     setCaret(el, off + ptext.length);
   } else {                                     // 多行貼上 → 切成多個區塊
     const head = src.slice(0, off), tail = src.slice(off);
-    const parts = splitToBlocks(ptext);
+    const parts = splitToBlocks(ptext, listStateAt(blocks, activeIndex + (src.slice(0, off).trim() ? 1 : 0)));   // 貼進清單裡，縮排的項目才認得出來
     const i = activeIndex;
     /* CP51:先 deactivate(false) 再寫 blocks。舊序「blocks[i]=… 後 deactivate(true)」
        會被 commit 的 getRawText 以殘留 DOM(仍是整段原文)覆寫 → 首段貼文遺失、

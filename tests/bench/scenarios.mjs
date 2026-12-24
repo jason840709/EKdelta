@@ -32,7 +32,7 @@ export const GROUPS = {
       ['切換介面語言', () => Bench.now(() => { setLang('en'); }).then((a) => { setLang('zh'); return a; })],
       ['開啟偏好設定', () => Bench.now(() => showPrefs())],
       ['關閉偏好設定', () => Bench.now(() => hideModal())],
-      ['全選並複製', async () => { deactivate(true); getSelection().selectAllChildren(editor); await Bench.rest(400); if (getSelection().toString().length < 1e5) throw new Error('選取不見了，量到的不是複製全文'); let done; const used = await Bench.now(() => { done = document.execCommand('copy'); }); if (!done) throw new Error('瀏覽器沒有執行複製'); return used; }],
+      ['全選並複製', async () => { deactivate(true); getSelection().selectAllChildren(editor); await Bench.rest(400); if (![editor.firstElementChild, editor.lastElementChild].every((el) => getSelection().containsNode(el, true))) throw new Error('選取不見了，量到的不是複製全文'); let done; const used = await Bench.now(() => { done = document.execCommand('copy'); }); if (!done) throw new Error('瀏覽器沒有執行複製'); return used; }],
       ['貼上 10 萬字', async (d) => { activate(paragraphNear(0.5), 0); await Bench.rest(300); const t = new DataTransfer(); t.setData('text/plain', d.notes100); return Bench.now(() => editor.dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true }))); }],
       ['匯出 HTML', () => Bench.capture(() => exportHTML())],
       ['匯出 LaTeX', () => Bench.capture(() => exportTex())],

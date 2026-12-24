@@ -1,5 +1,80 @@
 [
   {
+    "v": "2.0.4 · 復原、巢狀清單與游標",
+    "d": "2026.12",
+    "items": [
+      "復原只退回真的修改過的步驟。之前點進一段沒有改也算一步，打一個字再點五個地方，要按六次 ⌘Z 才退得回去；復原之後點一下別處，就不能重做。",
+      "清單裡用四個空格或 Tab 縮排的項目，以及第三層以下的項目，畫面與匯出的 HTML 都會顯示成清單。之前連續幾項會擠成「- 乙 - 丙」一行文字。",
+      "在清單、引言的粗體、連結或行內程式碼中間按 Enter，會分成兩項，兩邊都保有自己的格式。",
+      "點註腳、上下標、參照式連結、公式後面的字，游標就在點的位置，不再差幾個字。點表格的格子和註腳定義，第一下就放在點的那個字旁邊。",
+      "在粗體、連結等文字的邊緣按 Backspace 或 Delete，會刪掉看得到的那個字；之前常常沒有反應。",
+      "待辦項目開頭打的第一個字不會再消失；點有語言名稱的程式碼，游標會落在點的位置。",
+      "剛打開文件、還沒點任何地方就按 Enter、Backspace 或 Delete，改的是第一段，不會弄亂畫面。",
+      "很長的原稿在原始碼模式打字變快：100 萬字打一個字從約 1 秒變成約 0.15 秒。"
+    ],
+    "v_en": "2.0.4 · Undo, nested lists and the caret",
+    "items_en": [
+      "Undo only steps back through real changes. Clicking into a paragraph without editing used to count as a step, so one typed character followed by five clicks took six undos, and clicking anywhere after an undo made redo unavailable.",
+      "List items indented by four spaces or a tab, and items on the third level or deeper, now show as lists on screen and in exported HTML. Previously several in a row collapsed into one line such as “- B - C”.",
+      "Pressing Enter inside bold text, a link or inline code in a list or quote splits it into two items that both keep their formatting.",
+      "Clicking text after a footnote mark, superscript, subscript, reference link or equation puts the caret where you clicked instead of a few characters away. Table cells and footnote definitions place the caret next to the clicked character on the first click.",
+      "Backspace and Delete at the edge of bold text, links and similar now remove the visible character next to the caret; often nothing happened before.",
+      "The first character typed at the start of a task item no longer disappears, and clicking code with a language label puts the caret where you clicked.",
+      "Pressing Enter, Backspace or Delete right after opening a document, before clicking anywhere, edits the first paragraph instead of disturbing the view.",
+      "Typing in source mode is faster in very long documents: about 0.15 seconds per character instead of 1 second at 1 million characters."
+    ]
+  },
+  {
+    "v": "2.0.3 · 超大文件省記憶體",
+    "d": "2026.12",
+    "items": [
+      "超大文件的記憶體大幅減少：100 萬字約 370 MB（2.0.2 約 740 MB），300 萬字約 660 MB（2.0.2 約 1.6 GB），300 萬字開檔從 42 秒變 6 秒。約 20 萬字以下的文件和以前完全相同。",
+      "復原紀錄不再每一步都存整份文字：100 萬字的稿子改 120 次，以前會多用約 235 MB，現在約 5 MB。",
+      "100 萬字的稿子：換檔、復原、全選刪除從好幾秒變成半秒以內；反覆進出原始碼模式不再越用越多記憶體。",
+      "全選之後複製、剪下、刪除，對象就是整份文件。之前第一段的「## 」「- 」會掉，開頭是表格或公式時整個不見。",
+      "圖片放在貼上那一刻的位置：讀圖時可以繼續打字、移到別處；讀取失敗不會刪掉選到的字；復原只算一步。拖到程式碼或公式上會另起一段。",
+      "尋找取代：全部取代後關閉尋找列不再跳到文件開頭；在同一段打字後跳到下一筆不會掉字；引言裡的取代不會吃掉取消縮排的設定。",
+      "選取的位置更準：結尾有 # 的標題、底線式標題、縮排程式碼，以及選取旁邊剛好有 *、= 等符號的文字。",
+      "離開原始碼模式時，游標停在空白行不會再往上跳半個畫面；換文件後工具列顯示的段落類型正確。"
+    ],
+    "v_en": "2.0.3 · Lighter with very large documents",
+    "items_en": [
+      "Much lower memory for very large documents: about 370 MB for 1 million characters (740 MB in 2.0.2) and 660 MB for 3 million (1.6 GB in 2.0.2), which now open in 6 seconds instead of 42. Documents under about 200,000 characters behave exactly as before.",
+      "Undo history no longer stores the whole text at every step: 120 edits in a 1-million-character document take about 5 MB instead of 235 MB.",
+      "In a 1-million-character document, switching files, undoing and deleting everything take well under a second instead of several, and entering source mode repeatedly no longer keeps using more memory.",
+      "Select All followed by copy, cut or delete now covers the whole document. Previously the first block lost its “## ” or “- ”, and a table or equation at the start was left out.",
+      "Images land where they were pasted even if you keep typing or move elsewhere while they are read, a failed read no longer deletes the selected text, and undo takes one step. Images dropped on code or equations start a new paragraph.",
+      "Find and replace: closing the bar after Replace All no longer jumps to the top, text typed in the same paragraph is kept when moving to the next match, and replacing inside quotes keeps the no-indent setting.",
+      "More accurate selections in headings ending with #, underlined headings and indented code, and next to literal characters such as * and =.",
+      "Leaving source mode with the caret on a blank line no longer scrolls up half a screen, and the toolbar shows the right paragraph type after switching documents."
+    ]
+  },
+  {
+    "v": "2.0.2 · 選到哪裡就改哪裡",
+    "d": "2026.12",
+    "items": [
+      "選取文字之後打字、刪除、按 Enter、用注音選字、貼上或剪下，改到的就是選到的字。之前遇到標題、粗體、連結、清單、引言時常常改錯地方，或把沒選到的字也刪掉。",
+      "游標停在粗體、連結、行內程式碼旁邊時，接著打的第一個字不會再消失。",
+      "貼上或拖放圖片會放在游標或放開的地方；之前在粗體、清單、引言裡貼圖，圖會消失。",
+      "跨段刪除不會破壞程式碼、表格和公式；在段落最後按 Delete 會正確接上下一段。",
+      "表格：直接點哪一格就在那一格打字；移動欄會連內容一起移；點進去再離開不會刪掉多寫的格子，也不會多出空白列。",
+      "復原一次只退一步，復原之後打的新字不會被重做蓋掉；換到別的文件時不會混在一起。",
+      "尋找取代：換了搜尋的字之後按取代，會先找到新的字再換；可以使用要看前後文的正規表示式；^ 和 $ 指每一段的開頭與結尾。",
+      "圖片還在讀取時換到別的文件，不會插進錯的文件；剪貼簿沒有可用的內容時，選到的字不會被刪掉。"
+    ],
+    "v_en": "2.0.2 · Edits land where you select",
+    "items_en": [
+      "Typing, deleting, pressing Enter, choosing an input-method candidate, pasting or cutting now changes exactly the selected text. Previously, selections in headings, bold text, links, lists and quotes often changed the wrong place or removed text that was not selected.",
+      "The first character typed right next to bold text, a link or inline code no longer disappears.",
+      "Pasted or dropped images land at the caret or the drop point. Previously, an image pasted inside bold text, a list or a quote was lost.",
+      "Deleting across paragraphs no longer breaks code blocks, tables or equations, and Delete at the end of a paragraph joins the next one correctly.",
+      "Tables: clicking a cell starts typing in that cell, moving a column moves its contents, and opening and leaving a table no longer drops extra cells or adds an empty row.",
+      "Undo goes back one step at a time, redo no longer overwrites text typed after an undo, and histories of different documents are kept apart.",
+      "Find and replace: after the search text changes, Replace first moves to the new match; patterns that look at the surrounding text work; ^ and $ mean the start and end of each paragraph.",
+      "An image still being read when you switch documents is no longer inserted into the wrong one, and selected text is kept when the clipboard has nothing usable."
+    ]
+  },
+  {
     "v": "2.0.1 · 全面加速，論文到處都一樣",
     "d": "2026.12",
     "items": [

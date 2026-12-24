@@ -1,14 +1,12 @@
 import { mathEditEl, tableEdit } from '../core/edit-state.ts';
 import { Workbench } from '../core/services/workbench.ts';
 import { editor } from '../core/state.ts';
-import { cp162EditProjectedPoint } from '../editor/containers/projection.ts';
 import { pushUndo } from '../editor/history.ts';
 import { richClipboard } from './rich-clipboard.ts';
 import {
   cp162EAtomicField,
   cp162EAtomicSelection,
   cp162EClipboardText,
-  cp162ECollapsedRawPoint,
   cp162ECompositionUndoArmed,
   cp162EFindComposing,
   cp162EInsertAtomic,
@@ -47,7 +45,10 @@ window.addEventListener('cut',e=>{
   else{q.range.deleteContents();f.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteByCut'}));}
 },true);
 window.addEventListener('paste',e=>{
-  const f=cp162EAtomicField(e.target);if(f){e.preventDefault();e.stopImmediatePropagation();cp162EInsertAtomic(f,(e.clipboardData||window.clipboardData)?.getData('text/plain')||'');return;}
+  const f=cp162EAtomicField(e.target);if(!f)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const text=(e.clipboardData||window.clipboardData)?.getData('text/plain');
+  if(text)cp162EInsertAtomic(f,text);   // 沒有可用文字就保留選取的內容
 },true);
 window.addEventListener('drop',e=>{
   const f=cp162EAtomicField(e.target);if(!f)return;
@@ -63,19 +64,18 @@ window.addEventListener('paste',e=>{
   const e2=richClipboard?.payload(e.clipboardData||window.clipboardData);
   if(e2&&['exact','markhtml','self-rich'].includes(e2.flavor))return;
   const items=[...((e.clipboardData||{}).items||[])];
-  if(items.some(x=>x.kind==='file'&&/^image\//.test(x.type))){const p=cp162ECollapsedRawPoint();if(p)cp162EditProjectedPoint(p);return;}
+  if(items.some(x=>x.kind==='file'&&/^image\//.test(x.type)))return;   // 圖片由 input/paste.ts 處理
   const rr=cp162ESelectionRange(),text=cp162EClipboardText(e.clipboardData||window.clipboardData);if(!rr||!text)return;
   e.preventDefault();e.stopImmediatePropagation();cp162EReplaceRawRange(rr,text,'paste');
 },true);
-/* Generic dropped text/HTML follows the same raw transaction. File/image drops
-   are merely routed to the correct canonical child, then left to the legacy
-   image/file handler. */
+/* 拖放的文字與 HTML 直接改原稿。圖片與檔案整件交給 documents/export-images.ts，
+   不能在這裡先換算一次位置：段落變成原始碼之後字會移動，同一個滑鼠位置就對不上了。 */
 window.addEventListener('drop',e=>{
   if(!cp162EOrdinary()||cp162EAtomicField(e.target)||!editor.contains((e.target as any)))return;
   const p=cp162EPointAtClient(e.clientX,e.clientY,e.target);if(!p)return;
   const files=[...((e.dataTransfer||{}).files||[])],uri=e.dataTransfer?.getData('text/uri-list')||'';
   const legacyFile=files.some(f=>/^image\//.test(f.type)||/\.(?:md|markdown|txt)$/i.test(f.name||''));
-  if(legacyFile||/^https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg|bmp)(?:\?\S*)?$/im.test(uri)){cp162EditProjectedPoint(p);return;}
+  if(legacyFile||/^https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg|bmp)(?:\?\S*)?$/im.test(uri))return;
   const text=cp162EClipboardText(e.dataTransfer);if(!text)return;
   e.preventDefault();e.stopImmediatePropagation();cp162EReplaceRawRange({iS:p.i,offS:p.off,iE:p.i,offE:p.off},text,'drop');
 },true);

@@ -9,6 +9,7 @@ export interface EditingParts {
   rerender(i: number): unknown;
   insertBlockAfter(i: number, src: string): unknown;
   removeBlockAt(i: number): unknown;
+  removeBlocks(i: number, count: number): void;
   mountDoc(md: string): unknown;
   onEdited(skipDirty?: boolean): unknown;
   onSelectionChange(): unknown;

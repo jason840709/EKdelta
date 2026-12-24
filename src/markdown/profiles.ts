@@ -1,6 +1,6 @@
 import { escapeHtml } from '../core/settings-rules.ts';
 import { inPaperMode, settings } from '../core/state.ts';
-import { markdownHtmlBlockOpen } from './code-highlight.ts';
+import { markdownHtmlBlockOpen, markdownNestedItem } from './code-highlight.ts';
 import {
   cp162MatchIndentedCode,
   cp190ProseReplace,
@@ -47,7 +47,7 @@ export function blockTypeLayer2(src){
  /* Markdown block precedence: four spaces or a tab create indented code before
     loose ATX heading recognition.  Do not let the broad heading fallback turn
     `    #Heading` into a paragraph. */
- if(typeof cp162MatchIndentedCode==='function'&&cp162MatchIndentedCode(raw))return 'code';
+ if(typeof cp162MatchIndentedCode==='function'&&!markdownNestedItem(raw)&&cp162MatchIndentedCode(raw))return 'code';
  if(!o.blockHTML&&typeof markdownHtmlBlockOpen==='function'&&markdownHtmlBlockOpen(raw))return 'p';
  const hi=headingInfo(raw);if(hi)return 'h';
  if(/^[ \t]*#+/.test(raw))return 'p';

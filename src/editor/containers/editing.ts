@@ -38,9 +38,10 @@ import { Editing } from '../../core/services/editing.ts';
 import { structuredCurrentRaw, structuredSelectionOffsets } from '../local-text.ts';
 import { caretFromPoint, paperClientPoint } from '../rendered-mapping.ts';
 import { schedulePaginate } from '../../layout/schedule.ts';
+import { splitMarks } from '../../markdown/format/cut.ts';
 import { htmlToMd } from '../../markdown/paste-html.ts';
 import { renderBlockHTML } from '../../markdown/render.ts';
-import { structuredBlockParts, structuredNormalizeOrderedRegion } from '../../markdown/structured-lines.ts';
+import { structuredBlockParts, structuredNormalizeOrderedRegion, toggleTaskMarker } from '../../markdown/structured-lines.ts';
 
 function cp162C2State(info){
   if(info&&mathEditEl){const sr=structuredSelectionOffsets(mathEditEl,info);if(!sr||sr.start!==sr.end)return null;return {i:info.i,raw:structuredCurrentRaw(info),pos:info.start+sr.start,structured:true,info};}
@@ -77,7 +78,7 @@ function cp162C2NormalizeOrdered(anchor){const b=structuredNormalizeOrderedRegio
 function cp162C2EnterList(st,ctx){
   if(!ctx||ctx.ownerType!=='list_item'||!ctx.paragraphLines?.length)return false;
   const line=ctx.paragraphLines[ctx.paragraphLinePos];if(!line||st.i!==line.i||st.pos<line.start)return false;
-  const pos=Math.max(0,Math.min(st.raw.length-line.start,st.pos-line.start)),content=st.raw.slice(line.start),head=content.slice(0,pos),tail=content.slice(pos),prefix=st.raw.slice(0,line.start);
+  const pos=Math.max(0,Math.min(st.raw.length-line.start,st.pos-line.start)),content=st.raw.slice(line.start),[head,tail]=splitMarks(content,pos,pos),prefix=st.raw.slice(0,line.start);
   const firstLine=ctx.paragraphLinePos===0&&st.i===ctx.listItemStart;
   const emptyFirstSplit=firstLine&&pos===0;
   const sameNumber=firstLine&&!cp162C2HasLaterOrderedSibling(ctx);
@@ -95,7 +96,7 @@ function cp162C2EnterQuote(st,ctx){
   const line=ctx.paragraphLines[ctx.paragraphLinePos];if(!line||st.i!==line.i||st.pos<line.start)return false;
   const q=cp162C2QuotePrefix(ctx),sep=q.trimEnd();
   const pos=Math.max(0,Math.min(st.raw.length-line.start,st.pos-line.start));
-  const currentContent=st.raw.slice(line.start),head=currentContent.slice(0,pos),tail=currentContent.slice(pos);
+  const currentContent=st.raw.slice(line.start),[head,tail]=splitMarks(currentContent,pos,pos);
   cp162C2Prepare(st);
   for(const x of ctx.paragraphLines){const raw=x.i===st.i?st.raw:(blocks[x.i]??'');cp162C2Set(x.i,q+raw.slice(x.start));}
   let target;
@@ -209,10 +210,10 @@ document.addEventListener('mouseup',e=>{
 /* Plain copy / cut / paste on a rendered recursive projection. */
 editor.addEventListener('copy',e=>{try{const rr=cp162SelectionRawRange();if(!rr||!rr.text)return;e.clipboardData.setData('text/plain',rr.text);e.preventDefault();e.stopImmediatePropagation();}catch(_){ }},true);
 editor.addEventListener('cut',e=>{try{const rr=cp162SelectionRawRange();if(!rr||!rr.text)return;e.clipboardData.setData('text/plain',rr.text);e.preventDefault();e.stopImmediatePropagation();cp162DeleteRange(rr,'');}catch(_){ }},true);
-editor.addEventListener('paste',e=>{try{const rr=cp162SelectionRawRange();if(!rr)return;let text=e.clipboardData.getData('text/plain')||'';const html=e.clipboardData.getData('text/html');if(html&&typeof htmlToMd==='function'){try{text=htmlToMd(html)||text;}catch(_){}}e.preventDefault();e.stopImmediatePropagation();cp162DeleteRange(rr,text.replace(/\r\n?/g,'\n'));}catch(_){ }},true);
+editor.addEventListener('paste',e=>{try{const rr=cp162SelectionRawRange();if(!rr)return;if(rr.own)return;/* input/paste.ts */let text=e.clipboardData.getData('text/plain')||'';const html=e.clipboardData.getData('text/html');if(html&&typeof htmlToMd==='function'){try{text=htmlToMd(html)||text;}catch(_){}}if(!text)return;/* 沒有可用文字就保留選取的內容 */e.preventDefault();e.stopImmediatePropagation();cp162DeleteRange(rr,text.replace(/\r\n?/g,'\n'));}catch(_){ }},true);
 
 /* Projected task checkbox maps to the canonical source block, not the root block. */
-editor.addEventListener('click',e=>{const c=(e.target as HTMLElement).closest&&(e.target as HTMLElement).closest('.cp162-task-check');if(!c)return;e.preventDefault();e.stopImmediatePropagation();const i=+(c as HTMLElement).dataset.cp162SourceIndex;if(!(i>=0&&i<blocks.length))return;pushUndo();cp162SuspendForBlock(i);blocks[i]=/\[[xX]\]/.test(blocks[i])?blocks[i].replace(/\[[xX]\]/,'[ ]'):blocks[i].replace(/\[ \]/,'[x]');rerender(i);onEdited();},true);
+editor.addEventListener('click',e=>{const c=(e.target as HTMLElement).closest&&(e.target as HTMLElement).closest('.cp162-task-check');if(!c)return;e.preventDefault();e.stopImmediatePropagation();const i=+(c as HTMLElement).dataset.cp162SourceIndex;if(!(i>=0&&i<blocks.length))return;pushUndo();cp162SuspendForBlock(i);blocks[i]=toggleTaskMarker(blocks[i]);rerender(i);onEdited();},true);
 
 /* Paper/TW_THESIS click route: resolve nested source child before the legacy root-block handler. */
 editor.addEventListener('click',e=>{

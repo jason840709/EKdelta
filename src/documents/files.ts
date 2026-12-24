@@ -14,6 +14,7 @@ import {
   setActiveId,
   setFiles,
   setRedoStack,
+  setUndoArmed,
   setUndoStack,
   settings,
   srcview,
@@ -70,7 +71,7 @@ export function switchFile(id){
   if (isBuiltinFile(previous)) resetBuiltinFile(previous);   // CP93:離開即丟棄暫時修改
   clearTimeout(saveTimer);
   setActiveId(id);
-  setUndoStack([]); setRedoStack([]);
+  setUndoStack([]); setRedoStack([]); setUndoArmed(true); // 不沿用前一份文件的連打狀態
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
   if (typeof txnClearStacks === 'function') txnClearStacks();   /* CP100b */
   mountDoc(f ? f.content : '', true);   // 下面一律捲回開頭

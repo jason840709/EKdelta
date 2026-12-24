@@ -2,6 +2,7 @@
 import {
   editContextBump,
   peIndex,
+  setCp162DEdit,
   setMathEditEl,
   setMathEditInfo,
   setPeContext,
@@ -21,7 +22,7 @@ export function paperEditCloseStale(){
   if(typeof hidePaperPageCaret==='function')hidePaperPageCaret();
 }
 export function editContextInvalidateForMount(reason){
-  editContextBump(reason||'mount');clearStaleMathEdit();paperEditCloseStale();setTableEdit(null);
+  editContextBump(reason||'mount');clearStaleMathEdit();paperEditCloseStale();setTableEdit(null);setCp162DEdit(null);
 }
 export const pePageCaret = () => $('#pe-page-caret');
 export function hidePaperPageCaret(){

@@ -1,6 +1,6 @@
 import { setCaretRange } from '../../core/caret.ts';
 import { mathEditEl, peIndex, tableEdit } from '../../core/edit-state.ts';
-import { activeIndex, blocks, editor, setSuppressSel, settings, suppressSel } from '../../core/state.ts';
+import { activeIndex, blocks, editor, inPaperMode, setSuppressSel, settings, suppressSel } from '../../core/state.ts';
 import { cp162Audit } from '../../document/containers.ts';
 import { serialize } from '../../document/current-text.ts';
 import { losslessSyncActiveText } from '../../document/lossless-bridge.ts';
@@ -24,6 +24,8 @@ import {
 import { assembleRawCopy } from '../copy-source.ts';
 import { decorateTwThesis } from '../decorate-thesis.ts';
 import { pushUndo } from '../history.ts';
+import { replaceInSource, selectionInSource, sourceOf } from '../selection-source.ts';
+import { content } from '../hollow.ts';
 import { mergeGuess, wake } from '../offscreen.ts';
 import { Editing } from '../../core/services/editing.ts';
 import { blockElOf, offsetInBlock, paperRawToDomPoint, renderedPointToRaw } from '../rendered-mapping.ts';
@@ -182,7 +184,7 @@ function cp130RestoreProjectionBookmark(bookmark){
   if(!bookmark)return false;
   const point=p=>{
     const q=cp162RawToDomPoint(p.i,p.off);if(q&&q.node)return q;
-    const el=editor.children[p.i];if(!el||el.classList.contains('cp162-source-shadow'))return null;
+    const el=editor.children[p.i];if(!el||el.classList.contains('cp162-source-shadow'))return null;content(el);
     try{return paperRawToDomPoint(el,String(blocks[p.i]??''),p.off);}catch(_){return null;}
   };
   const a=point(bookmark.anchor),f=point(bookmark.focus);if(!a?.node||!f?.node)return false;
@@ -297,6 +299,8 @@ export function cp162NormalPointToRaw(node,off){
   return p.tok?{i,off:p.tok.start,tok:p.tok}:{i,off:p.off};
 }
 export function cp162SelectionRawRange(){
+  /* 精確的範圍；粗體只選一半時，拿到的就是那一半，不擴大成整段粗體。 */
+  const own=selectionInSource();if(own)return {iS:own.i,offS:own.from,iE:own.j,offE:own.to,text:sourceOf(own),own};
   const sel=getSelection();if(!sel||!sel.rangeCount||sel.isCollapsed)return null;const r=sel.getRangeAt(0);
   let a=cp162PointToRaw(r.startContainer,r.startOffset)||cp162NormalPointToRaw(r.startContainer,r.startOffset);
   let b=cp162PointToRaw(r.endContainer,r.endOffset)||cp162NormalPointToRaw(r.endContainer,r.endOffset);
@@ -320,7 +324,9 @@ export function cp162EditProjectedPoint(p){
   setCp162C2EditContext(ok?ctx:null);return ok;
 }
 export function cp162DeleteRange(rr,insert){
-  if(!rr)return false;insert=String(insert==null?'':insert);pushUndo();cp162Suspend();Editing.deactivate(true);
+  if(!rr)return false;insert=String(insert==null?'':insert);
+  if(rr.own){cp162Suspend();const p=replaceInSource(rr.own,insert);if(!inPaperMode())Editing.activate(p.i,p.off);return true;}
+  pushUndo();cp162Suspend();Editing.deactivate(true);
   if(rr.iS===rr.iE){blocks[rr.iS]=(blocks[rr.iS]??'').slice(0,rr.offS)+insert+(blocks[rr.iS]??'').slice(rr.offE);Editing.rerender(rr.iS);Editing.activate(rr.iS,rr.offS+insert.length);}
   else{
     const next=(blocks[rr.iS]??'').slice(0,rr.offS)+insert+(blocks[rr.iE]??'').slice(rr.offE);blocks[rr.iS]=next;

@@ -110,7 +110,7 @@ test('math-enter-autopair-and-closed-block-still-work',()=>{
   const el={textContent:'$$',className:''};let caret=-1,edits=0,undos=0;
   const z=vm.createContext({window:{},settings:{typewriter:false},activeIndex:0,blocks:['$$'],editor:{children:[el]},
     getRawText:e=>e.textContent,caretOffsetIn:()=>2,blockType:E.type,pushUndo:()=>undos++,
-    setCaret:(e,n)=>caret=n,onEdited:()=>edits++});
+    setCaret:(e,n)=>caret=n,onEdited:()=>edits++,splitMarks:(raw,a,b)=>[raw.slice(0,a),raw.slice(b)]});
   vm.runInContext(between(s,'const RE = {','function markdownFenceOpen(line){')+
     between(read('02'),'function handleEnter(shift){','function handleBackspace(){'),z);
   vm.runInContext('handleEnter(false)',z);

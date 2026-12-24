@@ -53,6 +53,7 @@ import { exitTableEdit } from '../tables/exact-table.ts';
 import {
   srcLineIndexAtOffset,
   srcLineMeta,
+  srcDropMirror,
   srcRenderDecorations,
   srcScheduleDecorations,
   srcSyncMirrorGeometry,
@@ -60,6 +61,7 @@ import {
   srcTrackLayout,
   srcUpdateActiveLine,
 } from './mirror.ts';
+import { content } from '../editor/hollow.ts';
 import { reveal, wakeAround } from '../editor/offscreen.ts';
 
 /* ---------- 檢視切換 ---------- */
@@ -221,7 +223,7 @@ export function srcSourceFocusAnchor(viewAnchor){
 export function srcRenderedPointRectBase(i,local){
   const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('sourceToPoint',i,local):null;
   if(bound&&bound.handled)return bound.stale||!bound.point?null:srcRangeRectAt(bound.point.node,bound.point.off);
-  const el=editor.children[i];if(!el)return null;const raw=String(blocks[i]||'');
+  const el=editor.children[i];if(!el)return null;content(el);const raw=String(blocks[i]||'');
   try{
     const p=paperRawToDomPoint(el,raw,Math.max(0,Math.min(raw.length,local)));
     if(p&&p.node){const q=srcRangeRectAt(p.node,p.off);if(q&&(q.width||q.height))return q;}
@@ -235,7 +237,7 @@ export function srcScrollRenderedAnchor(anchor){
   scroller.scrollTop=Math.max(0,scroller.scrollTop+y-desired);return true;
 }
 export function srcScrollSelectionToRatio(ratio){
-  const sel=getSelection();if(!sel||!sel.rangeCount||!sel.focusNode)return false;const r=srcRangeRectAt(sel.focusNode,sel.focusOffset),sr=scroller.getBoundingClientRect();if(!r)return false;
+  const sel=getSelection();if(!sel||!sel.rangeCount||!sel.focusNode)return false;const at=srcRangeRectAt(sel.focusNode,sel.focusOffset),r=at&&(at.width||at.height||at.top||at.left)?at:blockElOf(sel.focusNode)?.getBoundingClientRect(),sr=scroller.getBoundingClientRect();if(!r)return false;   // 游標在空白行時，瀏覽器給的是全部為 0 的位置，改用那一段的
   const y=r.top+(r.height>0?Math.min(r.height,24)/2:0),desired=sr.top+sr.height*srcAnchorRatio(ratio,.5);
   scroller.scrollTop=Math.max(0,scroller.scrollTop+y-desired);return true;
 }
@@ -301,6 +303,7 @@ export function cmdSrcMode(){
     settings.srcmode = false;
     document.body.classList.remove('srcmode');
     $('#btn-src').classList.remove('on');
+    srcDropMirror();
     const f = activeFile();
     if (f) f.content = losslessSyncActiveText(srcview.value, 'source-exit');
     pushSourceUndo(srcview.value);

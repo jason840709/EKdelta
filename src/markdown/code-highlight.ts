@@ -218,6 +218,8 @@ export const TOC_RE = /^\s*(?:\[toc\]|\{:toc\}|\[\[_TOC_\]\])\s*$/i;
 export const DEF_LINK_RE = /^\s*\[([^\]]+)\]:(\s*<?)([^\s>]+)(>?)((\s+)(["'(])([^\n]*)(["')]))?\s*$/;
 export const INDENTED_CODE_OPEN_RE = /^( {4}|(?: {0,3}\t))(?:\s*\S.*)$/;
 export const INDENTED_CODE_PREFIX_RE = /^( {4}|(?: {0,3}\t))/;
+/** 單獨一行、縮排四格以上的「- 項目」，是切段時認出來的深層清單項目（block-split.ts）；真正的縮排程式碼會連成一塊。 */
+export function markdownNestedItem(raw: string): boolean { return /^[ \t]*(?:[-+*]|\d+[.)])[ \t][^\n]*$/.test(raw); }
 export const MD_HTML_BLOCK_TAGS = new Set(('address article aside base basefont blockquote body caption center col colgroup dd details dialog dir div dl dt fieldset figcaption figure footer form frame frameset h1 h2 h3 h4 h5 h6 head header hr html iframe legend li link main menu menuitem nav noframes ol optgroup option p param search section summary table tbody td tfoot th thead title tr track ul').split(/\s+/));
 export const MD_HTML_BLOCK_VOID_TAGS = new Set(('area base basefont bgsound br col embed hr img input keygen link meta param source track wbr').split(/\s+/));
 

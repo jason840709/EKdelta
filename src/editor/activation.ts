@@ -1,5 +1,5 @@
 import { caretOffsetIn, setCaret } from '../core/caret.ts';
-import { mathEditEl, mathEditInfo, tableEdit } from '../core/edit-state.ts';
+import { cp162DEdit, mathEditEl, mathEditInfo, setCp162DEdit, tableEdit } from '../core/edit-state.ts';
 import { activeFile } from '../core/i18n.ts';
 import { Workbench } from '../core/services/workbench.ts';
 import {
@@ -86,7 +86,9 @@ export function deactivateBase(commit = true){
   if (el){
     /* CP36 防呆:僅「原始碼態」(class 含 active)才回讀 DOM;若 activeIndex
        因異常指著渲染態區塊,getRawText 只會取回可見文字 → 定界符被剝除。 */
-    if (commit && el.classList.contains('active')) blocks[activeIndex] = getRawText(el);
+    // HTML 與參照欄位在 input 時已更新原文。外框還有工具列和預覽，不能當文字讀回。
+    if (cp162DEdit?.el === el) setCp162DEdit(null);
+    else if (commit && el.classList.contains('active')) blocks[activeIndex] = getRawText(el);
     el.className = 'block';
     el.innerHTML = renderBlockHTML(blocks[activeIndex]);
   }
@@ -129,6 +131,16 @@ export function removeBlockAtBase(i){
   editor.children[i]?.remove();
   if (activeIndex === i) setActiveIndex(-1);
   else if (activeIndex > i) setActiveIndex(activeIndex - 1);
+}
+
+/** 一次刪掉從第 i 段起的 count 段。結果和逐段刪除相同；幾千段逐段刪，每刪一段都要重新數位置。 */
+export function removeBlocksBase(i: number, count: number): void {
+  const first = editor.children[i], last = editor.children[i + count - 1];
+  if (count <= 0 || !first || !last) return;
+  blocks.splice(i, count);
+  const range = document.createRange();
+  range.setStartBefore(first); range.setEndAfter(last); range.deleteContents();
+  if (activeIndex >= i) setActiveIndex(activeIndex < i + count ? -1 : activeIndex - count);
 }
 
 /* ---------- 游標移動 → 切換啟用區塊 ----------
@@ -349,7 +361,11 @@ export function routeCollapsedCaret(sel){
       if (!atEdge && startMathEdit(tok, innerOff)) return;
     }
   }
-  const rawOff = visibleToRaw(blocks[i] ?? '', vOff);
+  let rawOff = visibleToRaw(blocks[i] ?? '', vOff);
+  /* 用看得到的字數推算，遇到註腳、公式、HTML 標籤、語言標籤會差幾個字；能從畫面元件算出準確位置就用準確的 */
+  const exact = curType === 'math' ? null : paperPointToRaw(el, blocks[i], n, nOff);   // 獨立公式沒有一對一的位置，照點的比例估
+  if (Number.isFinite(exact)) rawOff = exact;
+  else if (curType === 'code') rawOff = Math.max(0, blocks[i].indexOf('\n'));   // 點在語言標籤上：圍欄那一行的最後面
   /* CP174.4: a colour wrapper is a renderable HTML token, but clicking it
      must still enter the canonical raw editor at the local caret. Resolve
      the rendered point with the same raw↔DOM mapper used by source-based
@@ -458,7 +474,7 @@ editor.addEventListener('mousedown', () => { caretFrom = null; pressedAt = caret
 window.addEventListener('mouseup', () => { if (gestureXY && pressedAt) expectCaretMove(pressedAt); pressedAt = null; });   // 點到圖片、連結時 gestureXY 是空的，不算移動游標
 window.addEventListener('keydown', e => { if (!caretFrom && !e.defaultPrevented && movesCaret(e) && editor.contains(e.target as Node)) expectCaretMove(caretNow(true)); });
 document.addEventListener('selectionchange', () => { if (!mouseGesture) caretFrom = null; });
-for (const type of ['keydown', 'compositionstart', 'beforeinput'])
+for (const type of ['keydown', 'compositionstart', 'beforeinput', 'paste'])
   window.addEventListener(type, e => { if (editor.contains(e.target as Node) && (type !== 'beforeinput' || (e as InputEvent).inputType === 'insertText')) routePendingCaret(e); }, true);
 document.addEventListener('selectionchange', onSelectionChangeBase);
 document.addEventListener('selectionchange', mdMetaExpandUpdate);

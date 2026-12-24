@@ -131,21 +131,21 @@ export function renderBlockHTMLBase(src){
   if (t === 'task'){
     const m = src.match(RE.task);
     const done = m[2].toLowerCase() === 'x';
-    const ind = Math.floor(m[1].length / 2);
+    const ind = Math.floor(m[1].replace(/\t/g, "  ").length / 2);
     return `<ul class="md-list" style="margin-left:${ind*1.5}em">` +
            `<li class="task${done?' done':''}"><input type="checkbox" class="task-check"${done?' checked':''}>` +
            `<span class="task-text">${structuredInlineHTML(m[3])}</span></li></ul>`;
   }
   if (t === 'ul'){
     const m = src.match(RE.ul);
-    const ind = Math.floor(m[1].length / 2);
+    const ind = Math.floor(m[1].replace(/\t/g, "  ").length / 2);
     /* CP109:md-lv{0,1,2} 深度 class(僅 Blackout/Blackout Game 主題的 CSS 選用,
        其餘主題無對應規則、零影響)供清單符號依層級輪替(見主題覆寫區塊)。 */
     return `<ul class="md-list md-lv${ind % 3}" style="margin-left:${ind*1.5}em"><li>${structuredListInlineHTML(m[2])}</li></ul>`;
   }
   if (t === 'ol'){
     const m = src.match(RE.ol);
-    const ind = Math.floor(m[1].length / 2);
+    const ind = Math.floor(m[1].replace(/\t/g, "  ").length / 2);
     return `<ol class="md-list md-lv${ind % 3}" start="${m[2]}" data-ol-marker="${m[3]}" style="margin-left:${ind*1.5}em"><li>${structuredListInlineHTML(m[4])}</li></ol>`;
   }
   if (t === 'math'){

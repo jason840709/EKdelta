@@ -11,6 +11,7 @@ import { refreshBlockMathPreview, showMathPreview } from '../editor/math-preview
 import { blockElOf, offsetInBlock } from '../editor/rendered-mapping.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { syncTableFromDOM } from '../tables/exact-table.ts';
+import { prepareComposition } from './input.ts';
 
 /* 自動配對(規格 §5.4,Checkpoint 4.1 智慧升級):
    ‧ 括號/引號:插入配對、跳過既有閉合、選取包覆
@@ -34,14 +35,14 @@ export function pairApply(el, next, caret, selEnd?){
 export function tryAutoPair(e){
   if (activeIndex < 0 || e.metaKey || e.ctrlKey || e.altKey) return false;
   const ch = e.key;
-  if (ch.length !== 1 || !(ch in PAIR_WRAP)) return false;
+  if (ch.length !== 1 || (!(ch in PAIR_WRAP) && !PAIR_CLOSE.has(ch))) return false;
   const el = editor.children[activeIndex];
   const src = getRawText(el);
   const sel = getSelection();
   const bt = blockType(src);
 
   /* 選取包覆:任何配對字元都可一鍵包住選取文字 */
-  if (!sel.isCollapsed && blockElOf(sel.focusNode) === el && blockElOf(sel.anchorNode) === el){
+  if (ch in PAIR_WRAP && !sel.isCollapsed && blockElOf(sel.focusNode) === el && blockElOf(sel.anchorNode) === el){
     const a = offsetInBlock(el, sel.anchorNode, sel.anchorOffset);
     const b = offsetInBlock(el, sel.focusNode, sel.focusOffset);
     const s0 = Math.min(a, b), e0 = Math.max(a, b);
@@ -91,7 +92,7 @@ export function tryAutoPair(e){
 export function init() {
 
 /* ---------- §6 鍵盤事件 ---------- */
-editor.addEventListener('compositionstart', () => { setComposing(true); ilArmUndo(); });  /* T8 v1.1:IME 組字前武裝 il 快照 */
+editor.addEventListener('compositionstart', () => { prepareComposition(); setComposing(true); ilArmUndo(); });  /* T8 v1.1:IME 組字前武裝 il 快照 */
 editor.addEventListener('compositionend',   () => {
   setComposing(false);
   if(cp162DEdit)return;

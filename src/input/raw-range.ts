@@ -21,6 +21,7 @@ import {
 } from '../editor/containers/projection.ts';
 import { pushUndo } from '../editor/history.ts';
 import { mountDoc } from '../editor/mount.ts';
+import { replaceInSource } from '../editor/selection-source.ts';
 import { htmlTableToModel } from './paste.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
 import { htmlToMd } from '../markdown/paste-html.ts';
@@ -100,8 +101,10 @@ function cp162EGlobalToBlock(pos){
 }
 export function cp162EReplaceRawRange(rr,insert,reason){
   if(!rr)return false;insert=String(insert==null?'':insert).replace(/\r\n?/g,'\n');
+  cp162Suspend();
+  if(rr.own){const p=replaceInSource(rr.own);rr={iS:p.i,offS:p.off,iE:p.i,offE:p.off};}else pushUndo();   // 先從原稿拿掉選取的字，再放進新的
   const start=cp162RawGlobal(rr.iS,rr.offS),end=cp162RawGlobal(rr.iE,rr.offE),after=start+insert.length;
-  pushUndo();cp162Suspend();deactivate(true);
+  deactivate(true);
   try{
     const f=activeFile(),doc=losslessActiveDoc();
     if(doc&&f){doc.replaceNormalizedRange(start,end,insert);f.content=doc.serialize();mountDoc(f.content);}

@@ -13,6 +13,7 @@ import {
   onEdited,
   onSelectionChange,
   removeBlockAt,
+  removeBlocks,
   rerender,
 } from '../editor/block-lifecycle.ts';
 import { provideEditing } from '../core/services/editing.ts';
@@ -109,6 +110,7 @@ export function wire() {
     rerender,
     insertBlockAfter,
     removeBlockAt,
+    removeBlocks,
     mountDoc,
     onEdited,
     onSelectionChange,

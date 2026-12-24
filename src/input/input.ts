@@ -18,6 +18,7 @@ import { ilArmUndo, startPlainEdit } from '../editor/inline-text-edit.ts';
 import { refreshBlockMathPreview, showMathPreview } from '../editor/math-preview.ts';
 import { blockElOf, blockIndexOf, paperRawToDomPoint } from '../editor/rendered-mapping.ts';
 import { syncTableFromDOM } from '../tables/exact-table.ts';
+import { caretAfterGuarded, guardStart, guarded, replaceSelection, selectionInTable } from './selection-edit.ts';
 
 /* ---------- 輸入 / 貼上 ---------- */
 /* CP100b:快照拍攝時點前移 — input 事件觸發時 DOM 已含新字,舊快照因此含首鍵
@@ -45,6 +46,22 @@ export function commitTypedSelection(edit, e){
 /* Native typing may beat selectionchange, or move beyond a local host
    while its own DOM change is suppressing that event. Resolve the current
    caret before the undo snapshot; let the browser insert the text once. */
+/** 組字開始之前：選取的字先從原稿拿掉；游標所在的地方還沒開啟編輯就開啟。 */
+export function prepareComposition(){
+  if (mouseGesture || tableEdit || settings.srcmode || inPaperMode()) return;
+  selectionInTable();
+  if (!replaceSelection()) openAtCaret(getSelection());
+  guardStart();
+}
+/* 程式自己放游標後的那一格畫面會先不理會游標通知（suppressSel），但使用者真的打字了就要開啟。 */
+export function openAtCaret(sel){
+  if (!sel?.rangeCount || !sel.isCollapsed || activeIndex >= 0 || mathEditEl || !editor.contains(sel.anchorNode)) return;
+  if (sel.anchorNode === editor){                    // 剛開檔時游標停在整份文件的開頭，還沒進到段落裡
+    const el = editor.children[Math.min(sel.anchorOffset, editor.children.length - 1)];
+    if (el) sel.collapse(el, 0);
+  }
+  const held = suppressSel; setSuppressSel(0); onSelectionChange(); setSuppressSel(suppressSel + held);
+}
 export function prepareParagraphInput(e){
   if (e.inputType !== 'insertText' || e.defaultPrevented || e.target !== editor ||
       mouseGesture || tableEdit || settings.srcmode || inPaperMode()) return;
@@ -61,12 +78,8 @@ export function prepareParagraphInput(e){
   }
   const n = sel.anchorNode;
   /* 標題、清單、空白段落：游標在裡面，但沒有在編輯（例如換檔回來直接打字）。現在就開啟，
-     否則這個字會打進畫面、接著隨畫面重畫而消失。游標剛移過來、通知還沒到的情形由 activation.ts 先補上。
-     程式自己放游標後的那一格畫面會先不理會游標通知（suppressSel），但使用者真的打字了就要開啟。 */
-  const openNow = () => {
-    if (!sel.isCollapsed || activeIndex >= 0 || mathEditEl) return;
-    const held = suppressSel; setSuppressSel(0); onSelectionChange(); setSuppressSel(suppressSel + held);
-  };
+     否則這個字會打進畫面、接著隨畫面重畫而消失。游標剛移過來、通知還沒到的情形由 activation.ts 先補上。 */
+  const openNow = () => openAtCaret(sel);
   if (!n || n.nodeType !== 3){ openNow(); return; }
   if (mathEditEl && mathEditEl.contains(n)) return;
   const p = n.parentElement.closest('p.md-p');
@@ -95,19 +108,23 @@ export function init() {
 editor.addEventListener('beforeinput', (e) => {
   typedSelection = null;
   if (composing || e.isComposing) return;
+  /* 選取的字還是排好的樣子：從原稿改掉，不讓瀏覽器改畫面 */
+  if (!e.defaultPrevented && (e.inputType === 'insertText' && e.data ? replaceSelection(e.data) : /^delete/.test(e.inputType) && replaceSelection('', { raw:true }))){ e.preventDefault(); return; }
   typedSelection = prepareParagraphInput(e);
   if (typedSelection){ pushUndo(); return; }
+  if (e.inputType === 'insertText' && !e.defaultPrevented) guardStart();
   if (mathEditEl){ ilArmUndo(); return; }            /* T8 v1.1(CP102):il 首次變更前拍快照 */
   pushUndoSoft();
 });
 editor.addEventListener('input', e => {
   const edit = typedSelection; typedSelection = null;
   if (composing) return;
+  caretAfterGuarded();
   if (edit && commitTypedSelection(edit, e)) return;
   if (mathEditEl){                                   // 公式/樣式／結構內容編輯:提交前不動 blocks
     normalizeStructuredSentinel();
     if (mathEditInfo && mathEditInfo.isMath) showMathPreview(mathEditEl, mathEditEl.textContent);
-    acOnInput();                                     // CP53:行內編輯中的補全重評估
+    if (guarded()) setTimeout(acOnInput, 0); else acOnInput();   // CP53:行內編輯中的補全重評估；墊的字拿掉之後位置才對
     return;
   }
   if (tableEdit){                                    // 表格編輯:儲存格 → 模型 → blocks 即時同步

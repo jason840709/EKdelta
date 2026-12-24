@@ -75,13 +75,17 @@ function cp162DAlignToken(old,a){
 function cp162DCellRawFromDOM(cell){return cell.textContent.replace(/\n+/g,' ').trim();}
 export function cp162DExactTableRaw(raw,model){
   const syn=cp162DTableSyntax(raw),repls=[];
-  if(model.rows.length!==syn.modelLine.length||model.rows.some((r,ri)=>r.length!==(syn.scans[syn.modelLine[ri]]?.cells.length||0)))return cp162DSerializeTable(model,syn);
-  for(let r=0;r<model.rows.length;r++){
+  // 表頭決定畫面有幾格。短列補出的空格沒輸入時，和長列多出來的原文一樣，維持原狀。
+  // 只有表頭時，編輯器提供的空白輸入列要等真正填字才寫回。
+  const placeholder = syn.modelLine.length === 1 && model.rows.length === 2 && model.rows[1].every(v => !v);
+  if(!placeholder && model.rows.length!==syn.modelLine.length)return cp162DSerializeTable(model,syn);
+  for(let r=0;r<syn.modelLine.length;r++){
     const li=syn.modelLine[r],scan=syn.scans[li];
     // A dangling delimiter must never pair across edited cell boundaries.
     const ticks = cp162DTickMode(model.rows[r]);
     for(let c=0;c<model.rows[r].length;c++){
       const cell=scan.cells[c],old=scan.values[c]??'',neu=String(model.rows[r][c]??'');
+      if (!cell && neu) return cp162DSerializeTable(model,syn);
       if (cell && neu !== old){
         const compact = scan.line[cell.end] === '|';
         repls.push({line:li, start:cell.start, end:cell.end, text:cp162DEscapeCell(neu,compact,ticks),
@@ -134,7 +138,10 @@ function cp162DSerializeTable(model,syn){
   const align=model.align.slice(0,nc);while(align.length<nc)align.push('');
   const dl=align.map((a,c)=>cp162DAlignToken(syn.delim.cells[c]?.raw||'---',a));
   const out=[line(model.rows[0],headStyle),line(dl,delStyle)];
-  for(let r=1;r<model.rows.length;r++)out.push(line(model.rows[r],syn.scans[r+1]?cp162DStyleFromScan(syn.scans[r+1]):bodyStyle));
+  for(let r=1;r<model.rows.length;r++){
+    const row = model.rows[r], style = syn.scans[r+1] ? cp162DStyleFromScan(syn.scans[r+1]) : bodyStyle;
+    out.push(line(row, {...style, suffix:model.extraCells?.get(row) ?? style.suffix}));
+  }
   return out.join('\n');
 }
 
@@ -158,7 +165,15 @@ export function enterTableEdit(i,focusCell?,skipUndo?){
   commitMathEdit();exitTableEditLayer1();deactivate(true);if(!skipUndo)pushUndo();
   if(typeof cp162SuspendForBlock==='function')cp162SuspendForBlock(i);
   const el=editor.children[i];if(!el)return;
-  setTableEdit({i,el,model:parseTableModel(raw),cell:focusCell||{r:0,c:0},cp162dExact:true,cp162dSyntax:cp162DTableSyntax(raw)});
+  const syntax = cp162DTableSyntax(raw), model = parseTableModel(raw);
+  // 異動列欄時仍沿用同一個列陣列。多出表頭的原文跟著該列移動，不佔用可編輯欄位。
+  const extraCells = new WeakMap();
+  model.rows.forEach((row, r) => {
+    const scan = syntax.scans[syntax.modelLine[r]];
+    if (scan && scan.cells.length > row.length)
+      extraCells.set(row, scan.line.slice(scan.cells[row.length - 1].end));
+  });
+  setTableEdit({i,el,model:{...model,extraCells},cell:focusCell||{r:0,c:0},cp162dExact:true,cp162dSyntax:syntax});
   setSuppressSel(suppressSel + 1);el.className='block table-editing cp162d-table-editing';el.innerHTML=tableEditHTML(tableEdit.model);
   const table=el.querySelector('table.md-table');if(table){table.classList.add('cp162d-md-table-exact');(table as HTMLElement).dataset.cp162dOrdinary='1';}
   el.querySelectorAll('[data-tact="singlePage"],[data-tact="layoutPanel"]').forEach(x=>x.remove());
@@ -171,8 +186,7 @@ export function syncTableFromDOM(){
 }
 export function rebuildTableEdit(){
   if(!tableEdit||!tableEdit.cp162dExact)return rebuildTableEditBase();
-  const domRows=[...tableEdit.el.querySelectorAll('tr')],domCols=domRows[0]?[...domRows[0].querySelectorAll('[data-r]')].length:0;
-  if(domRows.length===tableEdit.model.rows.length&&domCols===tableEdit.model.rows[0].length)syncTableFromDOM();
+  // 搬移前已讀回輸入。列欄數不變時，舊畫面仍是搬移前的順序。
   const m=tableEdit.model,r=Math.min(tableEdit.cell.r,m.rows.length-1),c=Math.min(tableEdit.cell.c,m.rows[0].length-1);
   blocks[tableEdit.i]=cp162DSerializeTable(m,tableEdit.cp162dSyntax);tableEdit.cp162dSyntax=cp162DTableSyntax(blocks[tableEdit.i]);
   setSuppressSel(suppressSel + 1);tableEdit.el.innerHTML=tableEditHTML(m);const table=tableEdit.el.querySelector('table.md-table');if(table){table.classList.add('cp162d-md-table-exact');table.dataset.cp162dOrdinary='1';}

@@ -1,6 +1,6 @@
 # Welcome to EKdelta
 
-> **Current version: 2.0.1.** Write Markdown notes, Taiwan Thesis documents in Chinese or English, and REVTeX 4.2 journal manuscripts.
+> **Current version: 2.0.4.** Write Markdown notes, Taiwan Thesis documents in Chinese or English, and REVTeX 4.2 journal manuscripts.
 
 EKdelta puts the editor in one HTML file. Open it in a browser, or use it with the desktop shell. Ordinary editing and built-in math work offline; web images need a connection, and REVTeX compilation requires an Engine Pack.
 

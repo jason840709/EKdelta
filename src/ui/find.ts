@@ -1,16 +1,17 @@
 import { caretOffsetIn, setCaret, setCaretRange } from '../core/caret.ts';
 import { toast } from '../core/i18n.ts';
 import { eventSig } from '../core/keymap.ts';
+import { mathEditEl } from '../core/edit-state.ts';
 import { $, $$, activeIndex, blocks, editor, imeKey, settings } from '../core/state.ts';
-import { getRawText, serialize } from '../document/current-text.ts';
+import { currentBlocks, getRawText, serialize } from '../document/current-text.ts';
 import { activeClassFor } from '../editor/activation.ts';
 import { activate, commitMathEdit, deactivate, onEdited } from '../editor/block-lifecycle.ts';
 import { pushUndo } from '../editor/history.ts';
 import { mountDoc } from '../editor/mount.ts';
-import { noIndentBodyToRaw, noIndentParts } from '../markdown/indent.ts';
+import { noIndentBodyToRaw, noIndentParts, noIndentRawToBody } from '../markdown/indent.ts';
 import { persist } from '../storage/workspace.ts';
 import { exitTableEdit } from '../tables/exact-table.ts';
-import { reveal } from '../editor/offscreen.ts';
+import { onFill, reveal } from '../editor/offscreen.ts';
 
 /* ---------- §8b 尋找 / 取代(⌘F,規格 §14.1–14.2) ---------- */
 export const findState = { q:'', cs:false, ww:false, rx:false, hits:[], last:{ i:-1, start:-1 }, timer:null };
@@ -55,7 +56,7 @@ export function closeFind(){
   document.body.classList.remove('findopen', 'findrep');
   clearFound();
   fhApply();
-  editor.focus();
+  editor.focus({ preventScroll: activeIndex < 0 && !mathEditEl });   // 沒有在編輯哪一段（例如剛全部取代完）時，瀏覽器會捲到文件開頭
 }
 /* 找到的那一段閃一下。記得加過標示的段落，就不必在全文裡找。 */
 let foundBlocks: Element[] = [];
@@ -77,16 +78,15 @@ function findHits(){
   const re = q ? fhBuildRe(q, findState.cs, findState.ww, findState.rx) : null;
   $('#fb-input').classList.toggle('rx-err', !!(q && findState.rx && !re));
   if (re){
-    const list = blocks.slice();
-    if (activeIndex >= 0 && editor.children[activeIndex])
-      list[activeIndex] = getRawText(editor.children[activeIndex]);
-    list.forEach((b, i) => {
+    currentBlocks().forEach((b, i) => {
       // 取消縮排的標記只會在開頭，或緊接在引言符號之後；其他段落不必拆
       const mark = b.charCodeAt(0), np = mark === 60 || mark === 62 ? noIndentParts(b) : null, body = np ? np.body : b;
       let m;
       while ((m = re.exec(body))){
         const end = m.index + m[0].length;
-        findState.hits.push({ i, start: np ? noIndentBodyToRaw(np, m.index) : m.index, end: np ? noIndentBodyToRaw(np, end) : end });
+        // 有寬度的命中剛好停在指令前，結尾不含指令。零寬命中的兩端必須在同一側。
+        const beforeMarker = np?.on && end === np.markerStart && end > m.index;
+        findState.hits.push({ i, start: np ? noIndentBodyToRaw(np, m.index) : m.index, end: np && !beforeMarker ? noIndentBodyToRaw(np, end) : end });
         if (m.index === re.lastIndex) re.lastIndex++;
       }
     });
@@ -115,6 +115,7 @@ export function gotoHit(dir){
   const h = hits[idx];
   findState.last = { i: h.i, start: h.start };
   clearFound();
+  if (commitMathEdit() === false) return;       // 結果就在正在編輯的那一段時，打開它會換掉整個編輯框，先寫回
   deactivate(true);
   activate(h.i, h.start);
   const el = editor.children[h.i];
@@ -130,26 +131,42 @@ export function gotoHit(dir){
     if (selNow.rangeCount) CSS.highlights.set('ty-find-cur', new Highlight(selNow.getRangeAt(0).cloneRange()));
   }
 }
+/** 在搜尋時使用的內文座標取代，再依新的引言前綴放回原樣的縮排指令。 */
+function replaceBody(parts: ReturnType<typeof noIndentParts>, hits: { start: number; end: number }[], rep: string): string {
+  let from = 0, body = '';
+  for (const h of hits) {
+    body += parts.body.slice(from, noIndentRawToBody(parts, h.start)) + rep;
+    from = noIndentRawToBody(parts, h.end);
+  }
+  body += parts.body.slice(from);
+  if (!parts.on) return body;
+  const at = parts.kind === 'quote' ? (body.match(/^>[ \t]?/)?.[0].length ?? 0) : 0;
+  return body.slice(0, at) + parts.prefix + body.slice(at);
+}
 export function replaceOne(){
+  // 輸入欄已更新、搜尋結果尚未重算時，先定位新目標，不能改掉上一個搜尋詞。
+  if ($('#fb-input').value !== findState.q){ gotoHit(1); return; }
   const rep = $('#fb-rep').value;
   const h = findState.hits.find(x => x.i === findState.last.i && x.start === findState.last.start);
   if (!h || activeIndex !== h.i){ gotoHit(1); return; }
   const el = editor.children[h.i];
   const src = getRawText(el);
-  const target = src.slice(h.start, h.end);
-  let same;
-  if (findState.rx){
-    const r = fhBuildRe(findState.q, findState.cs, findState.ww, true);
-    same = !!(r && new RegExp('^(?:' + r.source + ')$', r.flags.replace('g','')).test(target));
-  } else same = findState.cs ? target === findState.q : target.toLowerCase() === findState.q.toLowerCase();
-  if (!same){ gotoHit(1); return; }
+  // 前後文、段首與整字邊界都要在原段落判斷，只取出命中文字會丟失這些條件。
+  const parts = noIndentParts(src), start = noIndentRawToBody(parts, h.start);
+  const re = fhBuildRe(findState.q, findState.cs, findState.ww, findState.rx);
+  if (!re){ gotoHit(1); return; }
+  re.lastIndex = start;
+  const hit = re.exec(parts.body);
+  if (!hit || hit.index !== start || start + hit[0].length !== noIndentRawToBody(parts, h.end)){ gotoHit(1); return; }
   pushUndo();
-  const next = src.slice(0, h.start) + rep + src.slice(h.end);
+  const next = replaceBody(parts, [h], rep);
   blocks[h.i] = next;
   el.textContent = next;
   el.className = activeClassFor(next);
-  setCaret(el, h.start + rep.length);
-  findState.last = { i: h.i, start: h.start + rep.length - 1 };
+  const after = parts.on ? noIndentBodyToRaw(noIndentParts(next), start + rep.length) : start + rep.length;
+  setCaret(el, after);
+  // $、前瞻等零寬命中仍在新字後方，必須越過它。一般取代則可能正好緊接下一筆。
+  findState.last = { i: h.i, start: hit[0].length ? after - 1 : after };
   onEdited();
   gotoHit(1);
 }
@@ -163,10 +180,39 @@ export function replaceAll(){
   const md = serialize();
   const re = fhBuildRe(q, findState.cs, findState.ww, findState.rx);
   if (!re){ toast('無效的正規表達式'); return; }
-  const count = (md.match(re) || []).length;
+  // 找尋時略過的縮排指令不能被全文取代。保留跨段正規表示式與原文座標。
+  const hidden: {start:number; end:number}[] = [];
+  if (md.includes('<!--')){
+    let base = 0;
+    for (const block of blocks){
+      if (block.startsWith('<') || block.startsWith('>')){
+        const p = noIndentParts(block), start = base + p.markerStart;
+        if (p.on) hidden.push({start, end:start + p.markerLength});
+      }
+      base += block.length + 1;
+    }
+  }
+  let count = 0, i = 0, next = '';
+  // 有 ^ 或 $ 時，「開頭、結尾」指的是每一段的，和列出來的筆數一致；其餘照整份原文找，才能跨段。
+  if (findState.rx && /[$^]/.test(q.replace(/\\.|\[(?:\\.|[^\]\\])*\]/g, ''))){
+    findHits();
+    const hits = findState.hits;
+    next = blocks.map((raw, index) => {
+      const start = count;
+      while (hits[count]?.i === index) count++;
+      return start === count ? raw : replaceBody(noIndentParts(raw), hits.slice(start, count), rep);
+    }).join('\n');
+  } else next = md.replace(re, (match, ...args) => {
+    // 有命名群組時，最後一個參數是群組物件。
+    const at = args[args.length - (typeof args.at(-1) === 'object' ? 3 : 2)];
+    while (i < hidden.length && hidden[i].end <= at) i++;
+    if (i < hidden.length && hidden[i].start < at + match.length) return match;
+    count++;
+    return rep;
+  });
   if (!count){ toast('找不到「' + q + '」'); return; }
   pushUndo();
-  mountDoc(md.replace(re, () => rep));
+  mountDoc(next);
   onEdited();
   doSearch();
   toast('已取代 ' + count + ' 處');
@@ -286,6 +332,7 @@ export function fhApply(){
 
 /* 載入時的動作：由 src/main.ts 依固定順序呼叫一次。 */
 export function init() {
+onFill(() => { if (findOpen()) fhApply(); });   // 遠處的段落捲到附近才有內容，那時才標得上去
 /* 尋找列事件 */
 $('#fb-input').addEventListener('input', () => {
   clearTimeout(findState.timer);

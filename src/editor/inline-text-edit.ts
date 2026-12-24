@@ -143,6 +143,12 @@ export function startPlainEdit(el, i, caretNode, caretOffset, rawOff, skipUndo =
   let prev = null, next = null;
   try {
     for (const t of top){
+      /* 游標剛好貼在標記的前面或後面（例如按 Enter 離開標記之後），不算在標記裡 */
+      if (caretNode === t.el.parentNode){
+        const at = Array.prototype.indexOf.call(caretNode.childNodes, t.el);
+        if (caretOffset === at){ next = t; break; }
+        if (caretOffset === at + 1){ prev = t; continue; }
+      }
       /* CP37:token 可見文字的 0/尾端是「邊界」而非 token 內部。
          尤其清單以粗體開頭時,0 邊界必須留下零寬 plain-edit,才能 Backspace 取消清單。 */
       if (t.el.contains(caretNode)){

@@ -39,7 +39,7 @@ describe('長文件加速', { concurrency: 3 }, () => {
     const drift = await page.evaluate(async () => { // 同一段在加速前後，與前一段的距離要相同
       const gaps = (list) => list.map((el) => Math.round((el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().top) * 10) / 10);
       const view = scroller.getBoundingClientRect(), near = [...editor.children].filter((el) => { const r = el.getBoundingClientRect(); return r.height && r.top > view.top && r.bottom < view.bottom; }).slice(1);
-      const now = gaps(near); editor.querySelectorAll('.offscreen').forEach((el) => el.classList.remove('offscreen')); const plain = gaps(near);
+      const now = gaps(near); __EKD_OFFSCREEN__.resumeAll(); const plain = gaps(near);
       return now.filter((g, i) => g !== plain[i]).length;
     });
     assert.equal(drift, 0);
@@ -47,7 +47,7 @@ describe('長文件加速', { concurrency: 3 }, () => {
 
   test('大綱跳到遠處的標題，再在那裡打字', () => withApp(async ({ page }) => {
     await open(page); await settled(page);
-    await page.evaluate(() => { [...editor.querySelectorAll('h2')].find((h) => h.textContent.includes('小節 35')).scrollIntoView({ block: 'center' }); });
+    await page.evaluate(() => { editor.children[blocks.findIndex((b) => b.startsWith('## 小節 35'))].scrollIntoView({ block: 'center' }); });
     await page.waitForTimeout(400);
     const box = await page.evaluate(() => { const r = [...editor.querySelectorAll('h2')].find((h) => h.textContent.includes('小節 35')).getBoundingClientRect(); return { x: r.left + 60, y: r.top + r.height / 2, height: innerHeight }; });
     assert.ok(box.y > 0 && box.y < box.height, `標題在 y=${box.y}`);
@@ -102,7 +102,7 @@ describe('長文件加速', { concurrency: 3 }, () => {
     });
     await open(page); await settled(page);
     const fast = await pages();
-    await page.evaluate(() => { editor.querySelectorAll('.offscreen').forEach((el) => el.classList.remove('offscreen')); });
+    await page.evaluate(() => { __EKD_OFFSCREEN__.resumeAll(); });
     assert.equal(await pages(), fast);
   }));
 });

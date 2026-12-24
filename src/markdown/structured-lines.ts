@@ -1,6 +1,11 @@
 import { blocks } from '../core/state.ts';
 import { Markdown } from './engine.ts';
 
+// 勾選框在正文前面。正文中的 [x] 可能是連結文字，不能優先尋找已勾選的記號。
+export function toggleTaskMarker(raw: string){
+  return raw.replace(/\[([ xX])\]/, (_, state) => state === ' ' ? '[x]' : '[ ]');
+}
+
 /* CP152：清單與引言是「結構化單行區塊」。模型仍保存標準 Markdown，
    但日常輸入只編輯內容根節點，marker／引用框始終保持渲染。 */
 export function structuredIndentColumns(s){

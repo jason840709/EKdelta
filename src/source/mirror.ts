@@ -50,21 +50,23 @@ export function srcInlineTokens(text,base,out){
   }
   return dst;
 }
-export function srcLineTokens(line,st,idx){
+/** paint 為 false 時只更新狀態（圍欄、檔頭、註解），不找著色範圍。會改變狀態的情形都在最前面。 */
+export function srcLineTokens(line,st,idx,paint=true){
   const x=String(line==null?'':line),out=[];
   if(st.comment){
     const end=x.indexOf('-->');
     if(end<0){srcPushToken(out,'comment',0,x.length);return out;}
-    st.comment=false;srcPushToken(out,'comment',0,end+3);srcInlineTokens(x.slice(end+3),end+3,out);return out;
+    st.comment=false;srcPushToken(out,'comment',0,end+3);if(paint)srcInlineTokens(x.slice(end+3),end+3,out);return out;
   }
   if(x.includes('<!--')&&!x.includes('-->')){
-    const p=x.indexOf('<!--');st.comment=true;srcInlineTokens(x.slice(0,p),0,out);srcPushToken(out,'comment',p,x.length);return out;
+    const p=x.indexOf('<!--');st.comment=true;if(paint)srcInlineTokens(x.slice(0,p),0,out);srcPushToken(out,'comment',p,x.length);return out;
   }
   if(idx===0&&/^---\s*$/.test(x)){st.front=true;srcPushToken(out,'front',0,x.length);return out;}
   if(st.front){if(/^(---|\.\.\.)\s*$/.test(x))st.front=false;srcPushToken(out,'front',0,x.length);return out;}
   const fm=x.match(/^\s*(`{3,}|~{3,})(.*)$/);
   if(fm){if(!st.fence)st.fence=fm[1][0];else if(fm[1][0]===st.fence)st.fence='';srcPushToken(out,'fence',0,x.length);return out;}
   if(st.fence){srcPushToken(out,'code',0,x.length);return out;}
+  if(!paint)return out;
   const h=x.match(/^(\s{0,3})(#{1,6})(\s+)(.*)$/);
   if(h){const a=h[1].length,b=a+h[2].length+h[3].length;srcPushToken(out,'marker',a,b);srcPushToken(out,'heading',b,x.length);return out;}
   const q=x.match(/^(\s*)(>+)(\s?)(.*)$/);
@@ -97,6 +99,7 @@ export function srcSyncScroll(){
   if (!srcHighlight || !srcGutterInner) return;
   srcHighlight.style.transform='translate(' + (-srcview.scrollLeft) + 'px,' + (-srcview.scrollTop) + 'px)';
   srcGutterInner.style.transform='translateY(' + (-srcview.scrollTop) + 'px)';
+  paintNear();
 }
 /* 1.1.7.5：透明 textarea 與著色鏡像是一個幾何交易。clientWidth／
    offsetWidth 只回傳整數，但 REVTeX 分隔線可停在 1/64 CSS px；只同步整數寬度
@@ -174,6 +177,28 @@ function repaint(row: Row, tokens: { kind: string; start: number; end: number }[
     paints!.get(t.kind).add(range);row.paint.push([t.kind,range]);
   }
 }
+
+/* 很長的文件只替畫面附近的行上色。著色範圍有十幾萬個時，每打一個字，瀏覽器都要把全部的範圍核對一遍。 */
+const LONG = 4000, AHEAD = 150;
+let colored = new Set<Row>(), coloredFrom = 0, coloredTo = -1;
+/** 捲到 y 時最上面是第幾行。 */
+function lineAt(y: number): number {
+  let low=0,high=rows.length-1;
+  while(low<high){const middle=(low+high+1)>>1;if(rows[middle].el.offsetTop<=y)low=middle;else high=middle-1;}
+  return low;
+}
+/** changed：有行換過，範圍沒變也要重看。 */
+function paintNear(changed=false): void {
+  if(rows.length<=LONG||!settings.srcmode)return;
+  const first=lineAt(srcview.scrollTop),last=lineAt(srcview.scrollTop+srcview.clientHeight);
+  if(!changed&&first>=coloredFrom&&last<=coloredTo)return;
+  coloredFrom=Math.max(0,first-AHEAD);coloredTo=Math.min(rows.length-1,last+AHEAD);
+  const next=new Set(rows.slice(coloredFrom,coloredTo+1));
+  for(const row of colored)if(!next.has(row))unpaint(row);
+  for(let i=coloredFrom;i<=coloredTo;i++)if(!colored.has(rows[i]))repaint(rows[i],srcLineTokens(rows[i].text,stateOf(rows[i].before),i));
+  colored=next;
+}
+function stateOf(key: string): ScanState { const [fence,front,comment]=key.split('|');return {fence,front:front==='1',comment:comment==='1'}; }
 function newRow(text: string): Row {
   const el=document.createElement('div'),node=document.createTextNode(text||'\u200b');
   el.className='src-line';el.appendChild(node);
@@ -203,33 +228,44 @@ export function srcMeasureGutter(){
 export function srcRenderDecorations(){
   if (!srcHighlight) return;
   const value=String(srcview.value||'').replace(/\r\n?/g,'\n'),lines=value.split('\n');
-  if(srcHighlight.childElementCount!==rows.length){rows.forEach(unpaint);rows=[];srcHighlight.replaceChildren();}
+  if(srcHighlight.childElementCount!==rows.length){rows.forEach(unpaint);rows=[];colored.clear();srcHighlight.replaceChildren();}
   let head=0,tail=0;const least=Math.min(lines.length,rows.length);
   while(head<least&&rows[head].text===lines[head])head++;
   while(tail<least-head&&rows[rows.length-1-tail].text===lines[lines.length-1-tail])tail++;
   if(head<lines.length||head<rows.length){
     const old=rows.slice(head,rows.length-tail),fresh=lines.slice(head,lines.length-tail).map(newRow),after=rows[rows.length-tail]?.el??null;
-    for(const row of old){unpaint(row);row.el.remove();}
+    for(const row of old){unpaint(row);colored.delete(row);row.el.remove();}
     const frag=document.createDocumentFragment();for(const row of fresh)frag.appendChild(row.el);
     srcHighlight.insertBefore(frag,after);
     const next=rows.slice(0,head);for(const row of fresh)next.push(row);for(let i=rows.length-tail;i<rows.length;i++)next.push(rows[i]);
-    rows=next;
+    if((rows.length>LONG)!==(next.length>LONG)){rows.forEach(unpaint);colored.clear();for(const row of next)row.before='';}   // 跨過門檻，兩種做法要換過來
+    rows=next;const near=rows.length>LONG;
     /* 從第一個不同的行往下重新掃；掃過新的行之後，狀態又和舊的一樣，後面就都不必再掃 */
-    const st: ScanState=head?resumeState(head):{fence:'',front:false,comment:false},settled=lines.length-tail;
-    for(let i=head;i<rows.length;i++){
+    const start=head&&rows[head-1].before?head:0,st: ScanState=start?resumeState(start):{fence:'',front:false,comment:false},settled=lines.length-tail;
+    for(let i=start;i<rows.length;i++){
       const row=rows[i],before=stateKey(st,i);
       if(i>=settled&&row.before===before)break;
-      row.before=before;repaint(row,srcLineTokens(row.text,st,i));
+      row.before=before;
+      if(near){srcLineTokens(row.text,st,i,false);if(colored.delete(row))unpaint(row);}else repaint(row,srcLineTokens(row.text,st,i));
     }
     let pos=0;srcLineMeta=lines.map(line=>{const at={start:pos,length:line.length};pos+=line.length+1;return at;});
   }
   srcHighlight.style.width=srcMirrorLayoutWidth()+'px';
+  paintNear(true);
   srcMeasureGutter();
+}
+/** 離開原始碼模式時，很長的文件把著色層收掉。留著的話，下次進來要先照舊的樣子整份排一次、再重排一次，
+    一百萬字會多佔幾百 MB，也比重新產生慢。 */
+export function srcDropMirror(): void {
+  if(rows.length<=LONG)return;
+  cancelAnimationFrame(srcDecorRaf);cancelAnimationFrame(srcMeasureRaf);
+  rows.forEach(unpaint);rows=[];colored.clear();coloredTo=-1;numberHeights=[];activeLine=activeNumber=null;
+  srcHighlight.replaceChildren();srcGutterInner.replaceChildren();
 }
 /** 掃完第 i-1 行之後的狀態。 */
 function resumeState(i: number): ScanState {
-  const [fence,front,comment]=rows[i-1].before.split('|'),st={fence,front:front==='1',comment:comment==='1'};
-  srcLineTokens(rows[i-1].text,st,i-1);return st;
+  const st=stateOf(rows[i-1].before);
+  srcLineTokens(rows[i-1].text,st,i-1,false);return st;
 }
 export function srcScheduleDecorations(){
   cancelAnimationFrame(srcDecorRaf); srcDecorRaf=requestAnimationFrame(srcRenderDecorations);

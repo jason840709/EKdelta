@@ -1,6 +1,6 @@
 {
   "name": "ekdelta",
-  "version": "2.0.1",
+  "version": "2.0.4",
   "private": true,
   "description": "EKdelta：Markdown、臺灣學位論文與國際期刊寫作",
   "engines": {

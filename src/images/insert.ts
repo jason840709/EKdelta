@@ -1,8 +1,8 @@
 import { inlineSyntax as EKInlineSyntax } from '../markdown/inline/scanner.ts';
 import { tableEdit } from '../core/edit-state.ts';
-import { TT, toast } from '../core/i18n.ts';
+import { TT, activeFile, toast } from '../core/i18n.ts';
 import { cleanImageLinkPrefix, cleanImageSubfolder } from '../core/settings-schema.ts';
-import { activeIndex, blocks, editor, settings } from '../core/state.ts';
+import { activeIndex, blocks, composing, editor, settings } from '../core/state.ts';
 import { onEdited } from '../editor/block-lifecycle.ts';
 import { pushUndo } from '../editor/history.ts';
 import { insertTextAtCaret } from '../editor/insert-text.ts';
@@ -82,23 +82,16 @@ export async function saveImageBlob(file){
     toast('未連結資料夾:圖片以內嵌方式插入(建議連結資料夾存成檔案)');
   return dataURL;
 }
-export function insertImageMD(path, altHint){
+/** put：放進指定的位置（見 input/image-place.ts）；沒有就放在正在編輯的地方，也沒有就加在文件最後面。 */
+export function insertImageMD(path, altHint, put?: (md: string) => void){
   const api=EKInlineSyntax;
   const encoded=api&&typeof api.encodeImage==='function'?api.encodeImage({label:altHint||'',destination:String(path)}):null;
   if(encoded&&!encoded.ok){toast(TT('圖片說明或路徑含不支援的字元，請先修改。','The image description or path contains unsupported characters. Please edit it first.'));return;}
   const md = encoded?(encoded as { text: string }).text:`![${(altHint || '').replace(/[\[\]\n]/g, '')}](${path})`;
-  if (tableEdit){
-    document.execCommand('insertText', false, md);
-    syncTableFromDOM(); onEdited();
-    return;
-  }
-  if (activeIndex >= 0){
-    pushUndo();
-    insertTextAtCaret(md);
-    onEdited();
-    return;
-  }
-  pushUndo();                                   // 無啟用區塊 → 附加到文件尾
+  if (put) return put(md);
+  if (tableEdit){ document.execCommand('insertText', false, md); syncTableFromDOM(); onEdited(); return; }   // 嵌入的網頁直接呼叫時，沒有指定位置
+  pushUndo();
+  if (activeIndex >= 0){ insertTextAtCaret(md); onEdited(); return; }
   blocks.push(md);
   const el = document.createElement('div');
   el.className = 'block';
@@ -107,11 +100,18 @@ export function insertImageMD(path, altHint){
   onEdited();
   reveal(el, { block: 'center' });
 }
-export async function handleImageFiles(fileList, altBase){
+export async function handleImageFiles(fileList, altBase, put?: (md: string) => void){
   const arr = [...fileList].filter(f => f && /^image\//.test(f.type));
   if (!arr.length) return;
+  const destination = activeFile();
   for (const f of arr){
     const p = await saveImageBlob(f);
-    if (p) insertImageMD(p, (f.name || altBase || '').replace(/\.[a-z0-9]+$/i, '') || altBase);
+    while (composing) await new Promise(r => setTimeout(r, 60));   // 注音、拼音還沒選好字時動到文件，組到一半的字會不見
+    // 讀圖或等資料夾授權期間可能已切檔。不可套用另一份稿件的游標。
+    if (activeFile() !== destination){
+      toast(TT('文件已切換，請回原文件重新插入未完成的圖片。','Document changed. Insert the remaining images in the original document.'));
+      return;
+    }
+    if (p) insertImageMD(p, (f.name || altBase || '').replace(/\.[a-z0-9]+$/i, '') || altBase, put);
   }
 }

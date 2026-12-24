@@ -21,21 +21,47 @@ function ordinaryStart(line){
   if(c<128)return !(c<=32||c===96||c===126||c===36||c===92||c===60||c===45||c===124||c===58||c===61);
   return !/^\s/.test(line);
 }
-export function splitToBlocks(md){
+
+/* 縮排四格以上的「- 項目」在清單裡是下一層的項目，在別處才是縮排程式碼，所以要知道走到這裡是不是在清單裡。
+   清單從一個項目開始；空白行之後遇到不縮排的一般文字，或遇到標題、引言、圍欄、表格這些，就結束。 */
+const LIST_ITEM=/^[ \t]*(?:[-+*]|\d+[.)])[ \t]/;
+export interface ListState { list: boolean; blank: boolean }
+/** 走過一段之後的狀態。 */
+export function passBlock(st: ListState, block: string): void {
+  const c=block.charCodeAt(0);
+  if(block===''||(c<=32&&!block.trim())){st.blank=true;return;}
+  if(c<=32&&/^(?:  | ?\t)/.test(block)){st.blank=false;return;}                  // 縮排的，屬於前面的清單（有的話）
+  if(c<128&&LIST_ITEM.test(block))st.list=true;
+  else if(st.list)st.list=!st.blank&&!block.includes('\n')&&!/^ ?[#>`~|<$\\=:]/.test(block);   // 緊接在項目後面的一般文字，還是同一項
+  st.blank=false;
+}
+/** 第 end 段之前的狀態：往回找到「空白行之後、不縮排」的那一段，再往前的都沒有影響。 */
+export function listStateAt(blocks: string[], end: number): ListState {
+  const st={list:false,blank:false};let from=end-1;
+  while(from>0&&!(blocks[from].trim()&&!/^[ \t]/.test(blocks[from])&&!blocks[from-1].trim()))from--;
+  for(let i=Math.max(0,from);i<end;i++)passBlock(st,blocks[i]);
+  return st;
+}
+/** before：這段文字之前的狀態（只重切一部分時用）。 */
+export function splitToBlocks(md,before: ListState={list:false,blank:false}){
+  const st={...before};
   const text=String(md),lines=(text.includes('\r')?text.replace(/\r\n?/g,'\n'):text).split('\n');
   const out=[];let noDollarCloserFrom=Infinity;
   for(let i=0;i<lines.length;i++){
     const line=lines[i],below=lines[i+1];
+    if(i)passBlock(st,out[out.length-1]);
     if(line===''||(ordinaryStart(line)&&(!below||ordinaryStart(below)))){out.push(line);continue;}
     /* Markdown block parser 先判斷 M（indented code），再進入 heading/table/HTML。
        opening 必須含非空內容；continuation 使用 L，只要求四空格或 Tab prefix。 */
     if(INDENTED_CODE_OPEN_RE.test(lines[i])){
+      if(st.list&&LIST_ITEM.test(lines[i])){out.push(lines[i]);continue;}
+      const more=l=>INDENTED_CODE_PREFIX_RE.test(l)&&!(st.list&&LIST_ITEM.test(l));
       const buf=[lines[i]];let j=i+1;
       while(j<lines.length){
-        if(INDENTED_CODE_PREFIX_RE.test(lines[j])){buf.push(lines[j]);j++;continue;}
+        if(more(lines[j])){buf.push(lines[j]);j++;continue;}
         if(/^\s*$/.test(lines[j])){
           let k=j+1;while(k<lines.length&&/^\s*$/.test(lines[k]))k++;
-          if(k<lines.length&&INDENTED_CODE_PREFIX_RE.test(lines[k])){while(j<k)buf.push(lines[j++]);continue;}
+          if(k<lines.length&&more(lines[k])){while(j<k)buf.push(lines[j++]);continue;}
         }
         break;
       }

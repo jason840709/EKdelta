@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../core/settings-rules.ts';
 import { splitToBlocks } from '../block-split.ts';
-import { highlight } from '../code-highlight.ts';
+import { highlight, markdownNestedItem } from '../code-highlight.ts';
 import {
   cp162Frag,
   cp162NodeAttrs,
@@ -140,6 +140,7 @@ export function cp162RenderNodeBase(n,depth=0){
 }
 export function cp162HasDeepSemantics(n){
   if(n.type==='paragraph')return n.lines.length>1;
+  if(n.type==='indented_code')return n.lines.length===1&&markdownNestedItem(n.lines[0].record.raw);   // 不在清單裡：逐段看會以為是清單項目，照這裡的判斷畫成程式碼
   if(n.type==='blockquote'||n.type==='alert'){
     if(n.blockRange.end>n.blockRange.start)return true;
     return n.type==='alert'||n.children.some(x=>x.type!=='paragraph'||x.lines.length>1);

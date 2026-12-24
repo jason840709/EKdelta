@@ -24,7 +24,7 @@ async function collect(html,part){
         const r=res[d.id]={},at=s=>{window.parityAt=d.id+' / '+s;};at('掛載');M.setMode('markdown');files.push({id:'x-'+d.id,name:'x.md',content:d.raw});switchFile('x-'+d.id);
         /* 清單投影與缺圖標記是非同步的：連續三次相同才算穩定。 */
         await wait(90);for(let prev='',same=0,n=0;same<3&&n<40;n++){await wait(16);const now=editor.innerHTML;same=now===prev?same+1:0;prev=now;}
-        r.dom=norm(editor.innerHTML);r.raw=window.__CP98_LOSSLESS_CORE__.activeSource();r.serialize=serialize();
+        window.__EKD_OFFSCREEN__?.resumeAll?.();r.dom=norm(editor.innerHTML);r.raw=window.__CP98_LOSSLESS_CORE__.activeSource();r.serialize=serialize();
         const K=window.__CP171__;try{r.tex=K.need('emit').mainTex(d.raw,{settings}).tex;}catch(e){r.tex='ERR '+e.message;}
         /* 走真正的匯出指令，攔下要下載的內容，不落地存檔。 */
         for(const [k,name] of [['html','exportHTML'],['texFile','exportTex'],['md','exportMD']]){

@@ -284,7 +284,7 @@ export function collectPdfNavLinks(metas, wPt, hPt){
 }
 /* CP126-DIAG1:PDF 診斷層。這一版刻意不帶入 CP127/CP128/CP129 的分頁／clone 改寫；
    視覺輸出仍是原始 CP126。內部目錄連結屬於附加功能，失敗時只警告，不得讓正文 PDF 完全無法輸出。 */
-export const PDF_DIAG_BUILD = 'EKDELTA-2.0.1';
+export const PDF_DIAG_BUILD = 'EKDELTA-2.0.4';
 export let lastPdfDiagnostic = null, pdfDiagnosticSequence = 0;
 export function pdfDiagTry(fn, fallback=null){ try { return fn(); } catch(_){ return fallback; } }
 export function pdfDiagRect(el){

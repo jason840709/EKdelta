@@ -43,6 +43,7 @@ import {
 import { hideMathPreview } from './math-preview.ts';
 import { paperRawToDomPoint } from './rendered-mapping.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
+import { splitMarks } from '../markdown/format/cut.ts';
 import { structuredListHeadingInfo } from '../markdown/list-structure.ts';
 import { renderBlockHTML } from '../markdown/render.ts';
 import { blockType } from '../markdown/smart-typography.ts';
@@ -207,8 +208,8 @@ export function handleStructuredEditEnterBase(info, shift){
   const rawPos = Math.max(0, Math.min(current.length, info.start + localOff));
   let part = structuredBlockParts(current);
   if (!part) return false;
+  const sr=structuredSelectionOffsets(mathEditEl,info)||{start:localOff,end:localOff};
   if(shift){
-    const sr=structuredSelectionOffsets(mathEditEl,info)||{start:localOff,end:localOff};
     const plan=structuredSoftBreakPlan(current,info.start+sr.start,info.start+sr.end);
     if(!plan)return false;
     const selection=typeof captureBlockCommandSelection==='function'?captureBlockCommandSelection():null;
@@ -230,7 +231,8 @@ export function handleStructuredEditEnterBase(info, shift){
     return true;
   }
   const contentPos = Math.max(0, Math.min(part.content.length, rawPos - part.contentStart));
-  const head = part.content.slice(0, contentPos), tail = part.content.slice(contentPos);
+  const contentEnd = Math.max(contentPos, info.start + sr.end - part.contentStart);
+  const [head, tail] = splitMarks(part.content, contentPos, contentEnd);
   blocks[i] = part.prefix + head;
   blockEl.className = 'block';
   blockEl.innerHTML = renderBlockHTML(blocks[i]);

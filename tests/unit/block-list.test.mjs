@@ -8,7 +8,7 @@ let state = 11;
 const random = (n) => { state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff; return Math.floor((state / 0x80000000) * n); };
 const pick = (list) => list[random(list.length)];
 const EVERY = ['', '', ' ', '文字', '# 標題', '---', '...', '===', '- 項目', '> 引言', '```', '~~~', '$$', '$$x$$', 'x$$', '\\[', '\\]', '| a | b |', 'a|b', '---|---', '<div>', '</div>', '    code', '     '];
-const SETS = [['<!-- ekdeta-html-table: {"a":1} -->', 'a|b', '---|---', 'x', ''], ['$$', 'x', 'x$$', '', '$$x$$'], ['---', 'x', '...', ''], ['    a', '', '\tb', 'x', '  '], ['<div>', '</div>', '', 'x'], ['```', '~~~', 'x', ''], EVERY, EVERY];
+const SETS = [['<!-- ekdeta-html-table: {"a":1} -->', 'a|b', '---|---', 'x', ''], ['$$', 'x', 'x$$', '', '$$x$$'], ['---', 'x', '...', ''], ['    a', '', '\tb', 'x', '  '], ['<div>', '</div>', '', 'x'], ['```', '~~~', 'x', ''], ['- a', '    - b', '        - c', '\t- d', '    x', '', 'e', '1. f', '   g', '    2. h', '# i', '  j'], ['- a', '    - b', '    - c', '', 'x'], EVERY, EVERY];
 
 test('隨機編輯後切出的段落，和整份重切相同', () => {
   for (let round = 0; round < 1500; round++) {

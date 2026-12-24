@@ -3,6 +3,7 @@
 import { blocks, editor } from '../core/state.ts';
 import { twthesisRawBlockIsZeroInk } from '../layout/geometry.ts';
 import { outline } from '../layout/outline.ts';
+import { contentForAll, huge } from './hollow.ts';
 
 const FIRST = 'twthesis-heading-first';
 const VISIBLE = 'img,table,figure,pre,.md-math-block,.twthesis-titlepage,.twthesis-titlebackpage,.twthesis2-approvalpage';
@@ -21,7 +22,8 @@ function conceal(el: HTMLElement, lead: boolean, zeroInk: boolean): void {
 
 /* CP17:附錄分界標記後的所有區塊標記 .twthesis-app(供字母章號計數與目錄)。冪等、便宜。 */
 export function decorateTwThesis(){
-  const entries = outline();
+  contentForAll();
+  const entries = huge() ? [] : outline();   // 一般模式的超大文件：遠處沒有內容可看，標題後第一段的標記也只有論文用得到
   /* CP160:標題後第一個非空普通段落只依 Markdown 結構標記，A4 換頁不參與。
      空白／純註解 block 可略過；若先遇到圖片、表格、引言等其他內容，便結束
      本次章節起首判斷。class 只屬 renderer，serialize() 仍完全讀取 blocks。 */

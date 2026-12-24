@@ -11,8 +11,8 @@ import { notes } from './corpus.mjs';
 import { ready } from './page.mjs';
 
 if (process.platform !== 'darwin') { console.log('只能在 macOS 上量，略過'); process.exit(); }
-/** 每一種長度的上限（MB）。2026-12 量到 318、750、1500；1.3.2 是 528、1444、3690 以上。 */
-const LIMIT = { 30: 450, 100: 950, 300: 1900 };
+/** 每一種長度的上限（MB）。2026-12 量到 223、371、662；2.0.2 是 331、744、1574，1.3.2 是 528、1444、3690 以上。 */
+const LIMIT = { 30: 330, 100: 520, 300: 900 };
 const { chromium } = createRequire(import.meta.url)(process.env.EKDELTA_PLAYWRIGHT || 'playwright');
 const args = process.argv.slice(2), at = args.indexOf('--chars'), sizes = (at < 0 ? '100' : args.splice(at, 2)[1]).split(',').map(Number);
 const variants = (args.length ? args : ['目前=dist/EKdelta.html']).map((a) => { const i = a.indexOf('='); return [a.slice(0, i), 'file://' + resolve(a.slice(i + 1))]; });

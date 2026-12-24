@@ -2,7 +2,8 @@
 import { inlineSyntax as EKInlineSyntax } from '../markdown/inline/scanner.ts';
 import { blocks, editor, isTwThesis2Theme, isTwThesisTheme } from '../core/state.ts';
 import { paragraphBindingCall } from './paragraph-binding.ts';
-import { RE } from '../markdown/code-highlight.ts';
+import { RE, markdownIsIndentedCode, markdownSetextLevel } from '../markdown/code-highlight.ts';
+import { cp162DNormRef } from '../markdown/definitions.ts';
 import { inlineBodyBounds } from '../markdown/format/delimiters.ts';
 import { sanitizeTag } from '../markdown/html-sanitize.ts';
 import { noIndentBodyToRaw, noIndentParts } from '../markdown/indent.ts';
@@ -336,7 +337,41 @@ export function paperStyleInnerBounds(raw, r){
   }
   return null;
 }
+/* 參照式連結 [文字][名稱] 和 <網址>，畫面上只看得到中間的字。換算位置時先把看不到的括號拿掉，算完再加回來。 */
+interface HiddenLinkMarks { shown: string; hidden: { from: number; to: number; opening: boolean; link: Element }[] }
+function hiddenLinkMarks(el: Element, raw: string): HiddenLinkMarks | null {
+  if (raw.includes('\n') || !/\]\[|<\S+>/.test(raw)) return null;
+  const links = [...el.querySelectorAll('a.md-ref-a,a.md-autolink')] as HTMLElement[], hidden: HiddenLinkMarks['hidden'] = [];
+  if (!links.length) return null;
+  let next = 0;
+  for (const m of raw.matchAll(/\[([^\]\n]+)\]\[([^\]\n]*)\]|<([^\s<>]+)>/g)) {
+    const label = m[1] ?? m[3], at = links.findIndex((a, k) => k >= next && (m[1] ? a.dataset.ref === cp162DNormRef(m[2] || m[1]) : a.textContent === label && !a.dataset.ref));
+    if (at < 0) continue;
+    next = at + 1;
+    const from = m.index + 1, to = from + label.length;
+    hidden.push({ from: m.index, to: from, opening: true, link: links[at] }, { from: to, to: m.index + m[0].length, opening: false, link: links[at] });
+  }
+  let shown = '', done = 0;
+  for (const h of hidden) { shown += raw.slice(done, h.from); done = h.to; }
+  return hidden.length ? { shown: shown + raw.slice(done), hidden } : null;
+}
+/** 畫面上的一點在原稿的哪裡；算不出來是 null。 */
 export function paperPointToRaw(el, raw, node, off, clientX?, clientY?){
+  if (!node || !el.contains(node)) return null;
+  const marks = hiddenLinkMarks(el, raw);
+  let at = shownPointToRaw(el, marks?.shown ?? raw, node, off, clientX);
+  if (!Number.isFinite(at)) return at;
+  /* 剛好在括號旁邊時，看那一點在不在連結裡面 */
+  for (const h of marks?.hidden ?? []) if (h.from < at || (h.from === at && h.opening === h.link.contains(node))) at += h.to - h.from;
+  /* 換行標籤 <br> 前面那一行的最後面，和下一行的最前面，看得到的字數一樣 */
+  if (node.nodeType === Node.TEXT_NODE && off === node.data.length) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_ALL); walk.currentNode = node;
+    const br = raw.slice(0, at).match(/<br\s*\/?>$/i);
+    if (br && (walk.nextNode() as Element | null)?.nodeName === 'BR') at -= br[0].length;
+  }
+  return at;
+}
+function shownPointToRaw(el, raw, node, off, clientX?){
   try {
     if (!node || !el.contains(node)) return null;
     const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('pointToSource',node,off):null;
@@ -600,9 +635,14 @@ export function paperMappedDomToRaw(host, raw, node, off, siBase = 0, miBase = 0
   const rel=(map.total===rg.toString().length)?map.toRaw(vis):Math.min(seg.length,Math.max(0,vis));
   return runStart+rel;
 }
+// 用第二個擷取群組的實際起訖位置，避免把結尾的「 ##」算成前綴。
+const headingBounds = new RegExp(RE.h.source, 'd');
 export function paperHeadingProjection(raw){
-  raw=String(raw ?? ''); const m=raw.match(RE.h); if (!m) return null;
-  const lvl=m[1].length, bodyStart=m[0].length-m[2].length; let txt=m[2], removed=0;
+  raw=String(raw ?? '');
+  const m=raw.match(headingBounds), lvl=m ? m[1].length : markdownSetextLevel(raw);
+  if (!lvl) return null;
+  const [bodyStart, end] = m ? m.indices[2] : [0, raw.indexOf('\n')];
+  let txt=raw.slice(bodyStart,end), removed=0;
   const isFM=isTwThesisTheme()&&lvl===1&&/^\s*(中文摘要|英文摘要|Chinese Abstract(?:\s*\(Optional\))?|摘要|Abstract|誌\s*謝|致\s*謝|Acknowledge?ments?|目錄|Contents|Table of Contents|參考文獻|參考書目|References?|Bibliography)\s*$/i.test(txt.trim());
   const strip = re => { const before=txt; txt=txt.replace(re,''); removed += before.length-txt.length; };
   if (isTwThesisTheme()&&!isFM){
@@ -613,7 +653,7 @@ export function paperHeadingProjection(raw){
     }
     strip(/^\s*(\d+(\.\d+)*|[A-Za-z]\.\d+(\.\d+)*)\s*[：:.．、\s　]*/);
   }
-  return {lvl,start:bodyStart+removed,end:raw.length,text:txt};
+  return {lvl,start:bodyStart+removed,end,text:txt};
 }
 export function paperCaptionProjection(raw){
   raw=String(raw ?? '');
@@ -626,6 +666,25 @@ export function paperCaptionProjection(raw){
 export function paperFenceProjection(raw, type){
   raw=String(raw ?? '');
   if (type==='code'){
+    if (markdownIsIndentedCode(raw)) {
+      // 和 block-render 相同，每行各去掉一次縮排。記住每一行的原稿與畫面起點。
+      let source = 0, visible = 0;
+      const lines = raw.split('\n').map(line => {
+        const text = line.replace(/^(?: {4}| {0,3}\t)/, '');
+        const row = { text, start: source + line.length - text.length, visible };
+        source += line.length + 1; visible += text.length + 1;
+        return row;
+      });
+      const toRaw = (at: number) => {
+        const row = lines.findLast(line => line.visible <= at);
+        return row.start + at - row.visible;
+      };
+      const toVisible = (at: number) => {
+        const row = lines.findLast(line => line.start <= at);
+        return row.visible + Math.min(row.text.length + 1, at - row.start);
+      };
+      return { start: lines[0].start, end: raw.length, text: lines.map(line => line.text).join('\n'), toRaw, toVisible };
+    }
     const first=raw.indexOf('\n'), last=raw.lastIndexOf('\n');
     const start=first<0?raw.length:first+1;
     const tail=last>=0?raw.slice(last+1):'';
@@ -653,7 +712,7 @@ export function paperSpecialRawToDomPoint(el,raw,rawOff){
     return {handled:true,point:{node:cap,off:0}};
   }
   const type=blockType(raw),fp=paperFenceProjection(raw,type);
-  if(type==='code'&&fp){ const host=el.querySelector(':scope > pre.md-pre code'); if(host){const o=Math.max(fp.start,Math.min(fp.end,Number(rawOff)||0));return{handled:true,point:paperLiteralRawToDomPoint(host,raw.slice(fp.start,fp.end),o-fp.start)};} }
+  if(type==='code'&&fp){ const host=el.querySelector(':scope > pre.md-pre code'); if(host){const o=Math.max(fp.start,Math.min(fp.end,Number(rawOff)||0));return{handled:true,point:paperLiteralRawToDomPoint(host,fp.text ?? raw.slice(fp.start,fp.end),fp.toVisible ? fp.toVisible(o) : o-fp.start)};} }
   if(type==='math'&&fp){ const host=el.querySelector(':scope > .md-math-block .mjx,:scope > .md-math-block'); if(host){const o=Math.max(fp.start,Math.min(fp.end,Number(rawOff)||0));return{handled:true,point:paperMathApproxPoint(host,fp.start,fp.end,o)};} }
   return {handled:false,point:null};
 }
@@ -668,7 +727,7 @@ export function paperSpecialDomToRaw(el,raw,node,off,clientX){
     return {handled:true,off:cp.bodyStart};
   }
   const type=blockType(raw),fp=paperFenceProjection(raw,type);
-  if(type==='code'&&fp){const host=el.querySelector(':scope > pre.md-pre code');if(host&&host.contains(node)){const q=paperLiteralDomToRaw(host,raw.slice(fp.start,fp.end),node,off);return{handled:true,off:fp.start+(q==null?0:q)};}}
+  if(type==='code'&&fp){const host=el.querySelector(':scope > pre.md-pre code');if(host&&host.contains(node)){const q=paperLiteralDomToRaw(host,fp.text ?? raw.slice(fp.start,fp.end),node,off) ?? 0;return{handled:true,off:fp.toRaw ? fp.toRaw(q) : fp.start+q};}}
   if(type==='math'&&fp){const host=el.querySelector(':scope > .md-math-block .mjx,:scope > .md-math-block');if(host&&host.contains(node))return{handled:true,off:paperMathApproxRaw(host,fp.start,fp.end,clientX)};}
   return {handled:false,off:null};
 }
@@ -721,6 +780,13 @@ export function paperPlainNodesBetween(el, top, prev, next){
 /* raw 插入點 → 渲染 DOM 插入點。Markdown 定界符、圖片與公式沒有可見字元時，
    依前後半吸附 token 邊界；普通文字與粗／斜／連結內文則逐字映射。 */
 export function paperRawToDomPoint(el, raw, rawOff){
+  const marks = hiddenLinkMarks(el, raw);
+  if (!marks) return shownRawToDomPoint(el, raw, rawOff);
+  let at = Number(rawOff) || 0;
+  for (const h of [...marks.hidden].reverse()) if (at > h.from) at -= Math.min(at, h.to) - h.from;
+  return shownRawToDomPoint(el, marks.shown, at);
+}
+function shownRawToDomPoint(el, raw, rawOff){
   raw = String(raw ?? '');
   const sourceIndex=typeof editor!=='undefined'&&editor.children?Array.prototype.indexOf.call(editor.children,el):-1;
   if(sourceIndex>=0&&raw===String(blocks[sourceIndex]??'')){

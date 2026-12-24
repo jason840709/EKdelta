@@ -5,6 +5,7 @@ import { activate, deactivate, onEdited, rerender } from '../editor/block-lifecy
 import { pushUndo } from '../editor/history.ts';
 import { blockElOf, blockIndexOf } from '../editor/rendered-mapping.ts';
 import { gfmSlug, olFindHead, olScanHeads } from '../markdown/headings.ts';
+import { toggleTaskMarker } from '../markdown/structured-lines.ts';
 import { reveal } from '../editor/offscreen.ts';
 
 export function anchorFind(heads, slug){
@@ -49,9 +50,7 @@ editor.addEventListener('click', e => {
     const el = blockElOf(e.target); if (!el) return;
     const i = blockIndexOf(el);
     pushUndo();
-    blocks[i] = /\[[xX]\]/.test(blocks[i])
-      ? blocks[i].replace(/\[[xX]\]/, '[ ]')
-      : blocks[i].replace(/\[ \]/, '[x]');
+    blocks[i] = toggleTaskMarker(blocks[i]);
     setSuppressSel(suppressSel + 1);
     rerender(i);
     requestAnimationFrame(()=> setSuppressSel(Math.max(0, suppressSel-1)));

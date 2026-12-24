@@ -44,6 +44,7 @@ export function serialize(asBlocks?): any{
 export const currentBlocks = (): string[] => serialize(true);
 /* 從 DOM 讀回原始文字(<br>/巢狀 div 轉換為換行) */
 export function getRawText(el){
+  if (el.childNodes.length === 1 && el.firstChild.nodeName === 'BR') return '';   // 字全部刪光時瀏覽器自己放的，不是使用者的換行
   let s = '';
   (function walk(n){
     for (const c of n.childNodes){
@@ -60,5 +61,6 @@ export function getRawText(el){
 /* CP152：空結構編輯宿主用零寬字元提供穩定文字節點。讀取模型與計算 raw caret 時必須剔除它。 */
 export function structuredLocalText(el, info){
   const t = el ? (el.textContent || '') : '';
+  if (el && el.dataset.guard) return t.replace('\u200b', '');   // 輸入那一瞬間墊的字，見 input/selection-edit.ts
   return info && info.structType ? t.replace(/​/g, '') : t;
 }

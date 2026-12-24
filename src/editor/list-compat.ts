@@ -1,16 +1,19 @@
 import { blocks, editor } from '../core/state.ts';
 import { listCompatAnalyze, listHeadingParts } from '../markdown/list-structure.ts';
+import { content, ignoreHollowing } from './hollow.ts';
 
 export let listCompatHints = [];
 export let listCompatFrame = 0;
 export function listCompatAnchorElement(index, type){
   const block = editor && editor.children ? editor.children[index] : null;
   if (!block || block.classList.contains('active')) return null;
+  content(block);
   if (type === 'task') return block.querySelector('.task-text');
   return block.querySelector('li');
 }
 export function listCompatClearBlock(block){
   if (!block) return;
+  content(block);
   delete block.dataset.mdListContinuation;
   delete block.dataset.mdListContinuationAnchor;
   delete block.dataset.mdListContinuationMode;
@@ -50,6 +53,7 @@ export function listCompatApplyBase(){
   const plan = [];
   for (let i=0;i<listCompatHints.length;i++){
     const hint = listCompatHints[i], block = hint && editor.children[i] as HTMLElement;
+    if (block) content(block);
     const p = block && block.firstElementChild as HTMLElement;
     if (!p || !p.matches('p.md-p') || block.classList.contains('active')) continue;
     const anchor = listCompatAnchorElement(hint.anchorIndex, hint.anchorType);
@@ -87,6 +91,7 @@ export function listCompatApply(){if(editor&&editor.dataset.cp162ContainerAst===
 export function init() {
 listCompatObserver = new MutationObserver(listCompatSchedule);
 listCompatObserver.observe(editor,{childList:true,subtree:true});
+ignoreHollowing(listCompatObserver,listCompatSchedule);
 if (typeof ResizeObserver === 'function') new ResizeObserver(listCompatSchedule).observe(editor);
 window.addEventListener('resize',listCompatSchedule,{passive:true});
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(listCompatSchedule).catch(()=>{});

@@ -183,7 +183,7 @@ export function tbCurrentRaw(){
   const pe = $('#pe-text');
   if (peIndex >= 0 && pe && document.activeElement === pe) return pe.value || '';
   let i = activeIndex;
-  if (i < 0){ const sel = getSelection(); const el = sel && sel.anchorNode ? blockElOf(sel.anchorNode) : null; if (el) i = blockIndexOf(el); }
+  if (i < 0){ const sel = getSelection(); const n = sel && sel.anchorNode, el = n === editor ? editor.children[sel.anchorOffset] : n ? blockElOf(n) : null; if (el) i = blockIndexOf(el); }   // 剛換文件時，游標在整份的開頭
   return i >= 0 && i < blocks.length ? String(blocks[i] || '') : '';
 }
 export function tbParagraphName(){

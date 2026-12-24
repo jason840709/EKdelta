@@ -38,6 +38,7 @@ import { exportBackup, factoryReset, importBackup } from '../documents/backup.ts
 import { closeFile, newFile, openFile, renameFile, switchFile } from '../documents/files.ts';
 import { linkFolder, loadFromFolder, unlinkFolder } from '../documents/linked-folder.ts';
 import { activate } from '../editor/block-lifecycle.ts';
+import { selectDocument } from '../editor/selection-source.ts';
 import { cmdRedo, cmdUndo } from '../editor/history.ts';
 import { cmdDeleteWord, cmdSelectRow, cmdSelectWord } from '../editor/word-line-select.ts';
 import { exportHTMLEmbedded } from '../export/html.ts';
@@ -167,7 +168,7 @@ export function menuDefsBase(){
       { t:TT('選取單字','Select Word'), cmd: cmdSelectWord, key:'⌘D' },
       { t:TT('刪除單字','Delete Word'), cmd: cmdDeleteWord, key:'⇧⌘D' },
       { t:TT('選取表格列','Select Row'), cmd: cmdSelectRow, key:'⌘L' },
-      { t:TT('全選（瀏覽器原生）','Select All (native)'), cmd: ()=>document.execCommand('selectAll'), key:'⌘A' },
+      { t:TT('全選','Select All'), cmd: ()=>selectDocument() || document.execCommand('selectAll'), key:'⌘A' },
     ]},
     { label:TT('段落','Paragraph'), items:[
       { t:TT('一級標題','Heading 1'), cmd: cmdHeading(1), key:'⌘1' },

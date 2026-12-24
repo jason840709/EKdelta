@@ -34,7 +34,8 @@ export function txnMarkSince(mark){
   if (txnMarks.length > 120) txnMarks.shift();
   txnRedo.length = 0;
 }
-export function txnMark(){
+/** keepRedo：從復原到現在內容沒有改過，重做還有效。 */
+export function txnMark(keepRedo = false){
   const mark = txnMarkHere(), f = activeFile();
   if (!mark) return;
   const d = losslessActiveDoc();
@@ -47,7 +48,7 @@ export function txnMark(){
     s0.pendingSelBefore = txnCurrentSelection(d);
   }
   if (txnMarks.length > 120) txnMarks.shift();
-  txnRedo.length = 0;              /* 對齊 pushUndo 清 redoStack */
+  if (!keepRedo) txnRedo.length = 0;              /* 對齊 pushUndo 清 redoStack */
 }
 // Validate before taking a checkpoint: a rejected batch must not clear redo.
 export function txnApplyNormalizedBatch(token,changes){

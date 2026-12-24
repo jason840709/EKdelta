@@ -1,9 +1,10 @@
 /* 匯出與拖放圖片的事件。 */
 import { toast } from '../core/i18n.ts';
 import { uid } from '../core/settings-rules.ts';
-import { editor, files } from '../core/state.ts';
+import { files } from '../core/state.ts';
 import { switchFile } from './files.ts';
 import { handleImageFiles, insertImageMD } from '../images/insert.ts';
+import { placeAtPoint } from '../input/image-place.ts';
 import { commitCurrent } from '../storage/workspace.ts';
 
 /* 載入時的動作：由 src/main.ts 依固定順序呼叫一次。 */
@@ -16,12 +17,7 @@ document.addEventListener('drop', e => {
   const list = [...(e.dataTransfer.files || [])];
   const imgs = list.filter(f => /^image\//.test(f.type));
   if (imgs.length){
-    /* 游標移到放開的位置(取不到則附加文件尾) */
-    const r = document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY);
-    if (r && editor.contains(r.startContainer)){
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    }
-    handleImageFiles(imgs, '拖入的圖片');
+    handleImageFiles(imgs, '拖入的圖片', placeAtPoint(e.clientX, e.clientY));
     return;
   }
   const file = list[0];
@@ -37,7 +33,8 @@ document.addEventListener('drop', e => {
     return;
   }
   const uri = (e.dataTransfer.getData('text/uri-list') || '').split('\n')[0].trim();
-  if (/^https?:\/\/\S+\.(png|jpe?g|gif|webp|svg|bmp)(\?\S*)?$/i.test(uri))
-    insertImageMD(uri, '網頁圖片');
+  if (/^https?:\/\/\S+\.(png|jpe?g|gif|webp|svg|bmp)(\?\S*)?$/i.test(uri)){
+    insertImageMD(uri, '網頁圖片', placeAtPoint(e.clientX, e.clientY));
+  }
 });
 }

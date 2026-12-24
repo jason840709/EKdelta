@@ -4,6 +4,7 @@ import { tableEdit } from '../core/edit-state.ts';
 import { TT, toast } from '../core/i18n.ts';
 import { editor } from '../core/state.ts';
 import { ctxMenuEl, hideCtxMenu, hideTblMenu, setCtxMenuEl } from '../editor/popups.ts';
+import { selectDocument } from '../editor/selection-source.ts';
 
 /* ===== CP59:全域右鍵選單 =====
    使用既有 右鍵選單(copy-as 家族+編輯操作)與 CP49 .tbl-menu 單例模式:
@@ -72,7 +73,7 @@ export function showCtxMenu(x, y){
       else if (act === 'copyTex') cmdCopyTex();
       else if (act === 'copyWord') cmdCopyWordHtml();
       else if (act === 'paste') ctxPaste();
-      else if (act === 'selAll') document.execCommand('selectAll');
+      else if (act === 'selAll' && !selectDocument()) document.execCommand('selectAll');
     });
   }
   ctxMenuEl.style.display = 'block';

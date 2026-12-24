@@ -117,8 +117,10 @@ desktop/      Electron 外殼：視窗、選單、關窗前存檔、LaTeX 引擎
 | 位置 | 做法 | 測試 |
 |---|---|---|
 | `editor/offscreen.ts` | 400 段以上的一般文件，只排畫面附近。遠處的段落記住自己的高度與前後間距，用 `content-visibility` 暫停，位置和全部排版時完全相同 | `test:view`、`test:browser`（offscreen-exact、long-document） |
+| `editor/hollow.ts` | 4000 段（約二十萬字）以上：遠處段落的內容先拿掉，只留外框和 HTML 文字，捲到附近再原樣放回；尺寸也只量畫面前後 1000 段，更遠的用估計值。100 萬字的最高記憶體 744 → 371 MB，300 萬字 1574 → 662 MB | huge-document、`test:memory`；對照測試把門檻調低後照樣逐項比 |
+| `editor/undo-text.ts` | 每一步復原只存改到的那一小塊，其餘和前一步共用。100 萬字改 120 次多用 5 MB（以前 235 MB） | `test:unit`（undo-text）、`test:operations` |
 | `editor/block-height.ts` | 剛開檔、還沒排過的段落先估高度，空檔再量準。程式要跳到某一段一律用 `reveal()`，它會先量完再捲 | 同上 |
-| `source/mirror.ts` | 原始碼模式的著色層與行號，只重做文字或狀態不同的行 | `test:source` |
+| `source/mirror.ts` | 原始碼模式的著色層與行號，只重做文字或狀態不同的行；4000 行以上只替畫面前後 150 行上色，捲到再補。100 萬字打一個字 1034 → 148 毫秒 | `test:source` |
 | `document/lossless-core.ts` | 改一段只重新解析碰到的節點；節點記相對位置，其餘整個沿用 | `test:unit` |
 | `document/block-list.ts` | 全文切段只重切改動附近，切點對上舊的就沿用後面 | `test:unit` |
 | `markdown/reference-pass.ts` | 記住哪幾段有參照定義，改了只重看那幾段 | `test:unit` |
@@ -140,7 +142,24 @@ desktop/      Electron 外殼：視窗、選單、關窗前存檔、LaTeX 引擎
 - **換掉段落內容的程式，不必管它有沒有暫停。** `offscreen.ts` 監看得到，會當場恢復它。例外是同一個動作裡馬上要用到位置的：先呼叫 `wake()`、`wakeForCaret()` 或改用 `reveal()`。
 - **會改變整份版面的設定（字級、主題、字型），包在 `reflow()` 裡改。** 改完停在哪裡由瀏覽器決定，它要看得到上方每一段改變前後的真實高度。
 
+- **超大文件的遠處段落沒有內容。** 外框一直都在，`editor.children[i]` 永遠是第 i 段，但 `textContent`、`querySelector` 可能是空的。要讀某一段的內容，先呼叫 `wake(el)`（恢復排版）或 `content(el)`（只放回內容）；要統計、搜尋、複製，從 `blocks` 算，不要從畫面算。會逐段查看畫面的功能（論文、期刊、列印）進去之前會全部放回。
+- **樣式不要看隔壁段落的內容。** `.block:has(+.block>…)` 這種規則，隔壁沒有內容時就變了。目前只有引言有，所以引言不拿掉；要新增就把那一種也加進 `hollow.ts` 的 `WHOLE`。
+- **從長字串切出來的一小段會讓整份留在記憶體裡。** 要長期保存的（復原紀錄、快取），先用 `detached()`。
+
 改完用 `npm run bench` 和改之前的成品交替量。只看單一數字會被電腦當下的負載騙。
+
+## 選取與輸入
+
+沒有在編輯的段落是排好的樣子，不能讓瀏覽器直接改：它改的是畫面，原稿不知道，下一次重畫就蓋掉。所以：
+
+- **打字、刪除、Enter、組字、貼上、剪下都先經過 `input/selection-edit.ts`。** `replaceSelection()` 把選取範圍換算回原稿、從原稿改掉，再把編輯位置放好；換算在 `editor/selection-source.ts`，粗體等標記怎麼保持成對在 `markdown/format/cut.ts`。新增會改內容的動作時，接到這個入口，不要自己 `deleteContents()` 或 `execCommand`。
+- **要插入一整串原稿（圖片）** 先呼叫 `rawAtCaret()` 或 `rawAtPoint(x, y)`，把那一段換成原始碼的樣子再插入。同一次拖放只能換算一次位置，段落變成原始碼之後字會移動。
+- **編輯框的最前面，和前一個粗體的最後面，在瀏覽器眼中是同一個位置。** `guardStart()` 在輸入之前墊一個看不見的字把兩者分開，輸入完成就拿掉；`getRawText` 不會看到它。
+- **畫面上的位置換算成原稿的位置，用 `paperPointToRaw()`。** 數看得到的字會被註腳、上下標、公式、語言標籤弄錯。
+- **從一段的中間切開，用 `splitMarks()`；刪除標記旁邊的字，用 `shownNeighbour()`。** 都在 `markdown/format/cut.ts`，粗體等標記會保持成對。
+- **進入編輯就呼叫 `pushUndo()`，不必先知道會不會改。** 沒有改的那一步會在下一次記錄或復原時丟掉，重做也要等內容真的改了才失效（`editor/history.ts`）。新增會改內容的動作時，改完要呼叫 `onEdited()`。
+- **縮排四格以上的「- 項目」，在清單裡是下一層，不在清單裡是程式碼。** 切段時由 `document` 傳進前面的清單狀態（`block-split.ts` 的 `listStateAt`）；只重切一部分時，接回舊段落之前要核對狀態相同。單看一段分不出來，要問 `markdownNestedItem()`。
+- 對照的標準是「選到什麼就改什麼」，不是 1.3.2。`tests/browser/selection.test.mjs` 把每種段落 × 選取方式 × 動作都試過，`tests/browser/edits/` 是個別回報過的錯誤。
 
 ## 測試
 
@@ -173,10 +192,11 @@ desktop/      Electron 外殼：視窗、選單、關窗前存檔、LaTeX 引擎
 依影響排序，處理一項就更新這裡。
 
 1. **段落很多時，瀏覽器每畫一格都要走過全部段落。** 100 萬字（約兩萬段）打一個字到畫面更新約 70 毫秒，其中大半是這個固定成本。要再快得把段落分組，會動到 `editor.children[i]` 就是第 i 段的約定，牽涉很廣。
-2. **型別檢查還是寬鬆模式。** `tsconfig.json` 的 `strict` 是 `false`，另有約 70 處 `as any`。`core` 的共用狀態與介面已有正式型別，其餘改到哪裡補到哪裡。
-3. **`document/` 仍會讀編輯區的畫面。** `current-text.ts`、`lossless-bridge.ts` 從 DOM 取回還沒提交的輸入。「是不是論文模式」也記在頁面的 class 上。
-4. **國際論文內部用名稱找模組。** `journal/` 的檔案透過 `kernel.ts` 的 `need('emit')` 取用彼此，分層檢查看不到這種關係。
-5. **`markdown/containers/` 的函式多半以 `cp162` 開頭。** 名稱來自舊檢查點編號，改到哪裡就順手改成看得懂的名字。
-6. **臺灣論文的 PDF 走瀏覽器列印。** 桌面版可改用 Electron 的 `printToPDF`，不必分批。
-7. **英文論文用瀏覽器的自動斷字。** 有沒有斷字字典會影響換行，換瀏覽器核心可能差一頁。
-8. **國際論文需要另外安裝 236 MB 引擎。** 有裝 TeX Live 的電腦可以直接呼叫，快很多。
+2. **原始碼模式還是整份排版。** 輸入框和著色層各排一次，100 萬字多佔約 350 MB，300 萬字約 1 GB。著色層可以比照 `hollow.ts` 只留畫面附近的行，輸入框本身沒辦法。
+3. **型別檢查還是寬鬆模式。** `tsconfig.json` 的 `strict` 是 `false`，另有約 70 處 `as any`。`core` 的共用狀態與介面已有正式型別，其餘改到哪裡補到哪裡。
+4. **`document/` 仍會讀編輯區的畫面。** `current-text.ts`、`lossless-bridge.ts` 從 DOM 取回還沒提交的輸入。「是不是論文模式」也記在頁面的 class 上。
+5. **國際論文內部用名稱找模組。** `journal/` 的檔案透過 `kernel.ts` 的 `need('emit')` 取用彼此，分層檢查看不到這種關係。
+6. **`markdown/containers/` 的函式多半以 `cp162` 開頭。** 名稱來自舊檢查點編號，改到哪裡就順手改成看得懂的名字。
+7. **臺灣論文的 PDF 走瀏覽器列印。** 桌面版可改用 Electron 的 `printToPDF`，不必分批。
+8. **英文論文用瀏覽器的自動斷字。** 有沒有斷字字典會影響換行，換瀏覽器核心可能差一頁。
+9. **國際論文需要另外安裝 236 MB 引擎。** 有裝 TeX Live 的電腦可以直接呼叫，快很多。

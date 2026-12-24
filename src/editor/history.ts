@@ -5,6 +5,7 @@ import { Workbench } from '../core/services/workbench.ts';
 import {
   activeIndex,
   blocks,
+  composing,
   editor,
   redoStack,
   setUndoArmed,
@@ -12,9 +13,9 @@ import {
   undoArmed,
   undoStack,
 } from '../core/state.ts';
-import { blocksOf } from '../document/block-list.ts';
+import { blocksOf, detached } from '../document/block-list.ts';
 import { serialize } from '../document/current-text.ts';
-import { losslessActiveDoc, losslessDocs } from '../document/lossless-bridge.ts';
+import { losslessActiveDoc, losslessDocs, losslessSyncActiveText, losslessSyncTimer } from '../document/lossless-bridge.ts';
 import {
   txnDeepSel,
   txnDocHash,
@@ -35,23 +36,49 @@ import {
   txnUndoPlan,
 } from '../document/undo-transactions.ts';
 import { captureBlockCommandSelection, restoreBlockCommandSelection } from './block-selection.ts';
+import { UndoText } from './undo-text.ts';
 import { Editing } from '../core/services/editing.ts';
 
 /* ---------- 復原 / 重做 ---------- */
 export function snapshot(){
-  const s: any={md:serialize(),i:activeIndex,off:activeIndex>=0?caretOffsetIn(editor.children[activeIndex]):0};
+  const text=new UndoText(serialize(true),(undoStack.at(-1) as any)?.text??(redoStack.at(-1) as any)?.text);
+  const s: any={text,get md(){return this.text.toString();},i:activeIndex,off:activeIndex>=0?caretOffsetIn(editor.children[activeIndex]):0};
   if(typeof captureBlockCommandSelection==='function'){
     const selection=captureBlockCommandSelection();
     if(selection&&!selection.crossBlock)s.blockSelection=selection;
   }
   return s;
 }
+/* 點進一段就會先記一步，因為那時還不知道會不會改。沒有改的不能佔一步，否則點過幾個地方，⌘Z 就要多按幾下才退得回去，
+   而且復原之後只是點一下別處，就不能重做了。所以：文字和上一步相同就取代上一步；復原之後內容真的改了，重做才失效。 */
+const sameText = (a, b): boolean => !!a && !!b && (a.text && b.text ? a.text.equals(b.text) : a.md === b.md);
+/** 剛復原或重做完的樣子。 */
+let settled: any = null;
+function dropUnchanged(now): void {
+  while (sameText(undoStack.at(-1), now)){ undoStack.pop(); txnMarks.pop(); }
+  Workbench.tbUpdateHistory?.();
+}
+/** 復原之後內容改過了，重做就失效。 */
+export function expireRedo(now?): void {
+  if (!redoStack.length || sameText(settled, now ?? snapshot())) return;
+  redoStack.length = 0; txnRedo.length = 0;
+  Workbench.tbUpdateHistory?.();
+}
 export let undoArmTimer;
+/** 接著要做的事和剛才那一步算同一次復原：裡面不再另外記錄。 */
+let joined = false;
+export function sameUndoStep(work: () => unknown): void { joined = true; try { work(); } finally { joined = false; } }
 export function pushUndo(){
-  undoStack.push(snapshot());
-  if (typeof txnMark === 'function') txnMark();     /* CP100b:交易檢查點與快照堆疊平行 */
+  if (joined){ setUndoArmed(false); armUndoAfterPause(); return; }
+  const snap = snapshot();
+  // 兩個獨立指令可能早於延後同步。用已拍下的原文結清上一筆，讓交易起點和快照一致。
+  if (losslessSyncTimer && !composing && !settings.srcmode && txnEnabled())
+    losslessSyncActiveText(snap.md, 'before-undo-mark');
+  expireRedo(snap); dropUnchanged(snap);
+  undoStack.push(snap);
+  txnMark(redoStack.length > 0);     /* CP100b:交易檢查點與快照堆疊平行 */
   if (undoStack.length > 120) undoStack.shift();
-  redoStack.length = 0; setUndoArmed(false);
+  setUndoArmed(false);
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
   armUndoAfterPause();
 }
@@ -106,6 +133,7 @@ export function applySnapshot(s){
     try {
       const nxt = blocksOf(s.md);
       const d = diffBlocks(blocks, nxt);
+      if (d) d.ins = d.ins.map(detached);
       if (!d) fast = true;
       else if (d.delCount + d.ins.length <= 8 &&
                editor.children.length === blocks.length &&
@@ -135,26 +163,35 @@ export function cmdUndo(){
   if (settings.srcmode && typeof Editing.srcRunNativeHistory === 'function'){
     Editing.srcRunNativeHistory('undo'); return;
   }
+  const now = snapshot();
+  expireRedo(now); dropUnchanged(now);
   if (!undoStack.length){ toast('沒有可復原的步驟'); return; }
-  redoStack.push(snapshot());
+  // 復原結束上一批連打。下一筆修改必須另存快照，並使舊的重做失效。
+  setUndoArmed(true);
+  redoStack.push(now);
   const snapU = undoStack.pop();
   if (!(typeof txnPerformUndo === 'function' && txnPerformUndo(snapU))){
     applySnapshot(snapU);                        /* CP100b:交易路徑不可用 → 快照 fallback */
     if (typeof txnOnSnapshotFallback === 'function') txnOnSnapshotFallback();
   }
+  settled = snapshot();
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
 }
 export function cmdRedo(){
   if (settings.srcmode && typeof Editing.srcRunNativeHistory === 'function'){
     Editing.srcRunNativeHistory('redo'); return;
   }
+  const now = snapshot();
+  expireRedo(now); dropUnchanged(now);
   if (!redoStack.length){ toast('沒有可重做的步驟'); return; }
-  undoStack.push(snapshot());
+  setUndoArmed(true);
+  undoStack.push(now);
   const snapR = redoStack.pop();
   if (!(typeof txnPerformRedo === 'function' && txnPerformRedo(snapR))){
     applySnapshot(snapR);
     if (typeof txnOnSnapshotFallback === 'function') txnOnSnapshotFallback();
   }
+  settled = snapshot();
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
 }
 export function txnPerformUndo(snap){

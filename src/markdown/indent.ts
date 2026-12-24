@@ -1,6 +1,7 @@
 import {
   DEF_LINK_RE,
   INDENTED_CODE_OPEN_RE,
+  markdownNestedItem,
   RE,
   TOC_RE,
   markdownFenceOpen,
@@ -84,7 +85,8 @@ export function noIndentable(src){
 
 export function blockTypeBase(src){
   const raw=String(src==null?'':src),lines=raw.split('\n'),first=lines[0]||'';
-  if(INDENTED_CODE_OPEN_RE.test(first))return 'code';
+  const nested=markdownNestedItem(raw);
+  if(!nested&&INDENTED_CODE_OPEN_RE.test(first))return 'code';
   if(raw.includes('\n')){
     if(markdownIsFrontMatter(raw))return 'meta';
     if(markdownFenceOpen(first)||markdownIsIndentedCode(raw))return 'code';
@@ -102,7 +104,7 @@ export function blockTypeBase(src){
   if(DEF_LINK_RE.test(raw))return 'def_link';
   /* Markdown checks indented-code M before heading x/C. This is observable for
      `    #Heading` and `\t#Heading`, which must remain code. */
-  if(INDENTED_CODE_OPEN_RE.test(raw))return 'code';
+  if(!nested&&INDENTED_CODE_OPEN_RE.test(raw))return 'code';
   if(RE.h.test(raw))return 'h';
   if(RE.hr.test(raw))return 'hr';
   if(RE.quote.test(raw))return 'quote';

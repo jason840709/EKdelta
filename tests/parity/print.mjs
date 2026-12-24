@@ -55,6 +55,7 @@ const install = () => {
       said.length = 0;
     },
     screen() {
+      window.__EKD_OFFSCREEN__?.resumeAll?.();   // 遠處段落的內容先放回來再比
       const top = editor.getBoundingClientRect().top, bg = document.querySelector('#paper-bg'), layer = document.querySelector('#pgth-bg');
       return { 畫面座標: [...editor.children].map((el, i) => { const r = el.getBoundingClientRect(); return `${i}@${r.top - top},${r.height}`; }).join(' '), 畫面內容: editor.innerHTML, 編輯區: editor.getAttribute('style'), 紙張: bg.innerHTML + bg.getAttribute('style'), 續頁表頭: layer.innerHTML + layer.getAttribute('style'),
         狀態: JSON.stringify({ printLayout, busy: !!window.__cp177PdfExportBusy, frame: !!vectorPrintFrame, blocks: typeof window.__cp177PdfPageBlocks, iframes: document.querySelectorAll('iframe').length, transform: document.querySelector('#view-scale').style.transform, scroll: scroller.scrollHeight }) };

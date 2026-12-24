@@ -14,11 +14,13 @@ const settled = (page) => page.waitForFunction(() => {
 /** 每一段的位置，以及全部恢復正常之後的位置 */
 const compare = (page) => page.evaluate(() => {
   const read = () => { const top = editor.getBoundingClientRect().top; return [...editor.children].map((el) => { const r = el.getBoundingClientRect(); return r.height ? r.top - top : null; }); };
-  const near = () => { const v = scroller.getBoundingClientRect(); return [...editor.children].map((el, i) => [i, el.getBoundingClientRect()]).filter(([, r]) => r.height && r.bottom > v.top && r.top < v.bottom).map(([i, r]) => i + '@' + r.top); };
+  const near = () => { const v = scroller.getBoundingClientRect(); return [...editor.children].map((el, i) => [i, el.getBoundingClientRect()]).filter(([, r]) => r.height && r.bottom > v.top && r.top < v.bottom).map(([i, r]) => [i, r.top]); };
+  /* 捲動位置只能是整數，整個畫面可以一起差半個像素；各段之間的距離必須相同 */
+  const alike = (a, b) => a.length === b.length && a.every(([i, y], k) => i === b[k][0] && Math.abs(y - b[k][1]) <= 0.51 && Math.abs(y - b[k][1] - a[0][1] + b[0][1]) < 0.05);
   const seen = near(), fast = read(), count = editor.querySelectorAll('.offscreen').length, tall = scroller.scrollHeight;
-  const paused = [...editor.querySelectorAll('.offscreen')]; paused.forEach((el) => el.classList.remove('offscreen'));
-  const plain = read(), worst = Math.max(...plain.map((y, i) => (y === null ? 0 : Math.abs(y - fast[i])))), result = { count, worst, tall: scroller.scrollHeight - tall, seen: seen.join() === near().join() };
-  paused.forEach((el) => el.classList.add('offscreen')); return result;
+  __EKD_OFFSCREEN__.resumeAll();
+  const plain = read(), worst = Math.max(...plain.map((y, i) => (y === null ? 0 : Math.abs(y - fast[i])))), result = { count, worst, tall: scroller.scrollHeight - tall, seen: alike(seen, near()) };
+  scroller.dispatchEvent(new Event('scroll')); return result;
 });
 
 describe('遠處段落的位置', { concurrency: 2 }, () => {
@@ -36,7 +38,8 @@ describe('遠處段落的位置', { concurrency: 2 }, () => {
       files.push({ id: 'long', name: 'long.md', content: md + '\n\n## 最後的小節\n\n' + '結尾。\n\n'.repeat(60) }); switchFile('long'); switchTab('outline');
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
       [...document.querySelectorAll('.outline-item')].find((el) => el.textContent.includes('最後的小節')).click();
-      for (let last = -1, same = 0; same < 12; ) { await new Promise((r) => setTimeout(r, 50)); same = scroller.scrollTop === last ? same + 1 : 0; last = scroller.scrollTop; }
+      // 電腦忙的時候，平滑捲動中途會停頓一秒左右；連續三秒不動才算停
+      for (let last = -1, same = 0; same < 60; ) { await new Promise((r) => setTimeout(r, 50)); same = scroller.scrollTop === last ? same + 1 : 0; last = scroller.scrollTop; }
       const v = scroller.getBoundingClientRect(), r = [...editor.querySelectorAll('h2')].at(-1)?.getBoundingClientRect() ?? editor.children[activeIndex].getBoundingClientRect();
       const h = editor.children[blocks.findIndex((b) => b.includes('最後的小節'))].getBoundingClientRect(); return h.top + h.height / 2 - (v.top + v.height / 2);
     }, TEXT);

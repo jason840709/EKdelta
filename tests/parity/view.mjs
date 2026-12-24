@@ -52,16 +52,20 @@ const scenarios = [
     await page.evaluate(() => deactivate(true)); await rest(page); await goto(page, 30_000); await note('離開'); await page.evaluate(() => { document.querySelector('#fb-input').value = '第 120 項'; openFind(); }); await page.waitForTimeout(80); await page.keyboard.press('Enter'); await rest(page, 1200); await note('尋找');
   }],
   ...[['刪掉', (page) => page.keyboard.press('Backspace')], ['直接打字', (page) => page.keyboard.type('甲乙丙', { delay: 60 })], ['貼上', (page) => page.evaluate(() => { const data = new DataTransfer(); data.setData('text/plain', '第一\n\n第二'); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); })]].map(([name, work]) => [`選取跨過很多畫面後${name}`, TEXT, async (page, note) => {
-    await click(page, 4); await goto(page, 30_000); await page.keyboard.down('Shift'); await page.mouse.click(600, 400); await page.keyboard.up('Shift'); await rest(page); await note('選取');
+    /* 起點與終點都用沒有格式的段落：其他情形 1.3.2 會刪錯地方，由 tests/browser/selection.test.mjs 檢查 */
+    const plain = (from) => page.evaluate((from) => { const top = from ? 200 : 0, i = blocks.findIndex((b, i) => i > from && b.length > 20 && !/[*`$~=\[\]<|#>\\-]|^\d/.test(b) && !b.includes('\n') && editor.children[i].getBoundingClientRect().top > top); const r = editor.children[i].getBoundingClientRect(); return [i, r.left + 200, r.top + 12]; }, from);
+    const [first, x0, y0] = await plain(0); await page.mouse.click(x0, y0); await page.waitForTimeout(120); await goto(page, 30_000); const [, x, y] = await plain(first + 200); await page.keyboard.down('Shift'); await page.mouse.click(x, y); await page.keyboard.up('Shift'); await rest(page); await note('選取');
     await work(page); await rest(page); await note(name); await page.keyboard.type('接著打', { delay: 60 }); await rest(page); await note('接著打'); await page.keyboard.press('Meta+z'); await rest(page); await note('復原');
   }]),
 ];
 
 const install = () => {
+  /* 跨過很多段的選取只比兩端：中間遠處的段落可能沒有內容在畫面上（src/editor/hollow.ts），複製時從原稿取 */
+  const selected = () => { const s = getSelection(), at = (n) => [...editor.children].findIndex((e) => e.contains(n)); return s.rangeCount && !s.isCollapsed ? (Math.abs(at(s.anchorNode) - at(s.focusNode)) > 60 ? '很長，見游標' : s.toString()) : ''; };
   window.View = {
     boxes: () => { const v = scroller.getBoundingClientRect(); return [...editor.children].map((el, i) => { const r = el.getBoundingClientRect(); return r.height && r.bottom > v.top && r.top < v.bottom ? `${i}@${(r.top - v.top).toFixed(1)},${r.height.toFixed(1)}` : 0; }).filter(Boolean).join(' '); },
     caret: () => { const s = getSelection(); if (!s.rangeCount) return ''; const spot = (n, o) => { const b = [...editor.children].findIndex((e) => e.contains(n)); if (b < 0) return n.nodeName; const r = document.createRange(); r.setStart(editor.children[b], 0); r.setEnd(n, o); return b + ':' + r.toString().length; }; return spot(s.anchorNode, s.anchorOffset) + '→' + spot(s.focusNode, s.focusOffset); },
-    snapshot: () => ({ 原文: serialize(), 編輯中: activeIndex, 游標: View.caret(), 選取: getSelection().toString(), 捲動: `${scroller.scrollTop}/${scroller.scrollHeight}`, 位置: View.boxes() }),
+    snapshot: () => ({ 原文: serialize(), 編輯中: activeIndex, 游標: View.caret(), 選取: selected(), 捲動: `${scroller.scrollTop}/${scroller.scrollHeight}`, 位置: View.boxes() }),
   };
 };
 const open = (page, text) => page.evaluate((md) => { files.push({ id: 'view', name: 'view.md', content: md }); switchFile('view'); }, text);

@@ -1,3 +1,4 @@
+import { setCaret } from '../core/caret.ts';
 import { cp162DEdit, setCp162DEdit, tableEdit } from '../core/edit-state.ts';
 import { escapeHtml } from '../core/settings-rules.ts';
 import { blocks, editor, setActiveIndex } from '../core/state.ts';
@@ -5,6 +6,7 @@ import { commitMathEdit, deactivate } from '../editor/block-lifecycle.ts';
 import { cp162MouseCapture, setCp162MouseCapture } from '../editor/containers/editing.ts';
 import { cp162SuspendForBlock } from '../editor/containers/projection.ts';
 import { pushUndo } from '../editor/history.ts';
+import { offsetInBlock } from '../editor/rendered-mapping.ts';
 import { renderSafeHtmlBlock } from '../markdown/block-render.ts';
 import {
   cp162DBuildDefinition,
@@ -48,10 +50,29 @@ function cp162DStartHtml(i){
 }
 
 function cp162DIndexForTarget(t){const b=t&&t.closest?t.closest('.block'):null;return b?[...editor.children].indexOf(b):-1;}
+/** 記下點在 host 的第幾個字，回傳的函式把游標放到打開後的欄位裡同一個字旁邊。
+    打開時上面會多出工具列，不能再用滑鼠位置找；欄位顯示的字和原本不同（有粗體等標記）就留在最後面。 */
+function caretAtClick(ev: MouseEvent, host: Element | null): (field: Element | null | undefined) => void {
+  const at=document.caretRangeFromPoint?.(ev.clientX,ev.clientY);
+  if(!host||!at||!host.contains(at.startContainer))return ()=>{};
+  const shown=host.textContent??'',off=offsetInBlock(host,at.startContainer,at.startOffset);
+  return field=>{const text=field?.textContent??'',from=off-(shown.length-text.length);if(field&&text&&shown.endsWith(text)&&from>=0)setCaret(field,from);};
+}
 function cp162DOpenTarget(t,ev){
   if(!cp162DOrdinary())return false;const host=t.closest&&t.closest('.cp162d-atomic-host'),i=host?+host.dataset.cp162SourceIndex:cp162DIndexForTarget(t);if(!(i>=0&&i<blocks.length))return false;const bt=blockType(blocks[i]??'');
-  if(bt==='table'){ev.preventDefault();ev.stopImmediatePropagation();if(typeof cp162SuspendForBlock==='function')cp162SuspendForBlock(i);enterTableEdit(i,{r:0,c:0});return true;}
-  if(bt==='def_link'||bt==='def_footnote'){ev.preventDefault();ev.stopImmediatePropagation();return cp162DStartDefinition(i,bt==='def_link'?'.cp162d-def-url':'.cp162d-def-content');}
+  if(bt==='table'){
+    ev.preventDefault();ev.stopImmediatePropagation();
+    // 換成可編輯表格前，先從原本的表格記下點到的列和欄。
+    const cell = t.closest('th,td');
+    const focus = cell?.closest('table')?.matches('.md-table')
+      ? {r:cell.parentElement.rowIndex, c:cell.cellIndex} : {r:0,c:0};
+    const place = caretAtClick(ev, cell);
+    cp162SuspendForBlock(i);
+    enterTableEdit(i,focus);
+    place((tableEdit as any)?.el.querySelector(`[data-r="${focus.r}"][data-c="${focus.c}"]`));
+    return true;
+  }
+  if(bt==='def_link'||bt==='def_footnote'){ev.preventDefault();ev.stopImmediatePropagation();const name=bt==='def_link'?'.cp162d-def-url':'.cp162d-def-content',place=caretAtClick(ev,t.closest('.cp162d-def-view')),opened=cp162DStartDefinition(i,name);place(editor.children[i].querySelector(name));return opened;}
   if(bt==='html'){ev.preventDefault();ev.stopImmediatePropagation();return cp162DStartHtml(i);}
   return false;
 }

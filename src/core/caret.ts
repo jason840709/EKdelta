@@ -53,3 +53,9 @@ export function setCaretRange(el, s, e){
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   requestAnimationFrame(()=> setSuppressSel(Math.max(0, suppressSel-1)));
 }
+/** 文字以換行結尾時，瀏覽器不會畫出最後那一行空行，游標停在上一行，接著打的字也跑到上一行。墊一個 <br> 就有那一行；讀回原稿時不算（getRawText）。 */
+export function showLastLine(el: Element): void {
+  if (!el.textContent?.endsWith('\n')) return;
+  const end = document.createElement('br'); end.dataset.lineEnd = '';
+  el.append(end);
+}

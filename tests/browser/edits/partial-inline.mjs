@@ -11,7 +11,7 @@ export default async function run() {
     editor.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
     check(text.replace('乙','X'));
     cmdUndo();check(text);
-    deactivate(true);
+    commitMathEdit();deactivate(true);   // 復原之後游標回到粗體裡，編輯框是開著的
     setCaretRange(editor.children[0].querySelector('[data-si]'),1,2);
     const cut=new DataTransfer();
     editor.dispatchEvent(new ClipboardEvent('cut',{clipboardData:cut,bubbles:true,cancelable:true}));

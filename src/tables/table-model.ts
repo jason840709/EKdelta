@@ -3,7 +3,7 @@ import { toast } from '../core/i18n.ts';
 import { Workbench } from '../core/services/workbench.ts';
 import { blocks, editor, setSuppressSel, suppressSel } from '../core/state.ts';
 import { activate, commitMathEdit, deactivate } from '../editor/block-lifecycle.ts';
-import { pushUndo } from '../editor/history.ts';
+import { markUndoPlace, pushUndo } from '../editor/history.ts';
 import { Editing } from '../core/services/editing.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
 import { markdownTableHasOuterPipes } from '../markdown/code-highlight.ts';
@@ -12,7 +12,7 @@ import { parseTableModel } from '../markdown/table-syntax.ts';
 import { focusTableCell, tableEditHTML, twRestore } from './table-dom.ts';
 
 export function enterTableEditBase(i, focusCell, skipUndo){
-  if (tableEdit && tableEdit.i === i) return;
+  if ((tableEdit && tableEdit.i === i) || blockType(blocks[i] ?? '') !== 'table') return;   // 不是表格的段落一旦當成表格開，離開時會被改寫
   if (blockType(blocks[i] ?? '') === 'table' && !markdownTableHasOuterPipes(blocks[i] ?? '')){
     /* Markdown 相容無外框表格：現有 table serializer 會補上外框 pipe。為遵守 exact-raw
        契約，CP162B1／CP162B2A 不讓 WYSIWYG table editor 靜默正規化，改開原始碼區塊。 */
@@ -26,6 +26,7 @@ export function enterTableEditBase(i, focusCell, skipUndo){
   const el = editor.children[i];
   if (!el) return;
   setTableEdit({ i, el, model: parseTableModel(blocks[i] ?? ''), cell: focusCell || { r: 0, c: 0 } });
+  if (!skipUndo) markUndoPlace({ i, cell: { ...tableEdit.cell } });
   setSuppressSel(suppressSel + 1);
   el.className = 'block table-editing';
   el.innerHTML = tableEditHTML(tableEdit.model);

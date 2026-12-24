@@ -7,7 +7,7 @@ import {
   setMathEditInfo,
 } from '../core/edit-state.ts';
 import { blocks, editor, setSuppressSel, suppressSel } from '../core/state.ts';
-import { pushUndo } from './history.ts';
+import { markUndoPlace, needsUndoStep, pushUndo } from './history.ts';
 import { Editing } from '../core/services/editing.ts';
 import { plainSegVisMap } from './rendered-mapping.ts';
 import { mdMetaEnabledHere } from '../markdown/inline-syntax.ts';
@@ -16,6 +16,7 @@ import { mathRangesOf, styleRangesOf } from '../markdown/math-render.ts';
 import { renderBlockHTML } from '../markdown/render.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { structuredBlockParts, structuredEditRoot } from '../markdown/structured-lines.ts';
+import { inlineBodyBounds } from '../markdown/format/delimiters.ts';
 
 /* ---------- T8 v1.1(CP102):md-il 就地編輯宿主 ----------
    flag on 時游標進入 [data-il]:不再以 startMathEdit 換入 raw 編輯 span,而是讓
@@ -44,6 +45,7 @@ export function startIlEdit(il, blockEl, i){
   return true;
 }
 export function ilArmUndo(){
+  if (mathEditEl && needsUndoStep()){ pushUndo(); if (mathEditInfo) mathEditInfo.ilPushed = true; return; }
   if (mathEditEl && mathEditInfo && mathEditInfo.isIl && !mathEditInfo.ilPushed){
     mathEditInfo.ilPushed = true;
     pushUndo();                                             // CP100b 語意:於變更落地前拍照
@@ -177,6 +179,8 @@ export function startPlainEdit(el, i, caretNode, caretOffset, rawOff, skipUndo =
     const pm=raw.match(/^[ \t]*#{1,6}(?:[ \t]+|(?=[^#\s]))/);
     runStart=pm?pm[0].length:0;
   }
+  /* 「取消首行縮排」的隱藏標記也屬於前綴。放進編輯框的話，寫回時會多出一份，選取的位置也差了一個標記的長度 */
+  if (!prev){ const body = inlineBodyBounds(raw); if (body && Number.isFinite(body.s)) runStart = Math.max(runStart, body.s); }
   const runEnd = next ? next.start : raw.length;
   if (runStart > runEnd) return false;
   /* 5) 進入編輯(流程仿 startMathEdit) */
@@ -208,7 +212,7 @@ export function startPlainEdit(el, i, caretNode, caretOffset, rawOff, skipUndo =
       /* CP34:段內含隱形構造(HTML 標籤/實體/跳脫/TW_THESIS 引用)時可見 ≠ raw,
          以與渲染器同規則的映射換算;映射總可見長與 DOM 實測(rg 全段)不符
          代表遇到未建模構造 → 保守沿用可見位移(CP31 行為) */
-      const map = plainSegVisMap(seg);
+      const map = plainSegVisMap(seg, el);
       segCaret = (map.total === rg.toString().length) ? map.toRaw(visOff) : visOff;
     } catch(_){ segCaret = null; }
   }
@@ -242,7 +246,9 @@ export function startPlainEdit(el, i, caretNode, caretOffset, rawOff, skipUndo =
     /* A resolved source point must survive re-rendering a cross-record code
        fragment as ordinary HTML. Several raw points can share one DOM edge. */
     const target=rawCaretAuthoritative&&Number.isFinite(rawOff)?rawOff-runStart:segCaret??((rawOff??seg.length)-runStart);
-    setCaret(edit,Math.min(seg.length,Math.max(0,target)));
+    const at=Math.min(seg.length,Math.max(0,target));
+    setCaret(edit,at);
+    if(!skipUndo)markUndoPlace({ i, off: runStart + at });
   }
   requestAnimationFrame(()=> setSuppressSel(Math.max(0, suppressSel - 1)));
   return true;

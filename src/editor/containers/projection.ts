@@ -1,8 +1,8 @@
 import { setCaretRange } from '../../core/caret.ts';
-import { mathEditEl, peIndex, tableEdit } from '../../core/edit-state.ts';
+import { mathEditEl, mathEditInfo, peIndex, tableEdit } from '../../core/edit-state.ts';
 import { activeIndex, blocks, editor, inPaperMode, setSuppressSel, settings, suppressSel } from '../../core/state.ts';
 import { cp162Audit } from '../../document/containers.ts';
-import { serialize } from '../../document/current-text.ts';
+import { pendingLocalEditSource, serialize } from '../../document/current-text.ts';
 import { losslessSyncActiveText } from '../../document/lossless-bridge.ts';
 import { cp162C2ContextForPoint, setCp162C2EditContext } from './edit-context.ts';
 import {
@@ -23,7 +23,7 @@ import {
 } from './view.ts';
 import { assembleRawCopy } from '../copy-source.ts';
 import { decorateTwThesis } from '../decorate-thesis.ts';
-import { pushUndo } from '../history.ts';
+import { markUndoPlace, pushUndo } from '../history.ts';
 import { replaceInSource, selectionInSource, sourceOf } from '../selection-source.ts';
 import { content } from '../hollow.ts';
 import { mergeGuess, wake } from '../offscreen.ts';
@@ -302,6 +302,14 @@ export function cp162SelectionRawRange(){
   /* 精確的範圍；粗體只選一半時，拿到的就是那一半，不擴大成整段粗體。 */
   const own=selectionInSource();if(own)return {iS:own.i,offS:own.from,iE:own.j,offE:own.to,text:sourceOf(own),own};
   const sel=getSelection();if(!sel||!sel.rangeCount||sel.isCollapsed)return null;const r=sel.getRangeAt(0);
+  /* 整個選在編輯框裡：框裡可能有還沒寫回的字，位置要用框裡現在的內容算。用舊的原稿換算會差那幾個字，剪錯地方。
+     粗體、連結、公式裡面不在此列：貼上要壓成一行，否則標記會被換行拆壞，由 input/paste.ts 處理 */
+  const pending=mathEditEl&&mathEditInfo?.isPlain&&mathEditEl.contains(r.startContainer)&&mathEditEl.contains(r.endContainer)?pendingLocalEditSource():null;
+  if(pending){
+    const at=(node,off)=>{const q=document.createRange();q.selectNodeContents(mathEditEl);q.setEnd(node,off);return mathEditInfo.start+q.toString().replace(/\u200b/g,'').length;};
+    const offS=at(r.startContainer,r.startOffset),offE=at(r.endContainer,r.endOffset);
+    return {iS:pending.i,offS,iE:pending.i,offE,text:pending.text.slice(offS,offE)};
+  }
   let a=cp162PointToRaw(r.startContainer,r.startOffset)||cp162NormalPointToRaw(r.startContainer,r.startOffset);
   let b=cp162PointToRaw(r.endContainer,r.endOffset)||cp162NormalPointToRaw(r.endContainer,r.endOffset);
   if(!a||!b)return null;
@@ -313,6 +321,8 @@ export function cp162RawGlobal(i,off){let n=0;for(let k=0;k<i;k++)n+=(blocks[k]?
 export function cp162SetRawSelection(i,s,e){const el=editor.children[i];if(!el)return false;setCaretRange(el,s,e);return true;}
 export function cp162EditProjectedPoint(p){
   if(!p||p.i<0||p.i>=blocks.length)return false;
+  /* 前一個編輯框裡的字還沒寫回原稿：先寫回再開新的，否則會隨畫面重畫消失 */
+  if(mathEditEl){if(Editing.commitMathEdit()===false)return false;}else if(activeIndex>=0&&activeIndex!==p.i)Editing.deactivate(true);
   const ctx=typeof cp162C2ContextForPoint==='function'?cp162C2ContextForPoint(p):null;cp162SuspendForBlock(p.i);
   const raw=blocks[p.i]??'',part=typeof structuredBlockParts==='function'?structuredBlockParts(raw):null;
   let ok=false;if(part&&typeof Editing.openStructuredEdit==='function')ok=!!Editing.openStructuredEdit(p.i,p.off,false);
@@ -326,7 +336,8 @@ export function cp162EditProjectedPoint(p){
 export function cp162DeleteRange(rr,insert){
   if(!rr)return false;insert=String(insert==null?'':insert);
   if(rr.own){cp162Suspend();const p=replaceInSource(rr.own,insert);if(!inPaperMode())Editing.activate(p.i,p.off);return true;}
-  pushUndo();cp162Suspend();Editing.deactivate(true);
+  if(mathEditEl&&Editing.commitMathEdit()===false)return false;   // 位置是以編輯框現在的內容算的，先寫回
+  pushUndo();markUndoPlace({i:rr.iS,off:rr.offS});cp162Suspend();Editing.deactivate(true);
   if(rr.iS===rr.iE){blocks[rr.iS]=(blocks[rr.iS]??'').slice(0,rr.offS)+insert+(blocks[rr.iS]??'').slice(rr.offE);Editing.rerender(rr.iS);Editing.activate(rr.iS,rr.offS+insert.length);}
   else{
     const next=(blocks[rr.iS]??'').slice(0,rr.offS)+insert+(blocks[rr.iE]??'').slice(rr.offE);blocks[rr.iS]=next;

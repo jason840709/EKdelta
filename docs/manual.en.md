@@ -1,6 +1,6 @@
 # User Manual
 
-> This manual matches **EKdelta 2.0.4 (2026.12)**.
+> This manual matches **EKdelta 2.0.5 (2026.12)**.
 
 ## How to read this manual
 

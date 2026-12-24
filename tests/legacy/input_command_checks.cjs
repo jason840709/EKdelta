@@ -67,7 +67,7 @@ function routingFixture(backward=false){
   requestAnimationFrame:fn=>fn(),getRawText:el=>el.textContent,
   activate(i,off){activations.push(i);context.activeIndex=i;editor.children[i].textContent=context.blocks[i];selection={...selection,isCollapsed:true,anchorNode:editor.children[i],focusNode:editor.children[i],anchorOffset:off,focusOffset:off};},
   offsetInBlock:(el,n,o)=>o,setCaretRange(el,a,b){selection={...selection,isCollapsed:a===b,anchorNode:el,focusNode:el,anchorOffset:a,focusOffset:b};},
-  renderBlockHTML:x=>x,activeClassFor:()=> 'block active',pushUndo(){undo.push({blocks:Array.from(context.blocks),selection:vm.runInContext('captureBlockCommandSelection()',context)});},
+  renderBlockHTML:x=>x,activeClassFor:()=> 'block active',markUndoPlace(){},pushUndo(){undo.push({blocks:Array.from(context.blocks),selection:vm.runInContext('captureBlockCommandSelection()',context)});},
   inlineRestoreRenderedSelection(el,raw,a,b){restored.push({i:el.i,raw,start:a,end:b});return true;},
   onEdited(){},updateBlockInfo(){},schedulePaginate(){},structuredRerenderBounds(){}
  });
@@ -98,7 +98,7 @@ for(const kind of ['code','math','html','table','meta']){
   blocks:['- Alpha','  Beta'],activeIndex:1,editor,mathEditEl:null,mathEditInfo:null,undoStack:[],
   settings:{typewriter:false},getRawText:el=>el.textContent,caretOffsetIn:()=>6,blockType:()=> 'p',
   captureBlockCommandSelection:()=>({i:1,start:6,end:6,backward:false,rendered:false}),
-  pushUndo(){z.undoStack.push({md:Array.from(z.blocks).join('\n')});},
+  markUndoPlace(){},pushUndo(){z.undoStack.push({md:Array.from(z.blocks).join('\n')});},
   insertBlockAfter(i,raw){z.blocks.splice(i+1,0,raw);editor.children.splice(i+1,0,{textContent:raw});},
   renderBlockHTML:raw=>raw,onEdited(){},updateBlockInfo(){},schedulePaginate(){}
  });
@@ -202,7 +202,7 @@ for(const [raw,n,wantStart,wantEnd] of [
  let caret=null;const el={isConnected:true},span={dataset:{si:'0'},replaceWith(){}};
  Object.assign(q,{blocks:[crlf],editor:{children:[el]},mathEditEl:null,mathEditInfo:null,suppressSel:0,
   blockElOf:()=>el,blockIndexOf:()=>0,styleRangesOf:()=>[{start:0,end:crlf.length,open:2,codeInfo:info}],
-  exitTableEdit(){},deactivate(){},pushUndo(){},document:{createElement:()=>({})},editContextStamp:()=>({}),
+  exitTableEdit(){},deactivate(){},markUndoPlace(){},pushUndo(){},document:{createElement:()=>({})},editContextStamp:()=>({}),
   setCaret:(host,off)=>{caret=off;},requestAnimationFrame:fn=>fn()});
  vm.runInContext(cut(s2,'function startMathEdit','/* CP152：空結構編輯宿主'),q);
  q.span=span;vm.runInContext('startMathEdit(span,2)',q);

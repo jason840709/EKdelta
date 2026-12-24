@@ -7,6 +7,7 @@ import {
   blocks,
   composing,
   editor,
+  inPaperMode,
   redoStack,
   setUndoArmed,
   settings,
@@ -36,13 +37,20 @@ import {
   txnUndoPlan,
 } from '../document/undo-transactions.ts';
 import { captureBlockCommandSelection, restoreBlockCommandSelection } from './block-selection.ts';
+import { saveComposing } from '../storage/workspace.ts';
 import { UndoText } from './undo-text.ts';
 import { Editing } from '../core/services/editing.ts';
+import { content } from './hollow.ts';
+import { blockType } from '../markdown/smart-typography.ts';
+import { paperRawToDomPoint } from './rendered-mapping.ts';
+import { structuredBlockParts } from '../markdown/structured-lines.ts';
 
 /* ---------- 復原 / 重做 ---------- */
 export function snapshot(){
   const text=new UndoText(serialize(true),(undoStack.at(-1) as any)?.text??(redoStack.at(-1) as any)?.text);
   const s: any={text,get md(){return this.text.toString();},i:activeIndex,off:activeIndex>=0?caretOffsetIn(editor.children[activeIndex]):0};
+  if (tableEdit) s.place = { i:tableEdit.i, cell:{ ...tableEdit.cell } };
+  else if (mathEditEl && mathEditInfo) s.place = { i:mathEditInfo.i, off:mathEditInfo.start + caretOffsetIn(mathEditEl) };
   if(typeof captureBlockCommandSelection==='function'){
     const selection=captureBlockCommandSelection();
     if(selection&&!selection.crossBlock)s.blockSelection=selection;
@@ -54,8 +62,28 @@ export function snapshot(){
 const sameText = (a, b): boolean => !!a && !!b && (a.text && b.text ? a.text.equals(b.text) : a.md === b.md);
 /** 剛復原或重做完的樣子。 */
 let settled: any = null;
+/** 打開編輯框時先記了一步，那時還不知道游標在哪；開好之後補上，復原才回得到同一個地方。 */
+interface Place { i: number; off?: number; cell?: { r: number; c: number } }
+export function markUndoPlace(place: Place): void { const top: any = undoStack.at(-1); if (top && !joined) top.place = place; }
+/** 回到第 i 段的第 off 個字，或表格的那一格，和用滑鼠點過去一樣。 */
+function returnTo({ i, off = 0, cell }: Place): void {
+  const el = editor.children[i];
+  content(el);
+  if (cell){ if (blockType(blocks[i] ?? '') === 'table') Editing.enterTableEdit(i, cell); return; }
+  if (structuredBlockParts(blocks[i] ?? '')){ Editing.containerEdit?.begin(i, off); return; }
+  const point = paperRawToDomPoint(el, blocks[i] ?? '', off);
+  if (!point?.node) return;
+  const token = (point.node instanceof Element ? point.node : point.node.parentElement)?.closest('[data-si]');
+  if (token && el.contains(token) && Editing.startMathEdit(token, null, null, off)) return;
+  if (!Editing.startPlainEdit(el, i, point.node, point.off, off, false, true)) getSelection()?.collapse(point.node, point.off);
+}
+/** 游標留在藏起來的段落裡（清單、引言畫在第一段的投影裡，其他段是藏著的）：接著打的字會跑到隔壁段去。 */
+const caretUnseen = (): boolean => { const node = getSelection()?.anchorNode; return !!(node instanceof Element ? node : node?.parentElement)?.closest('.cp162-source-shadow'); };
+/** 復原或重做之後，編輯框可能還開著：接著打的字要另外記一步，不能算在開框時那一步裡。 */
+let travelled = false;
+export const needsUndoStep = (): boolean => travelled;
 function dropUnchanged(now): void {
-  while (sameText(undoStack.at(-1), now)){ undoStack.pop(); txnMarks.pop(); }
+  while (sameText(undoStack.at(-1), now)){ undoStack.pop(); txnMarks.pop(); setUndoArmed(true); }   // 這一步沒了，接下來的修改要另外記
   Workbench.tbUpdateHistory?.();
 }
 /** 復原之後內容改過了，重做就失效。 */
@@ -69,13 +97,13 @@ export let undoArmTimer;
 let joined = false;
 export function sameUndoStep(work: () => unknown): void { joined = true; try { work(); } finally { joined = false; } }
 export function pushUndo(){
-  if (joined){ setUndoArmed(false); armUndoAfterPause(); return; }
+  if (joined){ travelled = false; setUndoArmed(false); armUndoAfterPause(); return; }
   const snap = snapshot();
   // 兩個獨立指令可能早於延後同步。用已拍下的原文結清上一筆，讓交易起點和快照一致。
   if (losslessSyncTimer && !composing && !settings.srcmode && txnEnabled())
     losslessSyncActiveText(snap.md, 'before-undo-mark');
   expireRedo(snap); dropUnchanged(snap);
-  undoStack.push(snap);
+  undoStack.push(snap); travelled = false;
   txnMark(redoStack.length > 0);     /* CP100b:交易檢查點與快照堆疊平行 */
   if (undoStack.length > 120) undoStack.shift();
   setUndoArmed(false);
@@ -128,12 +156,13 @@ export function applySnapshot(s){
      快路徑:diffBlocks 找最小視窗,≤8 塊就窗內拼接(改+重渲染/增/刪),毫秒級完成;
      視窗過大、頭部純插入(insertBlockAfter 無法定位 -1)或任何異常
      → 原路 mountDoc,行為與舊版完全一致。游標/啟用還原與 onEdited 流程不變。 */
-  let fast = false;
+  let fast = false, changedAt = -1;
   if (activeIndex < 0){
     try {
       const nxt = blocksOf(s.md);
       const d = diffBlocks(blocks, nxt);
       if (d) d.ins = d.ins.map(detached);
+      changedAt = d ? d.start : -1;
       if (!d) fast = true;
       else if (d.delCount + d.ins.length <= 8 &&
                editor.children.length === blocks.length &&
@@ -151,12 +180,23 @@ export function applySnapshot(s){
       if (z >= 0 && z < blocks.length && editor.children[z]) Editing.rerender(z);
   }
   if (!fast) Editing.mountDoc(s.md);
+  else Editing.paragraphView?.renew();
+  settled = snapshot();                          // 論文模式會重新打開浮動框，那一步記錄不能讓重做失效
   if (s.i >= 0 && s.i < blocks.length) Editing.activate(s.i, s.off);
-  if(s.blockSelection&&typeof restoreBlockCommandSelection==='function')restoreBlockCommandSelection(s.blockSelection);
+  else if (s.place && s.place.i < blocks.length && !inPaperMode()) returnTo(s.place);
+  else if (!fast && changedAt >= 0 && !inPaperMode()){ // 整份重掛之後游標在文件最前面，放回改到的地方，接著打的字才不會跑到看不見的開頭
+    const el = editor.children[Math.min(changedAt, editor.children.length - 1)];
+    if (el){ content(el); getSelection()?.collapse(el, 0); }
+  }
+  else if (changedAt >= 0 && !inPaperMode() && caretUnseen()) returnTo({ i: Math.min(changedAt, blocks.length - 1) });
+  travelled = true;
+  if(s.blockSelection&&!s.place&&typeof restoreBlockCommandSelection==='function')restoreBlockCommandSelection(s.blockSelection);
   Editing.onEdited(true);
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
 }
 export function cmdUndo(){
+  // 選單與工具列也遵守鍵盤的組字規則。重掛快照會拆掉輸入法正在使用的文字節點。
+  if (saveComposing()) return;
   /* 1.1.7.4：歷史擁有者由「模式」決定，不由瞬間 focus 決定。原始碼模式
      的輸入歷史屬於原生 textarea；即使使用者剛點過 PDF、側欄或選單，
      復原仍須回到 srcview，而不是誤查一般 Markdown 的 undoStack。 */
@@ -164,7 +204,7 @@ export function cmdUndo(){
     Editing.srcRunNativeHistory('undo'); return;
   }
   const now = snapshot();
-  expireRedo(now); dropUnchanged(now);
+  expireRedo(now); dropUnchanged(now); travelled = true;
   if (!undoStack.length){ toast('沒有可復原的步驟'); return; }
   // 復原結束上一批連打。下一筆修改必須另存快照，並使舊的重做失效。
   setUndoArmed(true);
@@ -178,11 +218,12 @@ export function cmdUndo(){
   if (typeof Workbench.tbUpdateHistory === 'function') Workbench.tbUpdateHistory();
 }
 export function cmdRedo(){
+  if (saveComposing()) return;
   if (settings.srcmode && typeof Editing.srcRunNativeHistory === 'function'){
     Editing.srcRunNativeHistory('redo'); return;
   }
   const now = snapshot();
-  expireRedo(now); dropUnchanged(now);
+  expireRedo(now); dropUnchanged(now); travelled = true;
   if (!redoStack.length){ toast('沒有可重做的步驟'); return; }
   setUndoArmed(true);
   undoStack.push(now);
@@ -210,7 +251,7 @@ export function txnPerformUndo(snap){
             txnMarks.pop();
             txnRedo.push({fileId:mark.fileId, chain:[], hash:mark.hash});
             if (txnRedo.length > 120) txnRedo.shift();
-            applySnapshot({md:doc.getNormalizedText(), i:snap ? snap.i : -1, off:snap ? snap.off : 0, blockSelection:snap?.blockSelection});
+            applySnapshot({md:doc.getNormalizedText(), i:snap ? snap.i : -1, off:snap ? snap.off : 0, blockSelection:snap?.blockSelection, place:snap?.place});
             return true;
           }
           return false;
@@ -234,7 +275,7 @@ export function txnPerformUndo(snap){
     /* undo 後文件=單位起點狀態;pushUndo 當下快照座標(snap)在此狀態下零映射即有效,
        為最精確游標來源;書籤(selBefore)作後備 — 供 CP100c 無快照交易使用。 */
     const pos = snap ? {i:snap.i, off:snap.off} : txnSelPos(d2, chain[0].selBefore);
-    applySnapshot({md:d2.getNormalizedText(), i:pos ? pos.i : -1, off:pos ? pos.off : 0, blockSelection:snap?.blockSelection});
+    applySnapshot({md:d2.getNormalizedText(), i:pos ? pos.i : -1, off:pos ? pos.off : 0, blockSelection:snap?.blockSelection, place:snap?.place});
     return true;
   }catch(_){ return false; }
 }
@@ -252,7 +293,7 @@ export function txnPerformRedo(snap){
     txnMarks.push({fileId:top.fileId, len:slot0 ? slot0.list.length : 0, hash:top.hash});
     if (txnMarks.length > 120) txnMarks.shift();
     txnRedo.pop();
-    applySnapshot({md:doc.getNormalizedText(), i:snap ? snap.i : -1, off:snap ? snap.off : 0, blockSelection:snap?.blockSelection});
+    applySnapshot({md:doc.getNormalizedText(), i:snap ? snap.i : -1, off:snap ? snap.off : 0, blockSelection:snap?.blockSelection, place:snap?.place});
     return true;
   }
   if (top.chain[0].beforeHash && txnDocHash(doc) !== top.chain[0].beforeHash) return false;
@@ -272,7 +313,7 @@ export function txnPerformRedo(snap){
     slot.lastSelAfter = txnDeepSel(top.chain[top.chain.length - 1].selAfter);
     txnRedo.pop();
     const pos = snap ? {i:snap.i, off:snap.off} : txnSelPos(d2, top.chain[top.chain.length - 1].selAfter);
-    applySnapshot({md:d2.getNormalizedText(), i:pos ? pos.i : -1, off:pos ? pos.off : 0, blockSelection:snap?.blockSelection});
+    applySnapshot({md:d2.getNormalizedText(), i:pos ? pos.i : -1, off:pos ? pos.off : 0, blockSelection:snap?.blockSelection, place:snap?.place});
     return true;
   }catch(_){ return false; }
 }

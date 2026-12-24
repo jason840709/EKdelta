@@ -106,7 +106,7 @@ export function renderedPointToRaw(el, raw, node, off){
   } catch(_){ return null; }
   const seg = raw.slice(runStart, runEnd);
   const visOff = mr.toString().length;
-  const map = plainSegVisMap(seg);
+  const map = plainSegVisMap(seg, el);
   const rawOff = (map.total === rg.toString().length)
     ? map.toRaw(visOff)
     : Math.min(seg.length, Math.max(0, visOff));                  // 未建模構造 → CP31 式退回
@@ -129,6 +129,12 @@ export function offsetInBlock(el, node, off){
   r.selectNodeContents(el); r.setEnd(node, off);
   return r.toString().length;
 }
+/** 編輯框裡的位置。空的框裡墊著一個看不見的字，不算在內。 */
+export function offsetInEditBox(el, node, off){
+  const r = document.createRange();
+  r.selectNodeContents(el); r.setEnd(node, off);
+  return r.toString().replace(/\u200b/g, '').length;
+}
 /* ---------- CP34:純文字段「可見位移 → raw 位移」映射 ----------
    段內(token 之間)會讓可見長度 ≠ raw 長度的構造,與 inlineMD 同一組規則:
    ‧ 反斜線跳脫 \X(raw 2 → 可見 1)      ‧ HTML 註解(→ 0)
@@ -136,7 +142,10 @@ export function offsetInBlock(el, node, off){
    ‧ 字元實體 &…;(→ 解碼後 UTF-16 長度)  ‧ TW_THESIS 引用 [[N…]](theme=twthesis 時壓縮)
    掃描一次建片段表;toRaw() 把 DOM 量到的可見位移換成 raw 位移。
    正則直接沿用渲染器的寫法,行為以建構保證一致。 */
-export function plainSegVisMap(seg){
+export function plainSegVisMap(seg, host?: Element){
+  // 只有實際畫成連結的括號才不可見。找不到定義時，整串中括號仍是使用者看得到的字。
+  const hidden = host?.querySelectorAll && hiddenLinkMarks(host, seg)?.hidden;
+  let mark = 0;
   const pieces = [];
   const RE_ESC = /^\\([\\`*_{}\[\]#+\-.!~=<>|$])/;
   const RE_CMT = /^<!--[\s\S]*?-->/;
@@ -145,6 +154,8 @@ export function plainSegVisMap(seg){
   const RE_TW_THESIS = /^\[\[\s*([0-9][0-9\s,，、．.·–—-]*?)\s*\]\]/;
   let i = 0;
   while (i < seg.length){
+    const h = hidden?.[mark];
+    if (h && i === h.from){ pieces.push({ raw: h.to - i, vis: 0 }); i = h.to; mark++; continue; }
     const rest = seg.slice(i);
     let m;
     if ((m = rest.match(RE_ESC))){ pieces.push({ raw: 2, vis: 1 }); i += 2; continue; }
@@ -340,7 +351,7 @@ export function paperStyleInnerBounds(raw, r){
 /* 參照式連結 [文字][名稱] 和 <網址>，畫面上只看得到中間的字。換算位置時先把看不到的括號拿掉，算完再加回來。 */
 interface HiddenLinkMarks { shown: string; hidden: { from: number; to: number; opening: boolean; link: Element }[] }
 function hiddenLinkMarks(el: Element, raw: string): HiddenLinkMarks | null {
-  if (raw.includes('\n') || !/\]\[|<\S+>/.test(raw)) return null;
+  if (!/\]\[|<[^\s<>]+>/.test(raw)) return null;
   const links = [...el.querySelectorAll('a.md-ref-a,a.md-autolink')] as HTMLElement[], hidden: HiddenLinkMarks['hidden'] = [];
   if (!links.length) return null;
   let next = 0;
@@ -358,6 +369,9 @@ function hiddenLinkMarks(el: Element, raw: string): HiddenLinkMarks | null {
 /** 畫面上的一點在原稿的哪裡；算不出來是 null。 */
 export function paperPointToRaw(el, raw, node, off, clientX?, clientY?){
   if (!node || !el.contains(node)) return null;
+  // 容器的段落已經換算成原稿座標，不能再加一次隱藏標記的長度。
+  const bound = typeof paragraphBindingCall === 'function' && paragraphBindingCall('pointToSource', node, off);
+  if (bound?.handled) return !bound.stale && bound.point?.i === blockIndexOf(el) ? bound.point.off : null;
   const marks = hiddenLinkMarks(el, raw);
   let at = shownPointToRaw(el, marks?.shown ?? raw, node, off, clientX);
   if (!Number.isFinite(at)) return at;
@@ -374,8 +388,6 @@ export function paperPointToRaw(el, raw, node, off, clientX?, clientY?){
 function shownPointToRaw(el, raw, node, off, clientX?){
   try {
     if (!node || !el.contains(node)) return null;
-    const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('pointToSource',node,off):null;
-    if(bound&&bound.handled)return !bound.stale&&bound.point&&bound.point.i===blockIndexOf(el)?bound.point.off:null;
     const special = paperSpecialDomToRaw(el, raw, node, off, clientX);
     if (special.handled) return special.off;
     /* 最終整合校訂:多行區塊(程式碼/數學)顯式沿用 CP38 驗證過的首行定界路徑,
@@ -727,6 +739,10 @@ export function paperSpecialDomToRaw(el,raw,node,off,clientX){
     return {handled:true,off:cp.bodyStart};
   }
   const type=blockType(raw),fp=paperFenceProjection(raw,type);
+  if(type==='meta'){   // 文件設定：畫面上只有兩條 --- 之間的內容
+    const host=el.querySelector(':scope > pre code'),start=raw.indexOf('\n')+1,end=Math.max(start,raw.lastIndexOf('\n'));
+    return{handled:true,off:Math.min(end,start+(host&&host.contains(node)?paperLiteralDomToRaw(host,raw.slice(start,end),node,off)??0:0))};
+  }
   if(type==='code'&&fp){const host=el.querySelector(':scope > pre.md-pre code');if(host&&host.contains(node)){const q=paperLiteralDomToRaw(host,fp.text ?? raw.slice(fp.start,fp.end),node,off) ?? 0;return{handled:true,off:fp.toRaw ? fp.toRaw(q) : fp.start+q};}}
   if(type==='math'&&fp){const host=el.querySelector(':scope > .md-math-block .mjx,:scope > .md-math-block');if(host&&host.contains(node))return{handled:true,off:paperMathApproxRaw(host,fp.start,fp.end,clientX)};}
   return {handled:false,off:null};
@@ -780,6 +796,11 @@ export function paperPlainNodesBetween(el, top, prev, next){
 /* raw 插入點 → 渲染 DOM 插入點。Markdown 定界符、圖片與公式沒有可見字元時，
    依前後半吸附 token 邊界；普通文字與粗／斜／連結內文則逐字映射。 */
 export function paperRawToDomPoint(el, raw, rawOff){
+  const sourceIndex=typeof editor!=='undefined'&&editor.children?Array.prototype.indexOf.call(editor.children,el):-1;
+  if(sourceIndex>=0&&raw===String(blocks[sourceIndex]??'')){
+    const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('sourceToPoint',sourceIndex,rawOff):null;
+    if(bound&&bound.handled)return bound.stale||!bound.point?null:bound.point;
+  }
   const marks = hiddenLinkMarks(el, raw);
   if (!marks) return shownRawToDomPoint(el, raw, rawOff);
   let at = Number(rawOff) || 0;
@@ -788,11 +809,6 @@ export function paperRawToDomPoint(el, raw, rawOff){
 }
 function shownRawToDomPoint(el, raw, rawOff){
   raw = String(raw ?? '');
-  const sourceIndex=typeof editor!=='undefined'&&editor.children?Array.prototype.indexOf.call(editor.children,el):-1;
-  if(sourceIndex>=0&&raw===String(blocks[sourceIndex]??'')){
-    const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('sourceToPoint',sourceIndex,rawOff):null;
-    if(bound&&bound.handled)return bound.stale||!bound.point?null:bound.point;
-  }
   const special = paperSpecialRawToDomPoint(el, raw, rawOff);
   if (special.handled) return special.point;
   const want = Math.max(0, Math.min(raw.length, Number(rawOff) || 0));

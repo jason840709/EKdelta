@@ -12,7 +12,7 @@
 
 <p align="center">
   一套把 Markdown、臺灣碩博士論文與 REVTeX 4.2 放在同一個寫作環境裡的工具。<br>
-  <strong>v2.0.4 · 單檔 HTML + Electron 桌面版 · Jason Chen</strong>
+  <strong>v2.0.5 · 單檔 HTML + Electron 桌面版 · Jason Chen</strong>
 </p>
 
 <table align="center">
@@ -64,7 +64,7 @@ EKdelta 不是把 Markdown「畫得像論文」而已。Markdown 是真正的來
 從 GitHub Release 下載：
 
 ```text
-EKdelta-2.0.4.html
+EKdelta-2.0.5.html
 ```
 
 用 Chrome 或 Edge 開啟即可。這個 HTML 就是完整 Core，不是 demo。一般 Markdown、MathLive、圖片、表格和臺灣論文流程都能直接使用。
@@ -73,7 +73,7 @@ EKdelta-2.0.4.html
 
 ### 想要一般 App 的使用感：Electron 桌面版
 
-Apple 晶片的 Mac，從同一個 Release 下載 `EKdelta-Desktop-2.0.4-mac-arm64.dmg`。這個 App 沒有 Apple 開發者簽章，第一次開啟會被擋，請到「系統設定 → 隱私權與安全性」允許。
+Apple 晶片的 Mac，從同一個 Release 下載 `EKdelta-Desktop-2.0.5-mac-arm64.dmg`。這個 App 沒有 Apple 開發者簽章，第一次開啟會被擋，請到「系統設定 → 隱私權與安全性」允許。
 
 這一版還沒有 Windows 安裝檔，Windows 請直接用單一 HTML。要自己建桌面版，見 [desktop/README.md](desktop/README.md)。已有 EKdelta、Ekdeta 或 Typora HTML 的使用者資料夾會原地沿用，文件與設定不必搬。
 
@@ -117,7 +117,7 @@ PDF + main.tex + REVTeX project ZIP
 
 一般 Markdown、MathLive、臺灣論文 PDF 都**不需要**大型 TeX Engine Pack。
 
-只有真的要讓 EKdelta 執行 REVTeX / LaTeX 編譯時才需要。EKdelta 2.0.4 使用 BusyTeX 1.2.3 / TeX Live 2026 recommended，會驗證下面五個檔案的大小與 SHA-256：
+只有真的要讓 EKdelta 執行 REVTeX / LaTeX 編譯時才需要。EKdelta 2.0.5 使用 BusyTeX 1.2.3 / TeX Live 2026 recommended，會驗證下面五個檔案的大小與 SHA-256：
 
 ```text
 busytex.js
@@ -179,6 +179,6 @@ npm run check      # 型別與分層檢查，幾秒鐘
 
 ## 作者與授權
 
-EKdelta 2.0.4 由 **Jason Chen** 開發。
+EKdelta 2.0.5 由 **Jason Chen** 開發。
 
 第一方原始碼與文件採 MIT License。KaTeX、MathLive、PDF.js、REVTeX、Electron、字型與外部 BusyTeX Engine Pack 依各自授權。詳細資訊見 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

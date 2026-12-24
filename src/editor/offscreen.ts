@@ -5,6 +5,7 @@
 
    超大文件（段數見 hollow.ts）遠處段落的內容也先拿掉，只留外框，而且不全部量：量一段就要把它的內容建立一次，
    幾萬段都做，記憶體的最高點和全部留著一樣。這時只量畫面前後 WINDOW 段，更遠的一直用估計的高度，捲到附近才換成真的；跳到遠處見 jumpTo()。 */
+import { mathEditInfo, tableEdit } from '../core/edit-state.ts';
 import { activeIndex, editor, scroller, settings } from '../core/state.ts';
 import { layoutKey } from '../layout/changes.ts';
 import { type Ruler, createRuler } from '../layout/ruler.ts';
@@ -225,6 +226,9 @@ function nearCaret(): Element[] {
   };
   const end = (node: Node | null, offset: number) => gather(node === editor ? editor.children[Math.min(offset, editor.children.length - 1)] : blockOf(node)); // 全選時兩端就在編輯區上
   if (activeIndex >= 0) gather(editor.children[activeIndex]);
+  // 拖選別段時，舊的局部編輯框還沒提交。拿掉它的內容會讓存檔讀不到新字。
+  if (mathEditInfo?.blockEl) near.push(mathEditInfo.blockEl);
+  if (tableEdit?.el) near.push(tableEdit.el);
   if (sel?.rangeCount) { end(sel.anchorNode, sel.anchorOffset); if (!sel.isCollapsed) end(sel.focusNode, sel.focusOffset); }
   return near;
 }

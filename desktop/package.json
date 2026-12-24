@@ -1,7 +1,7 @@
 {
   "name": "ekdeta-desktop",
   "productName": "EKdelta Desktop",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "EKdelta Desktop：Markdown 研究寫作與論文排版的桌面應用程式",
   "main": "src/main.js",
   "author": "Jason Chen",

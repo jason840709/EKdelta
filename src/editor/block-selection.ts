@@ -4,7 +4,7 @@ import { mathEditEl, mathEditInfo, peIndex } from '../core/edit-state.ts';
 import { $, activeIndex, blocks, editor, settings } from '../core/state.ts';
 import { Editing } from '../core/services/editing.ts';
 import { paragraphBindingCall, paragraphRestoreSelection } from './paragraph-binding.ts';
-import { blockElOf, blockIndexOf, offsetInBlock, paperPointToRaw } from './rendered-mapping.ts';
+import { blockElOf, blockIndexOf, offsetInBlock, offsetInEditBox, paperPointToRaw } from './rendered-mapping.ts';
 import { structuredBlockParts } from '../markdown/structured-lines.ts';
 
 /* ---------- 指令:段落層級 ---------- */
@@ -39,7 +39,7 @@ export function paragraphFormatParts(value){
 export function blockCommandPoint(node,off){
   if(!node)return null;
   if(mathEditEl&&mathEditInfo&&(node===mathEditEl||mathEditEl.contains(node)))
-    return {i:mathEditInfo.i,off:mathEditInfo.start+offsetInBlock(mathEditEl,node,off)};
+    return {i:mathEditInfo.i,off:mathEditInfo.start+offsetInEditBox(mathEditEl,node,off)};
   const bound=typeof paragraphBindingCall==='function'?paragraphBindingCall('pointToSource',node,off):null;
   if(bound&&bound.handled)return bound.stale||!bound.point?{stale:true}:bound.point;
   const ast=Editing.containerAst,p=ast&&ast.pointToRaw?ast.pointToRaw(node,off):null;
@@ -48,7 +48,9 @@ export function blockCommandPoint(node,off){
   if(host&&host.closest&&host.closest('.cp162-container-root'))return null;
   const el=blockElOf(node),i=el?blockIndexOf(el):-1;if(i<0)return null;
   if(i===activeIndex&&el.classList.contains('active'))return {i,off:offsetInBlock(el,node,off)};
-  const raw=blocks[i]??'',pos=paperPointToRaw(el,raw,node,off);
+  const raw=blocks[i]??'';
+  if(host.closest('.lang-tag'))return {i,off:raw.indexOf('\n')+1};   // 程式碼的語言標籤不是內容，停在上面等於停在第一行程式碼之前
+  const pos=paperPointToRaw(el,raw,node,off);
   return pos==null?null:{i,off:pos};
 }
 export function captureBlockCommandSelection(){

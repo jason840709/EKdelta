@@ -49,7 +49,7 @@ export function getRawText(el){
   (function walk(n){
     for (const c of n.childNodes){
       if (c.nodeType === 3) s += c.data;
-      else if (c.nodeName === 'BR') s += '\n';
+      else if (c.nodeName === 'BR'){ if (!('lineEnd' in (c.dataset ?? {}))) s += '\n'; }   // 見 core/caret.ts 的 showLastLine()
       else {
         if (/^(DIV|P)$/.test(c.nodeName) && s && !s.endsWith('\n')) s += '\n';
         walk(c);

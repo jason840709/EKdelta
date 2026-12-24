@@ -12,7 +12,7 @@ import {
 import { renderBlockHTML } from '../markdown/render.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { enterTableEdit, exitTableEdit } from '../tables/exact-table.ts';
-import { commitPaperEdit, openPaperEdit } from './page-edit.ts';
+import { commitPaperEdit, leavePaperEdit, openPaperEdit } from './page-edit.ts';
 
 /* 載入時的動作：由 src/main.ts 依固定順序呼叫一次。 */
 export function init() {
@@ -48,8 +48,9 @@ editor.addEventListener('click', e => {
   const i = blockIndexOf(el);
   if (blockType(blocks[i] ?? '') === 'table'){       // 表格維持原位所見即所得
     if (!(tableEdit && tableEdit.el === el)){
-      commitPaperEdit();
-      enterTableEdit(i);
+      const cell = (e.target as HTMLElement).closest('th,td'), row = cell?.parentElement as HTMLTableRowElement | undefined;
+      const focus = row ? { r: Math.max(0, [...el.querySelectorAll('tr')].indexOf(row)), c: (cell as HTMLTableCellElement).cellIndex } : null;
+      enterTableEdit(leavePaperEdit(i), focus);
     }
     return;
   }

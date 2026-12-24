@@ -27,7 +27,7 @@ function fixture(){
  }};
  const c=vm.createContext({String,Math,Number,Array,blocks:[raw],editor,document,activeIndex:-1,suppressSel:0,mathEditEl:null,mathEditInfo:null,
   blockType:()=> 'quote',styleRangesOf:()=>[],mathRangesOf:()=>[],sanitizeTag:x=>x,isTwThesisTheme:()=>false,
-  paperRawToDomPoint:()=>({node,off:8}),renderBlockHTML:x=>x,requestAnimationFrame:fn=>fn(),exitTableEdit(){},deactivate(){},pushUndo(){undo++;},editContextStamp:()=>({}),
+  paperRawToDomPoint:()=>({node,off:8}),inlineBodyBounds:()=>null,renderBlockHTML:x=>x,requestAnimationFrame:fn=>fn(),exitTableEdit(){},deactivate(){},markUndoPlace(){},pushUndo(){undo++;},editContextStamp:()=>({}),
   setCaret(host,off){caret={local:off,raw:c.mathEditInfo.start+off};}});
  vm.runInContext(common,c);c.el=el;c.node=node;
  return {c,raw,get caret(){return caret;},get undo(){return undo;}};

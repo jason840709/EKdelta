@@ -1,4 +1,4 @@
-import { caretOffsetIn, setCaret } from '../core/caret.ts';
+import { caretOffsetIn, setCaret, showLastLine } from '../core/caret.ts';
 import { cp162DEdit, mathEditEl, mathEditInfo, setCp162DEdit, tableEdit } from '../core/edit-state.ts';
 import { activeFile } from '../core/i18n.ts';
 import { Workbench } from '../core/services/workbench.ts';
@@ -70,7 +70,7 @@ export function activateBase(i, rawOff){
   wakeForCaret(i);
   setSuppressSel(suppressSel + 1);
   el.className = activeClassFor(blocks[i]);
-  el.textContent = blocks[i];
+  el.textContent = blocks[i]; showLastLine(el);
   setActiveIndex(i);
   setCaret(el, rawOff ?? blocks[i].length);
   requestAnimationFrame(()=> setSuppressSel(Math.max(0, suppressSel-1)));
@@ -185,27 +185,32 @@ export function onSelectionChangeBase(){
    那時程式還以為在編輯原來的地方：打的字落進畫面後消失、Backspace 刪到段落最後一個字。
    所以每次按鍵、組字、輸入之前先補上還沒到的通知，結果就和慢慢來一樣。
    只算使用者自己移動的；重畫造成的游標變動瀏覽器本來就不通知，照原本的行為。
-   caretFrom＝移動前的位置；通知到了、或已經過了一格畫面（一定通知過了），就清掉。 */
+   caretFrom＝移動前的位置；通知處理過就清掉，過了一格畫面還沒處理就當場補上。 */
 interface CaretMove { node: Node | null; offset: number; byKey: boolean }
 let caretFrom: CaretMove | null = null, pressedAt: CaretMove | null = null;
 const caretNow = (byKey: boolean): CaretMove => { const sel = getSelection(); return { node: sel.anchorNode, offset: sel.anchorOffset, byKey }; };
 const movesCaret = (e: Event) => /^(Arrow|Home|End|Page)/.test((e as KeyboardEvent).key ?? '');
 function expectCaretMove(from: CaretMove){
   caretFrom = from;
-  requestAnimationFrame(() => setTimeout(() => { if (caretFrom === from) caretFrom = null; }, 0));
+  requestAnimationFrame(() => setTimeout(() => {
+    if (caretFrom !== from) return;
+    caretFrom = null;
+    /* 剛打開一個編輯框，緊接著又點了別的地方：第二次的通知被略過（suppressSel），游標就停在排好的字裡，接著打的字會消失。現在補上 */
+    if (!mouseGesture) routeMovedCaret(from);
+  }, 0));
 }
-function routePendingCaret(e: Event){
-  const from = caretFrom, sel = getSelection(), node = sel.anchorNode;
-  if (!from || mouseGesture || (from.byKey && movesCaret(e))) return; // 按住方向鍵：停下來做別的事才換，不必每經過一段就開啟一次
-  caretFrom = null;
+function routeMovedCaret(from: CaretMove){
+  const sel = getSelection(), node = sel.anchorNode;
   if (!node || !sel.isCollapsed || (node === from.node && sel.anchorOffset === from.offset)) return;
   const at = node.nodeType === 1 ? node as Element : node.parentElement;
   if (mathEditEl ? mathEditEl.contains(node) : at?.closest('.block.active,.block.table-editing')) return; // 還在編輯中的地方，不必換
-  /* 剛開啟編輯的那一格畫面內不理會游標通知（那是程式自己放的游標）；使用者用方向鍵移走的不在此限 */
-  const held = from.byKey ? suppressSel : 0;
-  if (held) setSuppressSel(suppressSel - held);
-  Editing.onSelectionChange();
-  if (held) setSuppressSel(suppressSel + held);
+  const held = suppressSel; setSuppressSel(0); Editing.onSelectionChange(); setSuppressSel(suppressSel + held);   // 是使用者自己移走的，不必等
+}
+function routePendingCaret(e: Event){
+  const from = caretFrom;
+  if (!from || mouseGesture || (from.byKey && movesCaret(e))) return; // 按住方向鍵：停下來做別的事才換，不必每經過一段就開啟一次
+  caretFrom = null;
+  routeMovedCaret(from);
 }
 export function routeCollapsedCaret(sel){
   let n = sel.anchorNode, nOff = sel.anchorOffset;
@@ -473,7 +478,7 @@ window.addEventListener('blur', () => { mouseGesture = false; gestureSelDirty = 
 editor.addEventListener('mousedown', () => { caretFrom = null; pressedAt = caretNow(false); }, true);
 window.addEventListener('mouseup', () => { if (gestureXY && pressedAt) expectCaretMove(pressedAt); pressedAt = null; });   // 點到圖片、連結時 gestureXY 是空的，不算移動游標
 window.addEventListener('keydown', e => { if (!caretFrom && !e.defaultPrevented && movesCaret(e) && editor.contains(e.target as Node)) expectCaretMove(caretNow(true)); });
-document.addEventListener('selectionchange', () => { if (!mouseGesture) caretFrom = null; });
+document.addEventListener('selectionchange', () => { if (!mouseGesture && !suppressSel) caretFrom = null; });
 for (const type of ['keydown', 'compositionstart', 'beforeinput', 'paste'])
   window.addEventListener(type, e => { if (editor.contains(e.target as Node) && (type !== 'beforeinput' || (e as InputEvent).inputType === 'insertText')) routePendingCaret(e); }, true);
 document.addEventListener('selectionchange', onSelectionChangeBase);

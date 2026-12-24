@@ -19,6 +19,7 @@ import {
 import { provideEditing } from '../core/services/editing.ts';
 import { applyBoundImageEdit, startMathEdit } from '../editor/inline-math-edit.ts';
 import { mountDoc } from '../editor/mount.ts';
+import { startPlainEdit } from '../editor/inline-text-edit.ts';
 import { openStructuredEdit } from '../editor/structured-edit.ts';
 import {
   cp162ParseAtomic,
@@ -116,6 +117,7 @@ export function wire() {
     onSelectionChange,
     commitMathEdit,
     openStructuredEdit,
+    startPlainEdit,
     startMathEdit,
     applyBoundImageEdit,
   });

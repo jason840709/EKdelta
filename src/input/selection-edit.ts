@@ -5,24 +5,30 @@ import { caretOffsetIn, setCaret, setCaretRange } from '../core/caret.ts';
 import { mathEditEl, mathEditInfo, tableEdit } from '../core/edit-state.ts';
 import { blocks, composing, editor, inPaperMode, settings } from '../core/state.ts';
 import { getRawText, pendingLocalEditSource } from '../document/current-text.ts';
-import { activate } from '../editor/block-lifecycle.ts';
+import { activate, onEdited } from '../editor/block-lifecycle.ts';
 import { paragraphFormatParts } from '../editor/block-selection.ts';
 import { content } from '../editor/hollow.ts';
 import { cp162EditProjectedPoint } from '../editor/containers/projection.ts';
-import { startPlainEdit } from '../editor/inline-text-edit.ts';
+import { ilArmUndo, startPlainEdit } from '../editor/inline-text-edit.ts';
+import { structuredSetLocalText } from '../editor/local-text.ts';
 import { blockIndexOf, offsetInBlock, paperRawToDomPoint } from '../editor/rendered-mapping.ts';
 import { type SourceRange, replaceInSource, selectionInSource } from '../editor/selection-source.ts';
 import { shownNeighbour } from '../markdown/format/cut.ts';
 import { structuredBlockParts } from '../markdown/structured-lines.ts';
-import { enterTableEdit } from '../tables/exact-table.ts';
+import { enterTableEdit, syncTableFromDOM } from '../tables/exact-table.ts';
+import { focusTableCell } from '../tables/table-dom.ts';
+import { pushUndoSoft, sameUndoStep } from '../editor/history.ts';
 
 /** 選取範圍在原稿的位置；選取整個在同一個編輯框裡時是 null，由瀏覽器自己處理。 */
 export function selected(): SourceRange | null {
   if (inPaperMode() || settings.srcmode) return null;
   const range = selectionInSource(), sel = getSelection();
-  if (range || !mathEditEl || !sel?.rangeCount || sel.isCollapsed || mathEditEl.contains(sel.anchorNode) === mathEditEl.contains(sel.focusNode)) return range;
-  const local = inlineLocalSessionContext(sel);  // 一頭在編輯框裡、另一頭在同一段的外面
-  return local && !local.stale && !local.crossBlock && !local.info.isMath ? { i: local.info.i, from: local.s, j: local.info.i, to: local.e, current: local.currentRaw } : null;
+  if (!mathEditEl || !mathEditInfo || !sel?.rangeCount || sel.isCollapsed) return range;
+  /* 編輯框開著：同一段裡的選取，只要不是整個在框裡，都用框裡現在的內容換算，剛打的字才算得進去 */
+  const inside = mathEditEl.contains(sel.anchorNode) && mathEditEl.contains(sel.focusNode);
+  if (range ? range.all || range.i !== mathEditInfo.i || range.j !== mathEditInfo.i : inside) return range;
+  const local = inlineLocalSessionContext(sel);
+  return local && !local.stale && !local.crossBlock && !local.info.isMath ? { i: local.info.i, from: local.s, j: local.info.i, to: local.e, current: local.currentRaw } : range;
 }
 
 /** 選取範圍在同一個表格裡：同一格就進入那一格、選到同樣的字，接下來由表格編輯處理；跨好幾格則不動，免得破壞框線。
@@ -43,13 +49,45 @@ export function selectionInTable(): boolean {
   return false;
 }
 
+/** 表格正在編輯，游標卻移到格子外面（在最後一格的最後面按 →）：放回最近的那一格，否則接著打的字不會進原稿。 */
+export function caretIntoCell(): void {
+  const sel = getSelection(), el: HTMLElement | undefined = tableEdit?.el, node = sel?.anchorNode;
+  if (!el || !node || !sel.isCollapsed || !el.contains(node) || (node instanceof Element ? node : node.parentElement)?.closest('[data-r][data-c]')) return;
+  const cells = [...el.querySelectorAll<HTMLElement>('[data-r][data-c]')], here = document.createRange();
+  here.setStart(node, sel.anchorOffset);
+  const before = cells.filter((cell) => here.comparePoint(cell, 0) < 0), cell = before.at(-1) ?? cells[0];
+  if (cell) focusTableCell(+cell.dataset.r!, +cell.dataset.c!, before.length > 0);
+}
+/** 表格正在編輯，選取超出一格（跨到別格，或停在表格的外框）：瀏覽器會把字打到格子外面，或只刪掉一部分。
+    改成選到的每一格各自刪掉選到的字，游標放在第一格，接著照常輸入。 */
+export function clearTableSelection(): boolean {
+  const sel = getSelection(), el: HTMLElement | undefined = tableEdit?.el;
+  if (!el || !sel?.rangeCount || sel.isCollapsed) return false;
+  const { startContainer, startOffset, endContainer, endOffset } = sel.getRangeAt(0), all = sel.getRangeAt(0);
+  if (!el.contains(startContainer) || !el.contains(endContainer)) return false;
+  const parts = [...el.querySelectorAll('[data-r][data-c]')].filter((cell) => all.intersectsNode(cell)).map((cell) => {
+    const part = document.createRange(), first = cell.contains(startContainer), last = cell.contains(endContainer);
+    part.selectNodeContents(cell);
+    if (first) part.setStart(startContainer, startOffset);
+    if (last) part.setEnd(endContainer, endOffset);
+    return { part, inside: first && last };
+  });
+  if (!parts.length || parts.some(({ inside }) => inside)) return false;
+  pushUndoSoft();
+  for (const { part } of parts) part.deleteContents();
+  sel.collapse(parts[0].part.startContainer, parts[0].part.startOffset);
+  syncTableFromDOM();
+  onEdited();
+  return true;
+}
+
 /** 選取範圍換成 text，游標放在後面。沒有選取，或選取本來就在編輯框裡，回傳 false。
     raw：用整段原始碼的樣子編輯，給接下來要分段、貼上多行的動作。 */
 export function replaceSelection(text = '', { raw = false } = {}): boolean {
   const range = selected();
   if (!range) return false;
   const { i, off } = replaceInSource(range, text);
-  if (raw) activate(i, off); else openAt(i, off);
+  sameUndoStep(() => { if (raw) activate(i, off); else openAt(i, off); });   // 打開編輯框和剛才的取代是同一步
   return true;
 }
 /** 和用滑鼠點過去一樣，開啟這個位置的編輯框。 */
@@ -73,6 +111,38 @@ export function deleteBeside(forward: boolean): boolean {
   if (!found) return false;
   const done = replaceInSource({ i, ...found, j: i });
   openAt(i, forward ? Math.min(at, done.off) : done.off);
+  return true;
+}
+
+/** 編輯框清空，框留著。 */
+export function emptyEditBox(): void {
+  if (!mathEditEl || !mathEditInfo) return;
+  ilArmUndo();
+  if (mathEditInfo.structType) structuredSetLocalText(mathEditEl, mathEditInfo, '', 0);
+  else { mathEditEl.textContent = ''; getSelection()?.collapse(mathEditEl, 0); }
+  mathEditEl.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }));
+}
+/** 瀏覽器正要刪字，編輯框開著。兩種情況不能讓它自己刪，回傳 true 表示已經處理好：
+    框裡的字全部刪光時，它會連框一起拿掉，畫面空了、原稿卻沒改，字之後又跑回來；
+    刪到行首、刪一個詞時，範圍會超出編輯框，刪到旁邊排好的粗體或公式，原稿也不知道。 */
+export function deleteAroundBox(e: InputEvent): boolean {
+  const target = e.getTargetRanges()[0], sel = getSelection();
+  if (!mathEditEl || !mathEditInfo || !sel || !target) return false;
+  if (target.collapsed) { deleteBeside(!/Backward$/.test(e.inputType)); return true; }   // 已經在行首或行尾：瀏覽器會往框外多刪一個字
+  if (!mathEditEl.contains(target.startContainer) || !mathEditEl.contains(target.endContainer)) {
+    const { blockEl } = mathEditInfo, part = document.createRange();   // 只刪這一段裡的：瀏覽器的範圍可能一路延伸到後面好幾段
+    part.selectNodeContents(blockEl);
+    if (blockEl.contains(target.startContainer)) part.setStart(target.startContainer, target.startOffset);
+    if (blockEl.contains(target.endContainer)) part.setEnd(target.endContainer, target.endOffset);
+    if (!part.toString().replaceAll(GUARD, '')) return true;
+    sel.setBaseAndExtent(part.startContainer, part.startOffset, part.endContainer, part.endOffset);
+    return replaceSelection() || !(mathEditEl.contains(part.startContainer) && mathEditEl.contains(part.endContainer));
+  }
+  const gone = document.createRange();
+  gone.setStart(target.startContainer, target.startOffset);
+  gone.setEnd(target.endContainer, target.endOffset);
+  if (gone.toString().replaceAll(GUARD, '') !== mathEditEl.textContent!.replaceAll(GUARD, '')) return false;
+  emptyEditBox();
   return true;
 }
 

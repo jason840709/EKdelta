@@ -67,6 +67,23 @@ describe('桌面版', { concurrency: 2 }, () => {
     await app.close();
   }));
 
+  test('在清單和含粗體的段落打完字立刻關窗：內容有存到', withData(async (dir) => {
+    for (const [md, want] of [['- 甲\n- 乙', '- 甲new\n- 乙'], ['有 **粗體** 甲', '有 **粗體** 甲new']]) {
+      let { app, page } = await launch(dir);
+      const at = await page.evaluate(async (md) => {
+        const id = 'typed' + files.length; files.push({ id, name: 'typed.md', content: md }); switchFile(id); await saveNow(); await new Promise((r) => setTimeout(r, 200));
+        const w = document.createTreeWalker(editor, 4); for (let n; (n = w.nextNode());) { const k = n.data.indexOf('甲'); if (k < 0) continue; const r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + 1); const b = r.getBoundingClientRect(); if (b.width) return [b.right - 1, b.top + b.height / 2]; }
+      }, md);
+      await page.mouse.click(...at); await page.waitForTimeout(150); await page.keyboard.type('new');
+      const closed = app.waitForEvent('close');
+      await closeWindow(app); if (process.platform === 'darwin') { await page.waitForEvent('close').catch(() => {}); await app.evaluate(({ app }) => app.quit()).catch(() => {}); }
+      await closed;
+      ({ app, page } = await launch(dir));
+      assert.ok((await names(page)).some((n) => n.endsWith('=' + want)), JSON.stringify(await names(page)));
+      await app.close();
+    }
+  }));
+
   test('打完字立刻關窗：內容有存到，下次開啟還在', withData(async (dir) => {
     let { app, page } = await launch(dir);
     await page.evaluate(() => newFile());

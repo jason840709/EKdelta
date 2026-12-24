@@ -23,7 +23,7 @@ import {
 import { txnEnabled, txnRecordFromRawChange } from '../document/transactions.ts';
 import { commitMathEdit, deactivate, onEdited } from '../editor/block-lifecycle.ts';
 import { cp162Schedule, cp162SuspendForBlock } from '../editor/containers/projection.ts';
-import { pushUndo } from '../editor/history.ts';
+import { markUndoPlace, pushUndo } from '../editor/history.ts';
 import { hideTblLayout, hideTblMenu } from '../editor/popups.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
 import { cp162DScanTableLine, cp162DTableEligible } from '../markdown/definitions.ts';
@@ -174,6 +174,7 @@ export function enterTableEdit(i,focusCell?,skipUndo?){
       extraCells.set(row, scan.line.slice(scan.cells[row.length - 1].end));
   });
   setTableEdit({i,el,model:{...model,extraCells},cell:focusCell||{r:0,c:0},cp162dExact:true,cp162dSyntax:syntax});
+  if(!skipUndo)markUndoPlace({i,cell:{...tableEdit.cell}});
   setSuppressSel(suppressSel + 1);el.className='block table-editing cp162d-table-editing';el.innerHTML=tableEditHTML(tableEdit.model);
   const table=el.querySelector('table.md-table');if(table){table.classList.add('cp162d-md-table-exact');(table as HTMLElement).dataset.cp162dOrdinary='1';}
   el.querySelectorAll('[data-tact="singlePage"],[data-tact="layoutPanel"]').forEach(x=>x.remove());

@@ -114,7 +114,7 @@ check('bound link editing detaches its owner and retains token host cancel/undo 
  f.api.pointToSource=()=>({handled:true,stale:false,point:{i:3,off:4}});
  f.api.suspend=i=>{events.push('suspend:'+i);suspended=true;return {handled:true,stale:false,element:el};};
  Object.assign(f.c,{styleRangesOf:()=>[{start:2,end:8,open:1,linkInfo:{kind:'link',label:{start:3,end:4}}}],blockElOf:x=>x===fresh?el:null,blockIndexOf:x=>x===el?3:0,
-  blockType:()=> 'p',mathRangesOf:()=>[],exitTableEdit(){},deactivate(){},pushUndo(){events.push('undo');f.c.undoStack.push({});},
+  blockType:()=> 'p',mathRangesOf:()=>[],exitTableEdit(){},deactivate(){},markUndoPlace(){},pushUndo(){events.push('undo');f.c.undoStack.push({});},
   undoStack:[],suppressSel:0,editContextStamp:()=>({}),document:{createElement:()=>({})},requestAnimationFrame:fn=>fn(),setCaret:(host,off)=>{caret=off;}});
  vm.runInContext(cut(s2,'function startMathEdit','/* CP152：空結構編輯宿主'),f.c);f.c.old=old;f.c.point=point;
  assert.equal(vm.runInContext('startMathEdit(old,1,point)',f.c),true);

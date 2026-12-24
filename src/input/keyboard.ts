@@ -1,5 +1,5 @@
 import { applyListIndent } from '../commands/list-indent.ts';
-import { caretOffsetIn, setCaret } from '../core/caret.ts';
+import { caretOffsetIn, setCaret, setCaretRange, showLastLine } from '../core/caret.ts';
 import { mathEditEl, mathEditInfo, tableEdit } from '../core/edit-state.ts';
 import { Workbench } from '../core/services/workbench.ts';
 import { activeIndex, blocks, composing, editor, settings } from '../core/state.ts';
@@ -22,7 +22,7 @@ import { pushUndo, pushUndoSoft, sameUndoStep } from '../editor/history.ts';
 import { caretAfterMath } from '../editor/inline-math-edit.ts';
 import { insertTextAtCaret } from '../editor/insert-text.ts';
 import { hideTblLayout, hideTblMenu, tblLayoutOpen, tblMenuOpen } from '../editor/popups.ts';
-import { blockElOf, blockIndexOf } from '../editor/rendered-mapping.ts';
+import { blockElOf, blockIndexOf, offsetInBlock } from '../editor/rendered-mapping.ts';
 import { selectDocument } from '../editor/selection-source.ts';
 import {
   applyStructuredSoftBreak,
@@ -33,14 +33,16 @@ import { PAIR_DEL, tryAutoPair } from './shortcuts-early.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
 import { splitMarks } from '../markdown/format/cut.ts';
 import { structuredBlockParts } from '../markdown/structured-lines.ts';
-import { RE } from '../markdown/code-highlight.ts';
+import { RE, SETEXT_RE, markdownFenceClose, markdownFenceOpen } from '../markdown/code-highlight.ts';
+import { isMathBlockCloseLine } from '../markdown/math-render.ts';
 import { blockType } from '../markdown/smart-typography.ts';
-import { exitTableEdit } from '../tables/exact-table.ts';
+import { enterTableEdit, exitTableEdit } from '../tables/exact-table.ts';
+import { focusTableCell } from '../tables/table-dom.ts';
 import { moveCellRow, tabMoveCell } from '../tables/table-menu.ts';
 import { tableOp } from '../tables/table-operations.ts';
 import { reveal } from '../editor/offscreen.ts';
-import { openAtCaret } from './input.ts';
-import { deleteBeside, replaceSelection, selectionInTable } from './selection-edit.ts';
+import { hiddenInitialCaret, openAtCaret } from './input.ts';
+import { deleteBeside, emptyEditBox, replaceSelection, selectionInTable } from './selection-edit.ts';
 
 export function handleEnterBase(shift){
   if (activeIndex < 0) return;
@@ -64,7 +66,7 @@ export function handleEnterBase(shift){
     pushUndoSoft();
     const next = src.slice(0, off) + '\n' + src.slice(end);
     blocks[activeIndex] = next;
-    el.textContent = next;
+    el.textContent = next; showLastLine(el);
     setCaret(el, off + 1);
     onEdited(); return;
   }
@@ -143,15 +145,76 @@ export function handleBackspaceBase(){
   if (off > 0 || !getSelection().isCollapsed) return false;   // 交給瀏覽器
   const i = activeIndex;
   if (i === 0) return true;                    // 文件開頭:不動作
+  const cur = getRawText(el), prev = blocks[i-1];
+  if (!joinable(prev, cur) || (!cur.trim() && underlines(prev, blocks[i+1]))) return true;
   pushUndo();
-  const cur = getRawText(el);
   deactivate(false);
-  const prevLen = blocks[i-1].length;
   blocks[i-1] += cur;
   removeBlockAt(i);
   rerender(i-1);
-  activate(i-1, prevLen);
+  if (!cur && blockType(prev) === 'table') lastCell(i-1);
+  else activate(i-1, !cur && FENCED.test(prev) && prev.includes('\n') ? prev.lastIndexOf('\n') : prev.length);   // 游標接到程式碼、公式的最後一行內容，不是圍欄後面
   onEdited(); return true;
+}
+/** 游標放進表格的最後一格，不是表格原始碼的最後面：在那裡打的字會接在最後一列外面。 */
+function lastCell(i: number): void {
+  enterTableEdit(i, { r: 0, c: 0 });
+  const cell = [...(tableEdit?.el.querySelectorAll('[data-r][data-c]') ?? [])].at(-1);
+  if (cell) focusTableCell(+cell.dataset.r, +cell.dataset.c, true);
+}
+const FENCED = /^\s*(?:`{3}|~{3}|\$\$)/;
+/** 兩段能不能接成一段。程式碼、表格、公式、分隔線不能和文字接在一起，否則圍欄和框線會壞掉；其中一段是空的就沒關係。 */
+const joinable = (a: string, b: string): boolean =>
+  !a.trim() || !b.trim() || ![a, b].some((raw) => raw.includes('\n') || ['table', 'math', 'code', 'hr'].includes(blockType(raw)));
+/** 文字下面緊接著 --- 或 ===，重新開檔就會變成底線式標題；中間的空行不能拿掉。 */
+const underlines = (text: string, next?: string): boolean => !!text.trim() && !text.includes('\n') && SETEXT_RE.test(next ?? '');
+/** 段尾往後刪：和下一段合併。原生的只合併畫面，下一段原文會殘留。 */
+function joinNext(): void {
+  const i = activeIndex, raw = getRawText(editor.children[i]), next = blocks[i+1];
+  if (i + 1 >= blocks.length || !joinable(raw, next) || (!next.trim() && underlines(raw, blocks[i+2]))) return;
+  pushUndo();
+  blocks[i] = raw + next;
+  removeBlockAt(i+1);
+  activate(i, raw.length);
+  onEdited();
+}
+/** 編輯整段原始碼時，瀏覽器準備刪的範圍（刪到行首、刪一個詞、刪到行尾）要先看過：
+    跨到隔壁段落，瀏覽器只會把兩段的畫面接起來，原稿會少一段又多一段，所以改用段首、段尾的合併；
+    碰到程式碼與公式的圍欄那一行，整塊會壞掉，就不刪。回傳 true 表示不讓瀏覽器自己刪。 */
+export function deleteOverEdge(e: InputEvent): boolean {
+  const el = activeIndex >= 0 ? editor.children[activeIndex] : null, target = e.getTargetRanges()[0], sel = getSelection();
+  if (!el || !target || !sel?.isCollapsed || !el.contains(sel.anchorNode)) return false;
+  const raw = getRawText(el), at = caretOffsetIn(el);
+  let from = el.contains(target.startContainer) ? offsetInBlock(el, target.startContainer, target.startOffset) : -1;
+  let to = el.contains(target.endContainer) ? offsetInBlock(el, target.endContainer, target.endOffset) : raw.length + 1;
+  if (from === to){ if (/Backward$/.test(e.inputType)) from--; else to++; }   // 已經在行首或行尾：瀏覽器說範圍是空的，實際上會多刪一個字
+  const part = (x: number, y: number) => { pushUndoSoft(); setCaretRange(el, x, y); document.execCommand('delete'); };   // 只刪這一段裡的；execCommand 不會送 beforeinput，復原要自己記
+  if (from < 0){ if (at) part(0, at); else handleBackspace(); return true; }
+  if (to > raw.length && activeIndex === blocks.length - 1 && at === raw.length) return false;   // 文件最後面：沒有東西可刪，瀏覽器只會把畫面捲到游標
+  if (to > raw.length){ if (at < raw.length) part(at, raw.length); else joinNext(); return true; }
+  const fence = fenceLines(raw);
+  return !!fence && [fence.first, fence.last].some((line) => from <= line && to > line);
+}
+/** 程式碼、公式、文件設定的圍欄要自成一行：開頭圍欄後面的換行、結尾圍欄前面的換行在第幾個字。還沒寫結尾圍欄時 last 是全文長度；不是這種段落就是 null。 */
+function fenceLines(raw: string): { first: number; last: number } | null {
+  if (!raw.includes('\n')) return null;
+  const first = raw.indexOf('\n'), last = raw.lastIndexOf('\n'), type = blockType(raw);
+  if (type === 'meta') return { first, last };
+  if (!FENCED.test(raw) || !['code', 'math'].includes(type)) return null;
+  const open = markdownFenceOpen(raw.slice(0, first)), end = raw.slice(last + 1);
+  return { first, last: (open ? markdownFenceClose(end, open) : isMathBlockCloseLine(end)) ? last : raw.length };
+}
+/** 編輯整段程式碼、公式時，選取碰到圍欄旁邊的換行、又不是整塊都選：只留裡面的內容，圍欄才不會壞掉。有改動選取就回傳 true。 */
+export function keepFences(): boolean {
+  const el = activeIndex >= 0 ? editor.children[activeIndex] : null, sel = getSelection();
+  if (!el || !sel?.rangeCount || sel.isCollapsed || !el.contains(sel.anchorNode) || !el.contains(sel.focusNode)) return false;
+  const { startContainer, startOffset, endContainer, endOffset } = sel.getRangeAt(0), raw = getRawText(el), fence = fenceLines(raw);
+  const from = offsetInBlock(el, startContainer, startOffset), to = offsetInBlock(el, endContainer, endOffset);
+  if (!fence || (from === 0 && to === raw.length)) return false;
+  const start = from <= fence.first && to > fence.first ? fence.first + 1 : from, end = to > fence.last && start <= fence.last ? fence.last : to;
+  if (start === from && end === to) return false;
+  setCaretRange(el, start, Math.max(start, end));
+  return true;
 }
 export function handleTab(shift){
   if (applyListIndent(shift)) return;
@@ -167,11 +230,18 @@ export function handleBackspace(){const e={key:'Backspace',preventDefault(){}};i
 export function init() {
 
 editor.addEventListener('keydown', e => {
+  /* 換檔後直接打字，而文件開頭是表格：先進到第一格。等瀏覽器要放字時才換成可編輯的表格，游標會掉，第二個字就不見了 */
+  const caret = getSelection();
+  if (caret?.anchorNode === editor && !composing && !e.metaKey && !e.ctrlKey && (e.key.length === 1 || e.keyCode === 229) && blockType(blocks[Math.min(caret.anchorOffset, blocks.length - 1)] ?? '') === 'table' && !hiddenInitialCaret()) openAtCaret(caret);
   if (composing || e.keyCode === 229) return;
   const meta = e.metaKey || e.ctrlKey;
   if (meta && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a' && selectDocument()){ e.preventDefault(); return; }
   // 剛換文件、還沒點任何地方時，游標在整份的開頭，不在任何一段裡；先進到第一段，下面才知道要改哪裡
-  if (!meta && ['Enter','Backspace','Delete','Tab'].includes(e.key) && getSelection()?.anchorNode === editor) openAtCaret(getSelection());
+  const deletes = ['Backspace','Delete'].includes(e.key) || (e.ctrlKey && !e.metaKey && ['h','d','k'].includes(e.key));   // ⌃H、⌃D、⌃K 是 Mac 的刪除鍵
+  if ((deletes || (!meta && ['Enter','Tab'].includes(e.key))) && getSelection()?.anchorNode === editor){
+    if (hiddenInitialCaret()){ e.preventDefault(); return; }
+    openAtCaret(getSelection());
+  }
 
   /* CP53:補全面板開啟時優先接管導航鍵(Markdown:handleKeyEvents 先於一切) */
   if (acVisible() && acHandleKeydown(e)) return;
@@ -258,8 +328,7 @@ editor.addEventListener('keydown', e => {
         const off=caretOffsetIn(mathEditEl),len=mathEditEl.textContent.length;
         /* 框裡只剩一個字：瀏覽器會當成要離開這個框而不刪，自己刪掉 */
         if([...mathEditEl.textContent].length===1&&(e.key==='Backspace'?off===len:off===0)){
-          e.preventDefault();mathEditEl.textContent='';s.collapse(mathEditEl,0);
-          mathEditEl.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}));return;
+          e.preventDefault();emptyEditBox();return;
         }
         if((e.key==='Backspace'&&off<=0)||(e.key==='Delete'&&off>=len)){
           e.preventDefault();commitMathEdit();activate(info.i,info.start+off);return;
@@ -315,28 +384,12 @@ editor.addEventListener('keydown', e => {
   }
 
   if (e.key === 'Enter'){ e.preventDefault(); handleEnter(e.shiftKey); return; }
-  /* 程式碼與公式的第一行、最後一行是圍欄。把它和內容接成一行，整塊就壞了，所以那兩個換行不能刪 */
-  if ((e.key === 'Backspace' || e.key === 'Delete') && activeIndex >= 0 && getSelection().isCollapsed){
-    const el = editor.children[activeIndex], raw = getRawText(el), type = blockType(raw), at = caretOffsetIn(el) - (e.key === 'Backspace' ? 1 : 0);
-    if ((type === 'code' || type === 'math') && /^\s*(?:`{3}|~{3}|\$\$)/.test(raw) && raw[at] === '\n' && (at === raw.indexOf('\n') || at === raw.lastIndexOf('\n'))){ e.preventDefault(); return; }
-  }
   if (e.key === 'Backspace'){ if (handleBackspace()) e.preventDefault(); return; }
   if (e.key === 'Delete' && activeIndex >= 0 && getSelection().isCollapsed){
     if (cp162C2HandleBoundary(e,null)) return;
-    const i = activeIndex, el = editor.children[i];
-    if (i+1 >= blocks.length || !el.contains(getSelection().anchorNode)) return;
-    const raw = getRawText(el);
-    if (caretOffsetIn(el) !== raw.length) return;
-    // 原生向前刪除只合併畫面，下一段原文會殘留。與段首 Backspace 一樣從原文合併。
-    e.preventDefault();
-    // 程式碼、表格、公式、分隔線不能接在文字後面，否則圍欄和框線會壞掉；這時不動
-    if (raw && blocks[i+1] && [raw, blocks[i+1]].some(text => text.includes('\n') || ['table','math','code','hr'].includes(blockType(text)))) return;
-    pushUndo();
-    blocks[i] = raw + blocks[i+1];
-    removeBlockAt(i+1);
-    activate(i,raw.length);
-    onEdited();
-    return;
+    const el = editor.children[activeIndex];
+    if (activeIndex + 1 >= blocks.length || !el.contains(getSelection().anchorNode) || caretOffsetIn(el) !== getRawText(el).length) return;
+    e.preventDefault(); joinNext(); return;
   }
   if (e.key === 'Tab'){ e.preventDefault(); handleTab(e.shiftKey); return; }
   if (e.key === 'Escape'){

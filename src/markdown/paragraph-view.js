@@ -180,8 +180,10 @@ function createRuntime(config){
  const owned=i=>{const set=bySource.get(i);return set&&[...set].reverse().find(b=>b.active);};
  function refresh(i){const b=owned(i);if(!b)return unhandled({scheduled:false});if(!contextFresh(b))return stale({scheduled:false});try{return config.refresh?config.refresh(i,b):stale({scheduled:false});}catch(_){return stale({scheduled:false});}}
  function suspend(i){const b=owned(i);if(!b)return unhandled({element:null});if(!isFresh(b))return stale({element:null});try{return config.suspend?config.suspend(i,b):stale({element:null});}catch(_){return stale({element:null});}}
+ /* 復原會讓登記時的版本過期，但沒改到的段落還是原來的樣子。更新版本就好；內容有沒有變，每次換算前仍然逐字核對。 */
+ function renew(){const current=state();for(const b of active)b.snapshot={...current};}
  function clear(){for(const b of [...active])unregister(b.host);}
- return Object.freeze({register,registerAll,unregister,clear,pointToSource,sourceToPoint,tokenAtElement,bindingForElement,rangeProtected,refresh,suspend,get size(){return active.size;}});
+ return Object.freeze({register,registerAll,unregister,clear,pointToSource,sourceToPoint,tokenAtElement,bindingForElement,rangeProtected,refresh,suspend,renew,get size(){return active.size;}});
 }
 return Object.freeze({version:'1.0.0',createPlan,createRuntime,createTextMap,composePlainMap,cloneSlice});
 })();

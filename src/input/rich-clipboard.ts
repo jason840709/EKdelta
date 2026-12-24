@@ -18,6 +18,8 @@ import {
   cp162EReplaceRawRange,
   cp162ESelectionRange,
 } from './raw-range.ts';
+import { sourceOf } from '../editor/selection-source.ts';
+import { selected } from './selection-edit.ts';
 import { dirHandle, folderPermOK } from '../storage/workspace.ts';
 
 /* CP162E1 original-aligned input pathways: end */
@@ -42,6 +44,14 @@ function cp162E2NormalizeText(s){return String(s==null?'':s).replace(/\r\n?/g,'\
 function cp162E2OrdinaryTarget(t){
   if(!cp162EOrdinary()||tableEdit||mathEditEl||cp162EAtomicField(t))return false;
   const n=t instanceof Node?t:null;return !!(n&&editor.contains(n));
+}
+// 選取有一端跨出局部編輯框時，沿用鍵盤取代的範圍，否則會把半個粗體擴成整個。
+function clipboardRange(target: EventTarget | null){
+  if (mathEditEl && target instanceof Node && editor.contains(target)){   // 真的按 ⌘C 時，事件的目標是選到的元素，不是編輯區
+    const own = selected();
+    return own && { own, text: sourceOf(own) };
+  }
+  return cp162E2OrdinaryTarget(target) ? cp162SelectionRawRange() : null;
 }
 function cp162E2ClipboardPayload(dt){
   if(!dt)return {text:'',flavor:'none'};
@@ -119,16 +129,25 @@ window.addEventListener('beforeinput',cp162E2BeforeInput,true);
    for Word/mail/browser targets. This capture listener supersedes the older
    projected-container plain-only handler without touching atomic editors. */
 window.addEventListener('copy',e=>{
-  if(!cp162E2OrdinaryTarget(e.target))return;const rr=cp162SelectionRawRange();if(!rr||!rr.text)return;
+  const rr=clipboardRange(e.target);if(!rr?.text)return;
   if(!cp162E2WriteClipboard(e,rr.text))return;e.preventDefault();e.stopImmediatePropagation();
 },true);
 window.addEventListener('cut',e=>{
-  if(!cp162E2OrdinaryTarget(e.target))return;const rr=cp162SelectionRawRange();if(!rr||!rr.text)return;
+  const rr=clipboardRange(e.target);if(!rr?.text)return;
   if(!cp162E2WriteClipboard(e,rr.text))return;e.preventDefault();e.stopImmediatePropagation();cp162DeleteRange(rr,'');
 },true);
 /* A self-generated rich clipboard must paste the exact plain Markdown rather
    than round-tripping through HTML. External HTML still uses CP162E1 conversion. */
 window.addEventListener('paste',e=>{
+  if (mathEditEl && e.target instanceof Node && editor.contains(e.target)){
+    const own = selected();
+    if (!own?.current || [...(e.clipboardData?.items ?? [])].some(item => item.kind === 'file')) return;
+    const payload = cp162E2ClipboardPayload(e.clipboardData);
+    if (!payload.text) return;
+    e.preventDefault();e.stopImmediatePropagation();
+    cp162EReplaceRawRange({ own }, payload.text, 'paste');
+    return;
+  }
   if(!cp162E2OrdinaryTarget(e.target))return;const p=cp162E2ClipboardPayload(e.clipboardData||window.clipboardData);
   if(!['exact','markhtml','self-rich'].includes(p.flavor)||!p.text)return;const rr=cp162ESelectionRange();if(!rr)return;
   e.preventDefault();e.stopImmediatePropagation();cp162EReplaceRawRange(rr,p.text,'self-rich-paste');

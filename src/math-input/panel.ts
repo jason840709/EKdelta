@@ -14,6 +14,8 @@ import {
 } from '../editor/rendered-mapping.ts';
 import { schedulePaginate } from '../layout/schedule.ts';
 import { renderBlockHTML } from '../markdown/render.ts';
+import { currentField, insertInField } from '../tables/definition-editor.ts';
+import { cp162DFinishEdit, exitTableEdit } from '../tables/exact-table.ts';
 import { ensureMathLive } from './mathlive-setup.ts';
 
 /* ============================================================================
@@ -893,6 +895,8 @@ function captureInsertBookmark() {
     if (pe && typeof peIndex !== 'undefined' && peIndex >= 0 && document.activeElement === pe)
       return { kind:'block', i:peIndex, s:(pe as HTMLInputElement).selectionStart || 0, e:(pe as HTMLInputElement).selectionEnd || (pe as HTMLInputElement).selectionStart || 0, paper:true };
   } catch (_) {}
+  const field = currentField();                       // 表格的一格、註腳定義、HTML：畫面上的位置不能當成整段原稿的位置
+  if (field) return { kind:'field', field };
   try {
     const sel = window.getSelection && window.getSelection();
     let el = null, i = -1;
@@ -938,6 +942,7 @@ function makeBlockEl(src) {
 /* 直接以 raw bookmark 修改 canonical blocks，不再依賴目前 Selection。
    這能避開 MathLive focus → editor blur → activeIndex=-1 的競態。 */
 function insertInlineAtBookmark(text) {
+  if (insertBookmark?.kind === 'field') return insertInField(insertBookmark.field, text);
   const bm = clampBookmark(insertBookmark);
   if (!bm) return false;
   try {
@@ -960,6 +965,12 @@ function insertInlineAtBookmark(text) {
    前半段 / 公式 / 後半段；游標在段首或段尾則只在相鄰位置插入，不把公式丟到
    文件尾端。 */
 function insertDisplayAtBookmark(text) {
+  const apart = insertBookmark?.kind === 'field';
+  if (apart) {                                         // 獨立公式不能放在格子或註腳裡，放在那一段的後面
+    exitTableEdit(); cp162DFinishEdit(true);
+    const { i } = insertBookmark.field, end = String(blocks[i] ?? '').length;
+    insertBookmark = { kind:'block', i, s:end, e:end };
+  }
   const bm = clampBookmark(insertBookmark);
   if (!bm) return false;
   try {
@@ -969,7 +980,7 @@ function insertDisplayAtBookmark(text) {
     const left = src.slice(0, bm.s), right = src.slice(bm.e);
     let parts, focusRel, focusOff;
     if (left && right) { parts = [left, text, right]; focusRel = 2; focusOff = 0; }
-    else if (left) { parts = [left, text]; focusRel = 1; focusOff = text.length; }
+    else if (left) { parts = apart ? [left, '', text] : [left, text]; focusRel = parts.length - 1; focusOff = text.length; }   // 緊接在表格下一行會被當成表格的一列
     else if (right) { parts = [text, right]; focusRel = 1; focusOff = 0; }
     else { parts = [text, '']; focusRel = 1; focusOff = 0; }
 

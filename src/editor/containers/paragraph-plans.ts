@@ -80,10 +80,10 @@ export function cp190CodeRawToDom(i,off){
 }
 export let cp191PaperDiagnostics=[];
 export function cp191ModeKey(){return JSON.stringify({theme:settings.theme,source:!!settings.srcmode,mode:settings.cp170Mode||'',paper:typeof inPaperMode==='function'&&inPaperMode(),split:!!settings.cp171?.splitOpen});}
-function cp191PlainMap(raw){
-  return EKParagraphView.composePlainMap(raw,plainSegVisMap,markdownParagraphHardbreaks(raw));
+function cp191PlainMap(raw, host){
+  return EKParagraphView.composePlainMap(raw,seg=>plainSegVisMap(seg,host),markdownParagraphHardbreaks(raw));
 }
-function cp191MapOptions(binding){return binding.plan.mode==='md'?{plainMap:cp191PlainMap}:null;}
+function cp191MapOptions(binding){return binding.plan.mode==='md'?{plainMap:raw=>cp191PlainMap(raw,binding.host)}:null;}
 export function cp191ValidateRegistry(binding){
   try{
     if(binding.options?.virtualHost)return cp191ValidateRegistry({host:binding.options.virtualHost,plan:binding.plan});
@@ -96,7 +96,7 @@ export function cp191ValidateRegistry(binding){
       const styles=styleRangesOf(raw),maths=mathRangesOf(raw),top=paperMappedTopTokens(h,raw,si,mi);
       if((styles.length||maths.length)&&!top.length)return false;
       let from=0,prev=null;
-      const run=(end,next)=>{const map=binding.plan.mode==='md'?cp191PlainMap(raw.slice(from,end)):plainSegVisMap(raw.slice(from,end)),nodes=paperMappedPlainNodesBetween(h,top,prev,next);return map.total===nodes.reduce((n,x)=>n+x.data.length,0);};
+      const run=(end,next)=>{const map=binding.plan.mode==='md'?cp191PlainMap(raw.slice(from,end),h):plainSegVisMap(raw.slice(from,end)),nodes=paperMappedPlainNodesBetween(h,top,prev,next);return map.total===nodes.reduce((n,x)=>n+x.data.length,0);};
       for(const t of top){
         if(!run(t.start,t))return false;
         if(t.attr==='si'){

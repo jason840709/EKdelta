@@ -83,12 +83,12 @@ describe('長文件加速', { concurrency: 3 }, () => {
     await page.evaluate(() => { files.push({ id: 'k', name: 'k.md', content: '# 標題\n\n一般段落\n\n- 清單甲\n- 清單乙\n\n> 引言\n\n結尾' }); switchFile('k'); }); await page.waitForTimeout(200);
     for (const [word, i] of [['標題', 0], ['一般段落', 2], ['清單乙', 5], ['引言', 7], ['', 6]]) {
       await page.evaluate(async () => { deactivate(true); getSelection().removeAllRanges(); await new Promise((r) => setTimeout(r, 120)); });
-      const busy = page.evaluate(([word, i]) => new Promise((done) => setTimeout(() => { // 放好游標，然後讓頁面忙一陣子；按鍵在這段時間到達
+      const placed = page.waitForEvent('console', (m) => m.text().startsWith('游標放好了')), busy = page.evaluate(([word, i]) => new Promise((done) => setTimeout(() => { // 放好游標，然後讓頁面忙一陣子；按鍵在這段時間到達
         editor.focus(); const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT); let node = null; while (word && walk.nextNode()) if (walk.currentNode.data.includes(word)) { node = walk.currentNode; break; }
         if (node) getSelection().collapse(node, node.data.indexOf(word) + word.length); else getSelection().collapse(editor.children[i].firstElementChild, 0);
-        for (const t = performance.now(); performance.now() - t < 300; ); done();
+        console.log('游標放好了，開始忙'); for (const t = performance.now(); performance.now() - t < 300; ); done();
       }, 60)), [word, i]);
-      await new Promise((r) => setTimeout(r, 150)); await Promise.all([busy, page.keyboard.type('xy')]); await page.waitForTimeout(250);
+      await placed; await Promise.all([busy, page.keyboard.type('xy')]); await page.waitForTimeout(250);
       const text = await page.evaluate(() => serialize()); assert.ok(text.split('\n')[i].endsWith(word + 'xy'), `${word || '空白段落'}：${JSON.stringify(text)}`);
       await page.evaluate(() => { const id = activeId; files.find((f) => f.id === id).content = '# 標題\n\n一般段落\n\n- 清單甲\n- 清單乙\n\n> 引言\n\n結尾'; losslessResetAll(); deactivate(true); mountDoc(files.find((f) => f.id === id).content); }); await page.waitForTimeout(150);
     }

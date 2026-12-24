@@ -30,7 +30,7 @@ import {
 } from './block-lifecycle.ts';
 import { captureBlockCommandSelection, paragraphFormatParts } from './block-selection.ts';
 import { cp162C2HandleBoundary, cp162C2HandleEnter } from './containers/editing.ts';
-import { pushUndo } from './history.ts';
+import { markUndoPlace, pushUndo } from './history.ts';
 import { Editing } from '../core/services/editing.ts';
 import { structuredDeleteLocal } from './inline-math-edit.ts';
 import { startPlainEdit } from './inline-text-edit.ts';
@@ -218,7 +218,7 @@ export function handleStructuredEditEnterBase(info, shift){
   }
   commitMathEdit();                                             // 先提交尚未落地的輸入
   if (String(blocks[i] ?? '') !== current) part = structuredBlockParts(blocks[i] ?? '') || part;
-  pushUndo();
+  pushUndo(); markUndoPlace({ i, off: rawPos });
   const blockEl = editor.children[i];
   if (!part.content.length){                                    // 空項目：退出清單／引言
     blocks[i] = '';

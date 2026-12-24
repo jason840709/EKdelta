@@ -4,16 +4,16 @@
    所以打字、刪除、Enter、組字、貼上、剪下遇到這種選取範圍，都先用這裡的函式從原稿改掉，
    再把游標放回正在編輯的地方，接下來的動作就和平常一樣。
    已經在編輯框或原始碼段落裡的選取不歸這裡管，瀏覽器自己處理就是對的。 */
-import { cp162DEdit, mathEditEl, tableEdit } from '../core/edit-state.ts';
+import { cp162DEdit, mathEditEl, mathEditInfo, tableEdit } from '../core/edit-state.ts';
 import { Editing } from '../core/services/editing.ts';
 import { blocks, editor, inPaperMode, settings } from '../core/state.ts';
-import { serialize } from '../document/current-text.ts';
+import { currentBlocks, pendingLocalEditSource, serialize } from '../document/current-text.ts';
 import { cutRange } from '../markdown/format/cut.ts';
 import { inlineFormatRanges } from '../markdown/format/ranges.ts';
 import { markdownFenceClose, markdownFenceOpen } from '../markdown/code-highlight.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { blockCommandPoint, paragraphFormatParts } from './block-selection.ts';
-import { pushUndo } from './history.ts';
+import { markUndoPlace, pushUndo } from './history.ts';
 import { paperFenceProjection, paperHeadingProjection } from './rendered-mapping.ts';
 
 /** 原稿裡的一段範圍：從第 i 段的第 from 個字，到第 j 段的第 to 個字。current：第 i 段還沒寫回的最新內容。 */
@@ -34,36 +34,46 @@ const hostOf = (node: Node | null): Element | null => (mathEditEl?.contains(node
 
 /** 選取範圍在原稿的位置。沒有選取、本來就在編輯框裡、或換算不出來時是 null，照原本的方式處理。 */
 export function selectionInSource(): SourceRange | null {
-  if (settings.srcmode || tableEdit || cp162DEdit) return null;
+  if (settings.srcmode) return null;
   const sel = getSelection();
   if (!sel?.rangeCount || sel.isCollapsed || !editor.contains(sel.anchorNode) || !editor.contains(sel.focusNode)) return null;
   const range = sel.getRangeAt(0), first = hostOf(range.startContainer), last = hostOf(range.endContainer);
   if (range.startContainer === editor && range.startOffset === 0 && range.endContainer === editor && range.endOffset === editor.childNodes.length)
     return { i: 0, from: 0, j: blocks.length - 1, to: blocks.at(-1)!.length, all: true };
+  // 編輯框只接管框內的選取。拖曳到其他段落時，舊框可能還沒收到游標移走的通知。
   if (first && first === last) return null;
+  if (tableEdit?.el.contains(range.startContainer) && tableEdit.el.contains(range.endContainer)) return null;
   const a = pointOf(range.startContainer, range.startOffset, 'start'), b = pointOf(range.endContainer, range.endOffset, 'end');
   if (!a || !b || a.stale || b.stale || a.off == null || b.off == null || a.i > b.i || (a.i === b.i && a.off > b.off)) return null;
+  const rows = mathEditEl ? currentBlocks() : blocks;                                // 編輯框裡剛打的字也算，長度才對
   if (a.i === b.i && (first ?? last) === mathEditEl && mathEditEl) return null;       // 一頭在編輯框裡：見 input/selection-edit.ts
-  if (a.i === b.i && blockType(blocks[a.i] ?? '') === 'table') {                      // 同一個表格裡：見 input/selection-edit.ts
-    const { i } = a, alone = blocks.every((raw, k) => k === i || !raw.trim());        // 除非整份文件就是這個表格，而且全選了
-    return alone && !shownBeside(range, i, 'before') && !shownBeside(range, i, 'after') ? { i, from: 0, j: i, to: blocks[i].length } : null;
+  if (a.i === b.i && blockType(rows[a.i] ?? '') === 'table') {                      // 同一個表格裡：見 input/selection-edit.ts
+    const { i } = a, alone = rows.every((raw, k) => k === i || !raw.trim());        // 除非整份文件就是這個表格，而且全選了
+    return alone && wholeOf(range, i) ? { i, from: 0, j: i, to: rows[i].length } : null;
   }
   let i = a.i, from = a.off, j = b.i, to = b.off;
   /* 連按三下選整段時，瀏覽器給的結尾是「下一段的最前面」；使用者看到的只有這一段 */
-  if (j === i + 1 && from <= bodyOf(blocks[i] ?? '') && to <= bodyOf(blocks[j] ?? '')) { j = i; to = blocks[i].length; }
-  if (i !== j) {   // 表格與獨立公式不能只拿一半：跨段選取只碰到一部分時，整個留著；從頭選到尾就整個都要
-    const solid = (k: number) => ['table', 'math'].includes(blockType(blocks[k] ?? ''));
-    if (solid(i) && from > 0) { if (shownBeside(range, i, 'before')) i++; from = 0; }
-    if (solid(j) && to < blocks[j].length) { if (shownBeside(range, j, 'after')) j--; to = blocks[j].length; }
+  if (j === i + 1 && from <= bodyOf(rows[i] ?? '') && to <= bodyOf(rows[j] ?? '')) { j = i; to = rows[i].length; }
+  if (i !== j) {   // 表格與獨立公式不能只拿一半：跨段選取要從頭選到尾才算選到，只碰到一部分、或只停在它旁邊時，整個留著
+    const solid = (k: number) => ['table', 'math', 'hr'].includes(blockType(rows[k] ?? '')), blank = (k: number) => !(rows[k] ?? '').trim();
+    /* 留下來的表格、公式、分隔線，和文字之間的空行也留著：少了空行，--- 會把上面那一段變成標題 */
+    if (solid(i)) { if (!wholeOf(range, i)) { i++; if (i < j && blank(i)) i++; } from = 0; }
+    if (j >= i && solid(j)) { if (!wholeOf(range, j)) { j--; if (j > i && blank(j)) j--; } to = rows[j]?.length ?? 0; }
+    if (j < i) return null;
   }
   /* 從第一段的開頭選到最後一段的結尾，就是整段整段地選，前面的「## 」「- 」也算在內；否則複製出去標題和清單都會變成內文 */
-  if (i < j && fromTop(blocks[i], from) && toBottom(blocks[j], to)) { from = 0; to = blocks[j].length; }
+  if (i < j && fromTop(rows[i], from) && toBottom(rows[j], to)) { from = 0; to = rows[j].length; }
   return { i, from, j, to };
 }
 
 /** 選取的一頭換算成原稿的位置。全選時，那一頭可能在勾選框之類的元件旁邊，換算不出來，就看它裡面最近的字。 */
 function pointOf(node: Node, offset: number, side: 'start' | 'end'): ReturnType<typeof blockCommandPoint> {
-  const point = blockCommandPoint(node, offset);
+  const point = blockCommandPoint(node, offset), info = mathEditInfo;
+  /* 這一端在正在編輯的段落、編輯框後面：框裡多打（或刪掉）的字還沒寫回，位置要跟著移 */
+  if (point?.off != null && info && point.i === info.i && !mathEditEl?.contains(node) && point.off >= info.end){
+    const pending = pendingLocalEditSource();
+    if (pending) return { ...point, off: point.off + pending.text.length - String(blocks[info.i] ?? '').length };
+  }
   if (point || node.nodeType === Node.TEXT_NODE) return point;
   const walk = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT), beside = node.childNodes[side === 'start' ? offset : offset - 1] ?? node;
   walk.currentNode = beside;
@@ -97,6 +107,12 @@ function shownBeside(range: Range, i: number, side: 'before' | 'after'): boolean
   if (side === 'before') rest.setEnd(range.startContainer, range.startOffset); else rest.setStart(range.endContainer, range.endOffset);
   return !!rest.toString().replace(/[\u200b\s]+/g, '');
 }
+/** 第 i 段看得到的字全部都在選取範圍裡。分隔線沒有字，看線本身在不在裡面。 */
+function wholeOf(range: Range, i: number): boolean {
+  const line = blockType(blocks[i] ?? '') === 'hr' && editor.children[i]?.querySelector('hr');
+  if (line) { const self = document.createRange(); self.selectNode(line); return range.compareBoundaryPoints(Range.START_TO_START, self) <= 0 && range.compareBoundaryPoints(Range.END_TO_END, self) >= 0; }
+  return !shownBeside(range, i, 'before') && !shownBeside(range, i, 'after');
+}
 const bodyOf = (raw: string): number => (raw.includes('\n') ? 0 : paragraphFormatParts(raw).bodyStart);
 /** 跨段選取的一頭在程式碼裡：不能和別段的文字接在一起，否則會留下半個圍欄，後面整份文件都變成程式碼。
     回傳留下來的程式碼（圍欄完整）；整段都選到了是空字串；不是程式碼就是 null。 */
@@ -108,16 +124,18 @@ function codeKept(raw: string, at: number, part: 'first' | 'last'): string | nul
   return kept.trim() ? lines[0] + '\n' + kept.replace(/\n$/, '') + '\n' + (closed ? lines.at(-1) : open.run) : '';
 }
 
-interface Piece { before: string; after: string; text: string; /** 不能和前面接在一起、要自成一段的後半 */ apart?: string }
+interface Piece { before: string; after: string; text: string; /** 不能和前面接在一起、要自成一段的後半 */ apart?: string; /** 前半是程式碼，最後一行是圍欄 */ fenced?: boolean }
 function cut(range: SourceRange, keep = false): Piece {
   if (range.all) return { before: '', after: '', text: serialize() };
-  const first = range.current ?? blocks[range.i] ?? '', last = blocks[range.j] ?? '';
+  // 複製不會提交編輯框；剛輸入的字可能在首段、中間或末段，剪下時也要先複製同一版。
+  const rows = mathEditEl ? currentBlocks() : blocks;
+  const first = range.current ?? rows[range.i] ?? '', last = rows[range.j] ?? '';
   if (range.i === range.j) return cutRange(first, range.from, range.to, bodyOf(first), keep);
-  const middle = blocks.slice(range.i + 1, range.j), head = codeKept(first, range.from, 'first'), tail = codeKept(last, range.to, 'last');
+  const middle = rows.slice(range.i + 1, range.j), head = codeKept(first, range.from, 'first'), tail = codeKept(last, range.to, 'last');
   const a = head === null ? cutRange(first, range.from, first.length, Math.min(range.from, bodyOf(first))) : { before: head, after: '', text: first.slice(range.from) };
   const b = tail === null ? cutRange(last, 0, range.to, bodyOf(last)) : { before: '', after: tail, text: last.slice(0, range.to) };
   const text = [a.text, ...middle, (tail === null ? last.slice(0, bodyOf(last)) : '') + b.text].join('\n');
-  return (head || tail) && b.after ? { before: a.before, after: '', text, apart: tail === null ? last.slice(0, bodyOf(last)) + b.after : b.after } : { before: a.before, after: b.after, text };
+  return (head || tail) && b.after ? { before: a.before, after: '', text, fenced: !!head, apart: tail === null ? last.slice(0, bodyOf(last)) + b.after : b.after } : { before: a.before, after: b.after, text, fenced: !!head };
 }
 /** 選取範圍的原稿，粗體等格式保持成對；給複製、剪下用。 */
 export const sourceOf = (range: SourceRange): string => cut(range).text;
@@ -125,11 +143,13 @@ export const sourceOf = (range: SourceRange): string => cut(range).text;
 /** 把選取範圍換成 text，回傳游標應該在的位置（第幾段、第幾個字）。只改原稿與畫面，還沒開啟編輯。 */
 export function replaceInSource(range: SourceRange, text = ''): { i: number; off: number } {
   Editing.commitMathEdit();                      // 編輯框裡還沒寫回的先寫回；換算出來的位置就是以它為準
+  if (tableEdit) Editing.exitTableEdit();         // 先按原本的段號寫回，刪掉前面的段落後段號會變
   Editing.deactivate(true);
   pushUndo();
-  const { before, after, apart } = cut({ ...range, current: undefined }, !!text), { i } = range;
+  markUndoPlace({ i: range.i, off: range.from });   // 復原之後游標回到選取的開頭
+  const { before, after, apart, fenced } = cut({ ...range, current: undefined }, !!text), { i } = range;
   /* 前半是程式碼時，新打的字接在最後一行程式碼後面，不是圍欄後面 */
-  const fence = before.includes('\n') && apart !== undefined ? before.lastIndexOf('\n') : -1, at = fence > 0 ? fence : before.length;
+  const at = fenced ? before.lastIndexOf('\n') : before.length;
   blocks[i] = before.slice(0, at) + text + before.slice(at) + after;
   if (apart !== undefined) blocks[range.j] = apart;
   Editing.removeBlocks(i + 1, range.j - i - (apart === undefined ? 0 : 1));

@@ -18,7 +18,7 @@ import { serialize } from '../document/current-text.ts';
 import { commitMathEdit, onEdited, removeBlockAt } from '../editor/block-lifecycle.ts';
 import { cp162Schedule } from '../editor/containers/projection.ts';
 import { hidePaperPageCaret, paperEditCloseStale, pePageCaret, pePanel } from '../editor/edit-session.ts';
-import { pushUndo } from '../editor/history.ts';
+import { cmdRedo, cmdUndo, pushUndo } from '../editor/history.ts';
 import { Editing } from '../core/services/editing.ts';
 import { hideImgBar } from '../editor/image-toolbar.ts';
 import { mountDoc } from '../editor/mount.ts';
@@ -115,13 +115,21 @@ export function deletePaperEditBlockBase(){
   return true;
 }
 
+/** 先收好浮動框。框裡打了空行會拆成好幾段，後面的段落跟著往後移；回傳原本的第 i 段現在是第幾段。 */
+export function leavePaperEdit(i: number): number {
+  const at = peIndex, before = blocks.length;
+  commitPaperEdit();
+  return at >= 0 && i > at ? i + blocks.length - before : i;
+}
+/** 框裡的字會不會拆成好幾段。 */
+export const paperEditSplits = (): boolean => peIndex >= 0 && paperEditContextValid() && splitToBlocks($('#pe-text').value).length > 1;
 export function openPaperEditBase(i, off){
   if (i < 0 || i >= blocks.length) return;
   /* CP128.2：浮動框已開在同一段時，A4 頁面的再次點擊不是 no-op；
      直接把 textarea 插入點搬到新 raw offset，面板位置與 Undo 歷史保持不變。 */
   if (peIndex === i && paperEditContextValid()){ setPaperEditCaret(off, true); return; }
   if(peIndex>=0&&!paperEditContextValid())paperEditCloseStale();
-  commitPaperEdit();
+  i = leavePaperEdit(i);
   commitMathEdit(); exitTableEdit(); hideImgBar();
   setPeIndex(i); setPeOriginal(blocks[i]); setPeContext(editContextStamp(i));
   const names = { p:'段落', h:'標題', quote:'引言', ul:'清單', ol:'清單', task:'任務',
@@ -242,6 +250,10 @@ $('#pe-text').addEventListener('keydown', e => {
   if (imeKey(e)) return;   // CP42:組字中 Esc/Enter 屬於輸入法(取消/確認候選字),不得關框、跳段或觸發格式快捷鍵
   if (e.key === 'Escape'){ e.preventDefault(); finishPaperEdit(false); return; }
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); finishPaperEdit(true); return; }
+  /* 復原會重新打開浮動框。框裡什麼都還沒改時，文字框自己沒有可復原、重做的東西，要交給整份文件的 */
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyZ' && paperEditContextValid() && $('#pe-text').value === peOriginal){
+    e.preventDefault(); if (e.shiftKey) cmdRedo(); else cmdUndo(); return;
+  }
   if (e.key === 'Tab'){
     e.preventDefault();
     const p=structuredBlockParts($('#pe-text').value);
@@ -303,7 +315,7 @@ document.addEventListener('mousedown', e => {
   if (peIndex < 0) return;
   const history=(e.target as HTMLElement).closest&&(e.target as HTMLElement).closest('#ty-toolbar .tb-btn[data-action="undo"],#ty-toolbar .tb-btn[data-action="redo"]');
   if(history&&paperEditContextValid())return;  // native textarea history still owns this valid PE
-  if ((e.target as HTMLElement).closest && ((e.target as HTMLElement).closest('#pe-panel') || (e.target as HTMLElement).closest('#img-bar'))) return;
+  if ((e.target as HTMLElement).closest && ((e.target as HTMLElement).closest('#pe-panel,#findbar') || (e.target as HTMLElement).closest('#img-bar'))) return;
   if (editor.contains((e.target as any))) return;
   finishPaperEdit(true);
 }, true);

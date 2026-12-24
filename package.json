@@ -1,6 +1,6 @@
 {
   "name": "ekdelta",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "description": "EKdelta：Markdown、臺灣學位論文與國際期刊寫作",
   "engines": {
@@ -21,6 +21,7 @@
     "test:legacy": "node tests/legacy/run.mjs",
     "test:source": "node tests/parity/run.mjs source",
     "test:browser": "node --test tests/browser/*.test.mjs",
+    "test:typing": "node tests/browser/random-typing.mjs 45",
     "test:desktop": "node --test tests/desktop/*.test.mjs",
     "test:parity": "node tests/parity/run.mjs",
     "test:operations": "node tests/parity/run.mjs operations --seeds 10 --steps 24",

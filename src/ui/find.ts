@@ -1,15 +1,20 @@
 import { caretOffsetIn, setCaret, setCaretRange } from '../core/caret.ts';
 import { toast } from '../core/i18n.ts';
 import { eventSig } from '../core/keymap.ts';
-import { mathEditEl } from '../core/edit-state.ts';
-import { $, $$, activeIndex, blocks, editor, imeKey, settings } from '../core/state.ts';
+import { mathEditEl, paperEditContextValid, peIndex } from '../core/edit-state.ts';
+import { $, $$, activeIndex, blocks, editor, imeKey, inPaperMode, settings, srcview } from '../core/state.ts';
 import { currentBlocks, getRawText, serialize } from '../document/current-text.ts';
 import { activeClassFor } from '../editor/activation.ts';
 import { activate, commitMathEdit, deactivate, onEdited } from '../editor/block-lifecycle.ts';
 import { pushUndo } from '../editor/history.ts';
 import { mountDoc } from '../editor/mount.ts';
 import { noIndentBodyToRaw, noIndentParts, noIndentRawToBody } from '../markdown/indent.ts';
-import { persist } from '../storage/workspace.ts';
+import { peReplaceRange, srcReplaceRange } from '../commands/replace-range.ts';
+import { blocksOf } from '../document/block-list.ts';
+import { llMinimalDiff } from '../document/lossless-core.ts';
+import { srcBlockGlobalOffset, srcJumpToOffset } from '../source/source-view.ts';
+import { persist, saveNow } from '../storage/workspace.ts';
+import { commitPaperEdit, paperEditSplits } from '../thesis/page-edit.ts';
 import { exitTableEdit } from '../tables/exact-table.ts';
 import { onFill, reveal } from '../editor/offscreen.ts';
 
@@ -78,7 +83,7 @@ function findHits(){
   const re = q ? fhBuildRe(q, findState.cs, findState.ww, findState.rx) : null;
   $('#fb-input').classList.toggle('rx-err', !!(q && findState.rx && !re));
   if (re){
-    currentBlocks().forEach((b, i) => {
+    (settings.srcmode ? blocksOf(srcview.value) : currentBlocks()).forEach((b, i) => {
       // 取消縮排的標記只會在開頭，或緊接在引言符號之後；其他段落不必拆
       const mark = b.charCodeAt(0), np = mark === 60 || mark === 62 ? noIndentParts(b) : null, body = np ? np.body : b;
       let m;
@@ -96,6 +101,7 @@ export function updateFindCount(cur){
   $('#fb-count').textContent = (cur >= 0 ? (cur + 1) : '–') + '/' + findState.hits.length;
 }
 export function gotoHit(dir){
+  if (paperEditSplits()) commitPaperEdit();     // 浮動框裡打了空行：先拆好段落，算出來的位置才對
   findHits();                                   // 內容可能已變:先重算；高亮等游標移動完再畫一次就好
   const hits = findState.hits;
   if (!hits.length){ updateFindCount(-1); fhApply(); if (findState.q) toast('找不到「' + findState.q + '」'); return; }
@@ -115,12 +121,23 @@ export function gotoHit(dir){
   const h = hits[idx];
   findState.last = { i: h.i, start: h.start };
   clearFound();
+  // 切到原始碼時尋找列可能還開著。此時畫面與復原紀錄都由同一個文字框負責。
+  if (settings.srcmode){
+    const at = srcBlockGlobalOffset(h.i, h.start, blocksOf(srcview.value));
+    srcJumpToOffset(at, true, false);
+    srcview.setSelectionRange(at, at + h.end - h.start);
+    updateFindCount(idx);
+    return;
+  }
   if (commitMathEdit() === false) return;       // 結果就在正在編輯的那一段時，打開它會換掉整個編輯框，先寫回
+  exitTableEdit();                            // 找到表格內的字會改開原始碼，先收掉仍記著舊格子的編輯器
   deactivate(true);
   activate(h.i, h.start);
   const el = editor.children[h.i];
   if (el){
-    setCaretRange(el, h.start, h.end);
+    // 論文頁面是排版結果，選取和取代都要交給原稿所在的浮動框。
+    if (inPaperMode()) $('#pe-text').setSelectionRange(h.start, h.end);
+    else setCaretRange(el, h.start, h.end);
     reveal(el, { block:'center', behavior:'smooth' });
     flashFound(el);
   }
@@ -143,14 +160,22 @@ function replaceBody(parts: ReturnType<typeof noIndentParts>, hits: { start: num
   const at = parts.kind === 'quote' ? (body.match(/^>[ \t]?/)?.[0].length ?? 0) : 0;
   return body.slice(0, at) + parts.prefix + body.slice(at);
 }
+function replaceSource(before: string, after: string, base = 0){
+  const d = llMinimalDiff(before, after);
+  if (d && !srcReplaceRange(base + d.start, base + d.end, d.insert))
+    srcview.dispatchEvent(new Event('input', { bubbles: true }));
+}
 export function replaceOne(){
   // 輸入欄已更新、搜尋結果尚未重算時，先定位新目標，不能改掉上一個搜尋詞。
   if ($('#fb-input').value !== findState.q){ gotoHit(1); return; }
   const rep = $('#fb-rep').value;
   const h = findState.hits.find(x => x.i === findState.last.i && x.start === findState.last.start);
-  if (!h || activeIndex !== h.i){ gotoHit(1); return; }
+  const source = settings.srcmode ? blocksOf(srcview.value) : null;
+  const paper = !source && inPaperMode();
+  const target = paper && paperEditContextValid() ? peIndex : activeIndex;
+  if (!h || (source ? h.i >= source.length : target !== h.i)){ gotoHit(1); return; }
   const el = editor.children[h.i];
-  const src = getRawText(el);
+  const src = source ? source[h.i] : paper ? $('#pe-text').value : getRawText(el);
   // 前後文、段首與整字邊界都要在原段落判斷，只取出命中文字會丟失這些條件。
   const parts = noIndentParts(src), start = noIndentRawToBody(parts, h.start);
   const re = fhBuildRe(findState.q, findState.cs, findState.ww, findState.rx);
@@ -158,33 +183,45 @@ export function replaceOne(){
   re.lastIndex = start;
   const hit = re.exec(parts.body);
   if (!hit || hit.index !== start || start + hit[0].length !== noIndentRawToBody(parts, h.end)){ gotoHit(1); return; }
-  pushUndo();
   const next = replaceBody(parts, [h], rep);
-  blocks[h.i] = next;
-  el.textContent = next;
-  el.className = activeClassFor(next);
   const after = parts.on ? noIndentBodyToRaw(noIndentParts(next), start + rep.length) : start + rep.length;
-  setCaret(el, after);
+  if (source){
+    const base = srcBlockGlobalOffset(h.i, 0, source);
+    if (srcview.selectionStart !== base + h.start || srcview.selectionEnd !== base + h.end){ gotoHit(1); return; }
+    replaceSource(src, next, base);
+  } else if (paper){
+    const d = llMinimalDiff(src, next);
+    if (d && !peReplaceRange(d.start, d.end, d.insert))
+      $('#pe-text').dispatchEvent(new Event('input', { bubbles: true }));
+  } else {
+    pushUndo();
+    blocks[h.i] = next;
+    el.textContent = next;
+    el.className = activeClassFor(next);
+    setCaret(el, after);
+    onEdited();
+  }
   // $、前瞻等零寬命中仍在新字後方，必須越過它。一般取代則可能正好緊接下一筆。
   findState.last = { i: h.i, start: hit[0].length ? after - 1 : after };
-  onEdited();
   gotoHit(1);
 }
 export function replaceAll(){
   const q = $('#fb-input').value;
   if (!q) return;
+  commitPaperEdit();
   commitMathEdit();
   exitTableEdit();
   const rep = $('#fb-rep').value;
   deactivate(true);
-  const md = serialize();
+  const md = settings.srcmode ? srcview.value : serialize();
+  const lines = settings.srcmode ? blocksOf(md) : blocks;
   const re = fhBuildRe(q, findState.cs, findState.ww, findState.rx);
   if (!re){ toast('無效的正規表達式'); return; }
   // 找尋時略過的縮排指令不能被全文取代。保留跨段正規表示式與原文座標。
   const hidden: {start:number; end:number}[] = [];
   if (md.includes('<!--')){
     let base = 0;
-    for (const block of blocks){
+    for (const block of lines){
       if (block.startsWith('<') || block.startsWith('>')){
         const p = noIndentParts(block), start = base + p.markerStart;
         if (p.on) hidden.push({start, end:start + p.markerLength});
@@ -197,7 +234,7 @@ export function replaceAll(){
   if (findState.rx && /[$^]/.test(q.replace(/\\.|\[(?:\\.|[^\]\\])*\]/g, ''))){
     findHits();
     const hits = findState.hits;
-    next = blocks.map((raw, index) => {
+    next = lines.map((raw, index) => {
       const start = count;
       while (hits[count]?.i === index) count++;
       return start === count ? raw : replaceBody(noIndentParts(raw), hits.slice(start, count), rep);
@@ -211,9 +248,12 @@ export function replaceAll(){
     return rep;
   });
   if (!count){ toast('找不到「' + q + '」'); return; }
-  pushUndo();
-  mountDoc(next);
-  onEdited();
+  if (settings.srcmode) replaceSource(md, next);
+  else {
+    pushUndo();
+    mountDoc(next);
+    onEdited();
+  }
   doSearch();
   toast('已取代 ' + count + ' 處');
 }
@@ -373,6 +413,7 @@ $('#findbar').addEventListener('keydown', e => {
     return;
   }
   const sig = eventSig(e);
+  if (sig === 'M-KeyS'){ e.preventDefault(); saveNow(true); return; }  // 全域快捷鍵會略過尋找列
   if (sig === 'M-KeyG'){ e.preventDefault(); gotoHit(1); }
   if (sig === 'MS-KeyG'){ e.preventDefault(); gotoHit(-1); }
   if (sig === 'MA-KeyF'){ e.preventDefault(); document.body.classList.toggle('findrep'); }

@@ -28,7 +28,7 @@ import {
 } from '../document/lossless-bridge.ts';
 import { acHide, acOnInput } from './autocomplete.ts';
 import { clearStaleMathEdit } from './edit-session.ts';
-import { pushUndo } from './history.ts';
+import { markUndoPlace, pushUndo } from './history.ts';
 import { Editing } from '../core/services/editing.ts';
 import { hideImgBar } from './image-toolbar.ts';
 import {
@@ -55,6 +55,7 @@ import { mathRangesOf, styleRangesOf } from '../markdown/math-render.ts';
 import { renderBlockHTML } from '../markdown/render.ts';
 import { blockType } from '../markdown/smart-typography.ts';
 import { persist } from '../storage/workspace.ts';
+import { ilArmUndo } from './inline-text-edit.ts';
 
 export function startMathEdit(span, innerOff?, point?, rawCaretOverride?){
   const bound=inlineBoundTokenSource(span);
@@ -84,15 +85,17 @@ export function startMathEdit(span, innerOff?, point?, rawCaretOverride?){
   setSuppressSel(suppressSel + 1);
   span.replaceWith(edit);
   setMathEditEl(edit);
+  let at: number;
   if (isMath){
     const closeLen = /\\\)$/.test(seg) ? 2 : /\$\$$/.test(seg) ? 2 : 1;
-    setCaret(edit, Math.max(0, seg.length - closeLen));
+    at = Math.max(0, seg.length - closeLen);
   } else {
     /* 游標落在點擊的字元上:渲染內文位移 + 開頭定界符長度 */
     const rawOff=explicitOffset!=null?explicitOffset:linkOffset!=null?linkOffset:r.codeInfo?r.codeInfo.toRaw(innerOff??r.codeInfo.text.length)-r.start:(r.open||0)+(innerOff??seg.length);
-    const off=Math.min(seg.length,Math.max(0,rawOff));
-    setCaret(edit, off);
+    at=Math.min(seg.length,Math.max(0,rawOff));
   }
+  setCaret(edit, at);
+  markUndoPlace({ i, off: r.start + at });
   requestAnimationFrame(()=> setSuppressSel(Math.max(0, suppressSel - 1)));
   if (isMath) showMathPreview(edit, seg);
   return true;
@@ -171,7 +174,7 @@ export function applyBoundImageEdit(img,transform){
 export function structuredDeleteLocal(e, info){
   if (!mathEditEl || !info || !info.structType || (e.key !== 'Backspace' && e.key !== 'Delete')) return false;
   const sr = structuredSelectionOffsets(mathEditEl, info);
-  if (!sr) return false;
+  if (!sr || (sr.collapsed && (e.metaKey || e.altKey || e.ctrlKey))) return false;   // ⌘⌫、⌥⌫ 刪到行首、刪一個詞：範圍由瀏覽器算，見 deleteAroundBox()
   const text = structuredLocalText(mathEditEl, info);
   let a = sr.start, b = sr.end;
   if (a === b){
@@ -185,7 +188,9 @@ export function structuredDeleteLocal(e, info){
   }
   e.preventDefault();
   const next = text.slice(0,a) + text.slice(b);
+  ilArmUndo();
   structuredSetLocalText(mathEditEl, info, next, a);
+  Editing.onEdited();                                   // 自己改了文字，瀏覽器不會送 input 事件，要自己說有改動
   if (typeof acOnInput === 'function') acOnInput();
   return true;
 }

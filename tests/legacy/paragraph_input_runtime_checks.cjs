@@ -29,7 +29,7 @@ function fixture(){
   blockElOf(node){for(let p=node;p;p=p.parentNode)if(owners.includes(p))return p;return null;},
   blockIndexOf:el=>owners.indexOf(el),offsetInBlock:(el,node,off)=>off,renderedPointToRaw:()=>{throw Error('legacy root fallback');},
   getRawText:el=>el.textContent||'',exitTableEdit(){},deactivate(){},editContextStamp:i=>({i}),setCaret:(host,off)=>{c.caret=off;},
-  pushUndo(){events.push('undo');c.undoStack.push({blocks:Array.from(c.blocks)});}});
+  markUndoPlace(){},pushUndo(){events.push('undo');c.undoStack.push({blocks:Array.from(c.blocks)});}});
  vm.runInContext(cut(s1,'function markdownCodeSpanInfo','const EMPH_RE_TRIPLE')+
   cut(s1,'const EMPH_RE_TRIPLE','function inlineMD')+cut(s1,'function mathRangesOf','/* ---------- §2c')+
   cut(s2,'function paragraphBindingCall','function visibleToRaw')+

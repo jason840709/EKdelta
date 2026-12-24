@@ -157,6 +157,9 @@ desktop/      Electron 外殼：視窗、選單、關窗前存檔、LaTeX 引擎
 - **編輯框的最前面，和前一個粗體的最後面，在瀏覽器眼中是同一個位置。** `guardStart()` 在輸入之前墊一個看不見的字把兩者分開，輸入完成就拿掉；`getRawText` 不會看到它。
 - **畫面上的位置換算成原稿的位置，用 `paperPointToRaw()`。** 數看得到的字會被註腳、上下標、公式、語言標籤弄錯。
 - **從一段的中間切開，用 `splitMarks()`；刪除標記旁邊的字，用 `shownNeighbour()`。** 都在 `markdown/format/cut.ts`，粗體等標記會保持成對。
+- **編輯框裡的字還沒寫回 `blocks`，但已經是使用者的修改。** 每次輸入都要呼叫 `onEdited()`，狀態列、自動存檔、離開警告才會知道；存檔用 `serialize()` 讀得到編輯框。開另一個編輯框之前先 `commitMathEdit()`，表格先 `exitTableEdit()`：段落一增減，記著的段號就過期了。`tests/browser/no-lost-text.test.mjs` 把每種段落兩兩試過。
+- **復原記的不只文字，還有游標在哪。** 打開編輯框之後呼叫 `markUndoPlace()` 補上位置。復原會讓清單、引言登記的位置過期，`applySnapshot` 最後用 `paragraphView.renew()` 更新。
+- **關掉論文的浮動框可能把一段拆成好幾段。** 先算好的段號要經過 `leavePaperEdit(i)` 換算。
 - **進入編輯就呼叫 `pushUndo()`，不必先知道會不會改。** 沒有改的那一步會在下一次記錄或復原時丟掉，重做也要等內容真的改了才失效（`editor/history.ts`）。新增會改內容的動作時，改完要呼叫 `onEdited()`。
 - **縮排四格以上的「- 項目」，在清單裡是下一層，不在清單裡是程式碼。** 切段時由 `document` 傳進前面的清單狀態（`block-split.ts` 的 `listStateAt`）；只重切一部分時，接回舊段落之前要核對狀態相同。單看一段分不出來，要問 `markdownNestedItem()`。
 - 對照的標準是「選到什麼就改什麼」，不是 1.3.2。`tests/browser/selection.test.mjs` 把每種段落 × 選取方式 × 動作都試過，`tests/browser/edits/` 是個別回報過的錯誤。
@@ -180,6 +183,7 @@ desktop/      Electron 外殼：視窗、選單、關窗前存檔、LaTeX 引擎
 | `npm run bench` | 全功能速度，`node tests/bench/run.mjs 舊=甲.html 新=乙.html` 交替量兩版 |
 | `npm run test:source` | 原始碼模式做隨機修改，逐一比對每行文字、每個著色範圍、每格行號 |
 | `npm run test:browser` | 真的 Chrome：存檔、大檔、遠處段落的位置、論文版面、點完馬上按鍵 |
+| `npm run test:typing` | 隨機點擊、打字、選取、刪除、復原、換檔 45 秒，每一步核對：沒刪字的動作一個字都不能少，寫「已儲存」就真的存了，畫面和原稿相同，全部復原回到最初。失敗會印出種子，`node tests/browser/random-typing.mjs 1 --seed N` 重跑 |
 | `npm run test:desktop` | 真的 Electron：啟動、關窗存檔、升級。設定 `EKDELTA_ENGINE` 會加測期刊編譯 |
 
 搬動或改名檔案不必改 `tests/legacy/`；只有同名的私有函式搬家時，要更新 `original-order.json` 的 `home`。

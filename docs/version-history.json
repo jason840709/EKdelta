@@ -1,12 +1,53 @@
 [
   {
+    "v": "2.0.5 · 打的字不會不見",
+    "d": "2026.12",
+    "items": [
+      "修正會弄丟文字的錯誤：在清單、引言、待辦、含粗體或連結的段落裡打字或刪字，現在停筆就會自動存檔。之前狀態列寫「已儲存」卻沒有存，直接關閉視窗或重新整理，剛改的內容會不見。",
+      "在一份清單或引言裡打完字，直接點另一份清單或引言，剛打的字會留著，也可以復原。",
+      "刪除鍵：在行首按 ⌥⌫、⌘⌫，或在行尾按 ⌥⌦、⌃K，會正常和上一段、下一段合併。之前這一行會消失，下一段還會多出一份。在清單、引言裡，⌘⌫ 會刪到行首、⌥⌫ 會刪一個詞，不再只刪一個字。",
+      "段落裡有粗體、連結或公式時，把旁邊的一小段字全部選起來刪掉，字不會再跑回來。",
+      "在程式碼、表格、獨立公式下面的段落開頭按 ⌫，不會再把文字接到圍欄或表格最後一列後面、弄壞整塊；選取跨出程式碼再打字或刪除也一樣。選取只停在表格、公式、分隔線旁邊時，它們會留著；在表格裡選取超過一格再打字或刪除，各格只刪掉選到的部分。",
+      "在段落最後面按 Shift+Enter 換行，接著打的字會在新的一行；之前會跑回上一行，按 ⌫ 刪掉的是字而不是換行。",
+      "剛打完字就選字複製、剪下、貼上或取代，拿到和改到的就是選到的字；之前在清單、引言裡會剪錯字，連剛打的字也不見。拖曳文字時同樣不會掉字。",
+      "正在編輯表格、註腳定義時，跨段選取外面的文字再剪下、貼上、刪除或打字，改到的就是選到的字，不會蓋掉下面的段落。",
+      "論文模式：在編輯框裡按兩次 Enter 分段之後，直接點表格、別的段落或按「尋找下一個」，改到的是點的那一段；之前會改到上面的段落，甚至把公式改成表格。點表格會直接進到點的那一格。",
+      "復原之後，游標回到剛才改的地方，接著打的字也能復原；論文模式復原之後可以重做。",
+      "切換文件之後還沒點內文：畫面在最上面時可以直接打字；已經捲到別處時，按鍵不會改到看不見的開頭。",
+      "用公式輸入面板，可以把公式插進表格的格子與註腳定義。",
+      "編輯 HTML 區塊、註腳與連結定義時也會自動存檔，⌘S 有作用；剪下、貼上可以復原。",
+      "尋找取代：切到原始碼模式後可以繼續用；論文模式的單筆取代可以復原；在表格裡取代不會被舊內容蓋掉；焦點在尋找列時也能按 ⌘S 存檔。",
+      "點參照式連結後面的字，在清單、引言與有粗體的段落裡位置也正確；在同一段打完字再點連結，游標會在點的地方；格子或註腳定義裡有粗體、公式時，第一下就放在點的地方。",
+      "在文件最前面的設定區（兩條 --- 之間）點一下就打字，字會在點的地方；之前會跑到最後那條 --- 後面、弄壞設定。游標移到表格最後一格的外面時，接著打的字不再消失。清單、引言裡按 Enter 再復原，游標會回到原來的位置。"
+    ],
+    "v_en": "2.0.5 · No more lost text",
+    "items_en": [
+      "Fixed lost text: typing or deleting in lists, quotes, task items and paragraphs with bold text or links is now saved automatically when you pause. Previously the status bar said “Saved” while nothing had been saved, and closing the window or reloading lost what you had just changed.",
+      "After typing in one list or quote, clicking straight into another one keeps the text, and it can be undone.",
+      "Delete keys: Option/Cmd+Backspace at the start of a line, and Option+Delete or Control+K at the end, now merge paragraphs correctly. Previously the line vanished and the next paragraph was duplicated. In lists and quotes, Cmd+Backspace deletes to the start of the line and Option+Backspace deletes a word, instead of one character.",
+      "In paragraphs with bold text, links or equations, selecting a whole run of plain text next to them and deleting it now sticks; the text used to come back.",
+      "Pressing Backspace at the start of a paragraph below a code block, table or display equation no longer glues the text onto the closing fence or last table row, and neither does typing or deleting over a selection that leaves a code block. A selection that only reaches the edge of a table, equation or horizontal rule leaves it alone, and typing or deleting over several selected table cells removes only the selected text in each cell.",
+      "After Shift+Enter at the end of a paragraph, the next characters go on the new line. They used to land on the previous line, and Backspace removed a letter instead of the line break.",
+      "Copying, cutting, pasting or replacing a selection right after typing now uses exactly the characters you selected. In lists and quotes it used to cut the wrong ones and drop what you had just typed. Dragging text no longer loses anything either.",
+      "While a table or footnote definition is being edited, selecting text outside it and cutting, pasting, deleting or typing changes exactly what you selected and no longer overwrites a paragraph below.",
+      "Thesis mode: after splitting a paragraph in the edit box, clicking a table or another paragraph, or pressing Find Next, now edits what you clicked. It used to change the paragraph above and could even turn an equation into a table. Clicking a table goes straight to the cell you clicked.",
+      "Undo returns the caret to the place that changed, text typed right after an undo can itself be undone, and redo works after an undo in thesis mode.",
+      "After switching documents and before clicking the text, you can type right away when the top is in view; once you have scrolled elsewhere, keys no longer change the beginning out of sight.",
+      "The equation panel can insert equations into table cells and footnote definitions.",
+      "HTML blocks, footnote definitions and link definitions are also saved automatically while you edit them, Cmd/Ctrl+S works there, and cut and paste can be undone.",
+      "Find and replace keeps working after you switch to source mode, single replacements in thesis mode can be undone, replacements in tables are not overwritten by old content, and Cmd/Ctrl+S works while the find bar has focus.",
+      "Clicking text after a reference link lands in the right place in lists, quotes and paragraphs with bold text too; clicking a link after typing in the same paragraph puts the caret where you clicked; and the first click in a table cell or footnote definition with bold text or equations goes where you clicked.",
+      "Clicking inside front matter (between the two --- lines) and typing now puts the text where you clicked; it used to land after the closing --- and break the block. Text typed after moving past the last table cell no longer disappears, and undoing Enter in a list or quote puts the caret back where it was."
+    ]
+  },
+  {
     "v": "2.0.4 · 復原、巢狀清單與游標",
     "d": "2026.12",
     "items": [
       "復原只退回真的修改過的步驟。之前點進一段沒有改也算一步，打一個字再點五個地方，要按六次 ⌘Z 才退得回去；復原之後點一下別處，就不能重做。",
       "清單裡用四個空格或 Tab 縮排的項目，以及第三層以下的項目，畫面與匯出的 HTML 都會顯示成清單。之前連續幾項會擠成「- 乙 - 丙」一行文字。",
       "在清單、引言的粗體、連結或行內程式碼中間按 Enter，會分成兩項，兩邊都保有自己的格式。",
-      "點註腳、上下標、參照式連結、公式後面的字，游標就在點的位置，不再差幾個字。點表格的格子和註腳定義，第一下就放在點的那個字旁邊。",
+      "點註腳、上下標、公式後面的字，游標就在點的位置，不再差幾個字；參照式連結修好一般段落與標題。點表格的格子和註腳定義，第一下就放在點的那個字旁邊。",
       "在粗體、連結等文字的邊緣按 Backspace 或 Delete，會刪掉看得到的那個字；之前常常沒有反應。",
       "待辦項目開頭打的第一個字不會再消失；點有語言名稱的程式碼，游標會落在點的位置。",
       "剛打開文件、還沒點任何地方就按 Enter、Backspace 或 Delete，改的是第一段，不會弄亂畫面。",
@@ -28,7 +69,7 @@
     "v": "2.0.3 · 超大文件省記憶體",
     "d": "2026.12",
     "items": [
-      "超大文件的記憶體大幅減少：100 萬字約 370 MB（2.0.2 約 740 MB），300 萬字約 660 MB（2.0.2 約 1.6 GB），300 萬字開檔從 42 秒變 6 秒。約 20 萬字以下的文件和以前完全相同。",
+      "一般 Markdown 顯示下，超大文件的記憶體大幅減少：100 萬字約 370 MB（2.0.2 約 740 MB），300 萬字約 660 MB（2.0.2 約 1.6 GB），300 萬字開檔從 42 秒變 6 秒。約 20 萬字以下的文件和以前完全相同。",
       "復原紀錄不再每一步都存整份文字：100 萬字的稿子改 120 次，以前會多用約 235 MB，現在約 5 MB。",
       "100 萬字的稿子：換檔、復原、全選刪除從好幾秒變成半秒以內；反覆進出原始碼模式不再越用越多記憶體。",
       "全選之後複製、剪下、刪除，對象就是整份文件。之前第一段的「## 」「- 」會掉，開頭是表格或公式時整個不見。",
@@ -39,7 +80,7 @@
     ],
     "v_en": "2.0.3 · Lighter with very large documents",
     "items_en": [
-      "Much lower memory for very large documents: about 370 MB for 1 million characters (740 MB in 2.0.2) and 660 MB for 3 million (1.6 GB in 2.0.2), which now open in 6 seconds instead of 42. Documents under about 200,000 characters behave exactly as before.",
+      "Much lower memory for very large documents in the normal Markdown view: about 370 MB for 1 million characters (740 MB in 2.0.2) and 660 MB for 3 million (1.6 GB in 2.0.2), which now open in 6 seconds instead of 42. Documents under about 200,000 characters behave exactly as before.",
       "Undo history no longer stores the whole text at every step: 120 edits in a 1-million-character document take about 5 MB instead of 235 MB.",
       "In a 1-million-character document, switching files, undoing and deleting everything take well under a second instead of several, and entering source mode repeatedly no longer keeps using more memory.",
       "Select All followed by copy, cut or delete now covers the whole document. Previously the first block lost its “## ” or “- ”, and a table or equation at the start was left out.",

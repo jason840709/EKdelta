@@ -17,6 +17,7 @@ export interface EditingParts {
   startMathEdit(span: Element, innerOff?: number | null, point?: unknown, rawCaretOverride?: unknown): unknown;
   commitMathEdit(...args: unknown[]): unknown;
   openStructuredEdit(i: number, rawOff: number | null, skipUndo?: boolean): unknown;
+  startPlainEdit(el: Element, i: number, node: Node, offset: number, rawOff: number, skipUndo?: boolean, rawCaretAuthoritative?: boolean): boolean;
   applyBoundImageEdit(img: Element, transform: (raw: string) => string): unknown;
   /** 表格 */
   enterTableEdit(i: number, focusCell?: { r: number; c: number } | null, skipUndo?: boolean): unknown;

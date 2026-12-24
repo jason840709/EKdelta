@@ -20,7 +20,9 @@
   13. 清單裡縮排四格以上（或 Tab）的「- 項目」是下一層的項目，各自成一段；1.3.2 會把連續幾行接成一塊，畫成「- 乙 - 丙」一行文字
       （src/markdown/block-split.ts、tests/browser/nested-lists.test.mjs）。
   14. 在粗體、連結等中間按 Enter 分段，兩半的標記各自成對（src/markdown/format/cut.ts 的 splitMarks）。
-  15. 點進去沒有改的不佔復原步驟，也不讓重做失效（src/editor/history.ts、tests/browser/undo-steps.test.mjs）。 */
+  15. 點進去沒有改的不佔復原步驟，也不讓重做失效（src/editor/history.ts、tests/browser/undo-steps.test.mjs）。
+  16. 復原、重做之後，游標回到改動的地方，並打開那裡的編輯框；1.3.2 會停在文件開頭或清單第一項。對照時復原後先收起編輯再比，
+      游標由 tests/browser/edit-places.test.mjs 與 random-typing.mjs 檢查。 */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -122,11 +124,12 @@ function handleEnter(shift){`);
 
 /** 關掉「整理太鬆的行」的成品。 */
 export function withoutEvenLines(html) { return turnOff(html, /function evenLines\([^)]*\) \{/, 'return;', 'evenLines'); }
-/** 和 1.3.2 比的成品：1.3.2 沒有的四項都關掉。 */
+/** 和 1.3.2 比的成品：1.3.2 沒有的五項都關掉。 */
 export const comparable = (html) => [
   [/function ratioFill\(\) \{/, 'return 1;', 'ratioFill'],
   [/function isThesisDocument\(\) \{/, 'return false;', 'isThesisDocument'],
   [/function pushSourceUndo\(\w+\) \{/, 'return;', 'pushSourceUndo'],
+  [/function showLastLine\(\w+\) \{/, 'return;', 'showLastLine'],   // 段落以換行結尾時，多顯示最後那一行空行
 ].reduce((all, part) => turnOff(all, ...part), hollowEarly(withoutEvenLines(html)));
 /** 超大文件才會拿掉遠處的內容（src/editor/hollow.ts）。對照用的文件沒有那麼長，所以把門檻調低，但每一段照樣量準，才能和 1.3.2 逐項比。 */
 const hollowEarly = (html) => [['var HUGE_BLOCKS = 4e3;', 'var HUGE_BLOCKS = 1e3;'], ['var WINDOW = 1e3;', 'var WINDOW = 1e9;']].reduce((all, [from, to]) => { if (all.includes(to)) return all; if (all.split(from).length !== 2) throw new Error(`成品裡找不到 ${from}`); return all.replace(from, to); }, html);

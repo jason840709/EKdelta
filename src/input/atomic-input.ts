@@ -1,7 +1,10 @@
-import { mathEditEl, tableEdit } from '../core/edit-state.ts';
+import { editContextStamp, editContextValid, mathEditEl, tableEdit } from '../core/edit-state.ts';
 import { Workbench } from '../core/services/workbench.ts';
-import { editor } from '../core/state.ts';
+import { composing, editor } from '../core/state.ts';
+import { currentBlocks } from '../document/current-text.ts';
+import { followPoint } from '../editor/follow-point.ts';
 import { pushUndo } from '../editor/history.ts';
+import { composingHost } from '../storage/workspace.ts';
 import { richClipboard } from './rich-clipboard.ts';
 import {
   cp162EAtomicField,
@@ -29,7 +32,7 @@ window.addEventListener('compositionstart',e=>{
 },true);
 window.addEventListener('compositionupdate',e=>{if(cp162EAtomicField(e.target))e.stopImmediatePropagation();},true);
 window.addEventListener('compositionend',e=>{
-  if(cp162EAtomicField(e.target)){e.stopImmediatePropagation();return;}
+  if(cp162EAtomicField(e.target)){e.stopPropagation();return;}
   setCp162ECompositionUndoArmed(false);
 },true);
 window.addEventListener('copy',e=>{
@@ -41,8 +44,7 @@ window.addEventListener('cut',e=>{
   const f=cp162EAtomicField(e.target);if(!f)return;
   const q=cp162EAtomicSelection(f);if(!q.text)return;
   e.preventDefault();e.stopImmediatePropagation();e.clipboardData?.setData('text/plain',q.text);
-  if(f instanceof HTMLTextAreaElement){f.setRangeText('',q.a,q.b,'end');f.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteByCut'}));}
-  else{q.range.deleteContents();f.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteByCut'}));}
+  cp162EInsertAtomic(f,'');
 },true);
 window.addEventListener('paste',e=>{
   const f=cp162EAtomicField(e.target);if(!f)return;
@@ -77,7 +79,18 @@ window.addEventListener('drop',e=>{
   const legacyFile=files.some(f=>/^image\//.test(f.type)||/\.(?:md|markdown|txt)$/i.test(f.name||''));
   if(legacyFile||/^https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg|bmp)(?:\?\S*)?$/im.test(uri))return;
   const text=cp162EClipboardText(e.dataTransfer);if(!text)return;
-  e.preventDefault();e.stopImmediatePropagation();cp162EReplaceRawRange({iS:p.i,offS:p.off,iE:p.i,offE:p.off},text,'drop');
+  e.preventDefault();e.stopImmediatePropagation();
+  const insert = ({ i, off }) => cp162EReplaceRawRange({iS:i,offS:off,iE:i,offE:off},text,'drop');
+  const field = cp162EAtomicField(composingHost);
+  if (!composing && !field){ insert(p); return; }
+  // 現在重掛會拆掉輸入法的文字節點。等組字結束、原文寫回後，依前後文找回放開滑鼠的地方。
+  const before = currentBlocks(), stamp = { ctx: editContextStamp(p.i) };
+  // 獨立欄位在 window 捕獲階段就結束事件，不能等它傳到 editor。
+  const owner = field ? window : editor;
+  owner.addEventListener('compositionend', event => {
+    if (field && event.target !== field) return;
+    if (editContextValid(stamp, p.i)) insert(followPoint(before, currentBlocks(), p.i, p.off));
+  }, { once: true, capture: !!field });
 },true);
 /* Markdown search does not evaluate half-composed IME candidates. */
 window.addEventListener('compositionstart',e=>{if(e.target&&(e.target as HTMLElement).id==='fb-input')setCp162EFindComposing(true);},true);

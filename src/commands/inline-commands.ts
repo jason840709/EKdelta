@@ -17,7 +17,7 @@ import { ilArmUndo } from '../editor/inline-text-edit.ts';
 import { hideMathPreview, showMathPreview } from '../editor/math-preview.ts';
 import {
   blockElOf,
-  offsetInBlock,
+  offsetInEditBox,
   paperMathInnerBounds,
   paperPointToRaw,
   paperRawToDomPoint,
@@ -217,11 +217,11 @@ export function inlineLocalSessionContext(sel){
     }
     const mapPoint=(node,off)=>{
       if(host===node||host.contains(node)){
-        try{return clamp(info.start+offsetInBlock(host,node,off),0,currentRaw.length);}catch(_){return null;}
+        try{return clamp(info.start+offsetInEditBox(host,node,off),0,currentRaw.length);}catch(_){return null;}
       }
       const live=inlineVisibleDomOffset(blockEl,node,off);
       if(live==null)return null;
-      const vis=inlinePointAfterNode(host,node,off)?live-hostRaw.length+renderedHostLen:live;
+      const vis=inlinePointAfterNode(host,node,off)?live-host.textContent.length+renderedHostLen:live;
       const q=paperTextPoint(paperVisibleTextNodes(probe),Math.max(0,vis));
       if(!q)return vis<=0?0:currentRaw.length;
       const rawOff=paperPointToRaw(probe,currentRaw,q.node,q.off);

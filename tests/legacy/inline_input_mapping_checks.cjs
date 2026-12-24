@@ -57,7 +57,7 @@ check('mapped token lookup accepts explicit index arrays',()=>{
   blockType:()=> 'p',mathRangesOf:()=>[],styleRangesOf:()=>[null,null,null,null,r],
   paperNestedTokenBases:()=>({si:[2,8],mi:[]}),
   paperMappedDomToRaw(host,source,node,off,si,mi){events.push('map');mapped={host:host===span,source,node:node.id,off,si:plain(si),mi:plain(mi)};return allow?relative:null;},
-  exitTableEdit(){events.push('exit');},deactivate(){events.push('deactivate');},pushUndo(){events.push('undo');},
+  exitTableEdit(){events.push('exit');},deactivate(){events.push('deactivate');},markUndoPlace(){},pushUndo(){events.push('undo');},
   editContextStamp:()=>({}),document:{createElement:()=>({})},setCaret:(el,off)=>{caret=off;},requestAnimationFrame:fn=>fn(),
   suppressSel:0,mathEditEl:null,mathEditInfo:null});
  vm.runInContext(cut(s2,'function startMathEdit','/* CP152：空結構編輯宿主'),q);q.span=span;q.point=domPoint;

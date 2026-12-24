@@ -48,7 +48,14 @@ editor.addEventListener('mousedown', e => {
       rr.selectNodeContents(lk); rr.setEnd(cr.startContainer, cr.startOffset);
       innerOff = rr.toString().length;
     }
-    if (mathEditEl) commitMathEdit();
+    if (mathEditEl){                                  // 正在編輯同一段的別處：寫回時整段重畫，要改找新畫面上的同一個連結
+      const host = blockElOf(lk), i = host ? blockIndexOf(host) : -1, nth = host ? [...host.querySelectorAll('a[data-si]')].indexOf(lk) : -1;
+      commitMathEdit();
+      const fresh = lk.isConnected ? lk : editor.children[i]?.querySelectorAll('a[data-si]')[nth];
+      if (!fresh) return;
+      startMathEdit(fresh, innerOff, fresh === lk ? point : null);
+      return;
+    }
     startMathEdit(lk, innerOff, point);
     return;
   }

@@ -33,6 +33,7 @@ const install = () => {
   const caret = () => { const s = getSelection(); if (!s.rangeCount || !editor.contains(s.anchorNode)) return document.activeElement?.id || ''; const block = [...editor.children].findIndex((b) => b.contains(s.anchorNode)); if (block < 0) return 'editor'; const r = document.createRange(); r.selectNodeContents(editor.children[block]); r.setEnd(s.anchorNode, s.anchorOffset); return block + ':' + r.toString().length + (s.isCollapsed ? '' : '~' + s.toString().length); };
   const boxes = () => { const view = scroller.getBoundingClientRect(); return [...editor.children].map((el, i) => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top && r.top < view.bottom ? `${i}@${Math.round(r.top)},${Math.round(r.height)}` : ''; }).filter(Boolean).join(' '); };
   window.Probe = {
+    leave() { if (tableEdit) exitTableEdit(); commitMathEdit(); deactivate(true); if (!document.body.classList.contains('papermode')) getSelection().removeAllRanges(); },
     seed(n) { state = n; },
     snapshot: () => ({ 原文: serialize(), 區塊: blocks.join('\u0001'), 編輯中: activeIndex + '|' + !!tableEdit + '|' + !!mathEditEl + '|' + (typeof peIndex === 'number' ? peIndex : ''), 游標: caret(), 畫面: clean(whole()), 復原深度: undoStack.length - (undoStack.at(-1)?.md === serialize()) + '/' + redoStack.length, 頁: document.querySelectorAll('#paper-bg .sheet').length, 版面: boxes(), 模式: [...document.body.classList].filter((c) => !/dirty/.test(c)).sort().join(' '), 尋找: document.querySelector('#fb-count')?.textContent, 狀態: document.querySelector('#block-info')?.textContent }),
     async settle() { // 清單投影、分頁都是延後做的；連續幾次相同才算停
@@ -52,7 +53,9 @@ const install = () => {
       return /Enter/.test(step[1]) && !getSelection().isCollapsed ? ['點選', pick, off] : step;
     },
     run: {
-      點選(i, off) { if (tableEdit) exitTableEdit(); commitMathEdit(); activate(i, off); }, 收起() { commitMathEdit(); deactivate(true); }, 復原() { cmdUndo(); }, 重做() { cmdRedo(); },
+      點選(i, off) { if (tableEdit) exitTableEdit(); commitMathEdit(); activate(i, off); }, 收起() { commitMathEdit(); deactivate(true); }, 
+      /* 復原之後游標回到改動的地方是刻意的改變（intended.mjs 第 16 條），比的是內容，所以先收起編輯 */
+      復原() { cmdUndo(); Probe.leave(); }, 重做() { cmdRedo(); Probe.leave(); },
       表格(i, r) { if (i >= 0) { deactivate(true); enterTableEdit(i, { r, c: 0 }); } }, 離開表格() { exitTableEdit(); },
       貼上(text) { const t = new DataTransfer(); t.setData('text/plain', text); (document.activeElement && editor.contains(document.activeElement) ? document.activeElement : editor).dispatchEvent(new ClipboardEvent('paste', { clipboardData: t, bubbles: true, cancelable: true })); },
       取代(q, by) { document.querySelector('#fb-input').value = q; document.querySelector('#fb-rep').value = by; openFind(true); replaceAll(); closeFind(); },

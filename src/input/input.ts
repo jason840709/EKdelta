@@ -6,7 +6,7 @@ import {
   mathEditInfo,
   tableEdit,
 } from '../core/edit-state.ts';
-import { activeIndex, blocks, composing, editor, inPaperMode, setSuppressSel, settings, suppressSel } from '../core/state.ts';
+import { activeIndex, blocks, composing, editor, inPaperMode, scroller, setSuppressSel, settings, suppressSel } from '../core/state.ts';
 import { getRawText, pendingLocalEditSource } from '../document/current-text.ts';
 import { mouseGesture, routeCollapsedCaret } from '../editor/activation.ts';
 import { acOnInput } from '../editor/autocomplete.ts';
@@ -17,8 +17,12 @@ import { normalizeStructuredSentinel } from '../editor/inline-math-edit.ts';
 import { ilArmUndo, startPlainEdit } from '../editor/inline-text-edit.ts';
 import { refreshBlockMathPreview, showMathPreview } from '../editor/math-preview.ts';
 import { blockElOf, blockIndexOf, paperRawToDomPoint } from '../editor/rendered-mapping.ts';
-import { syncTableFromDOM } from '../tables/exact-table.ts';
-import { caretAfterGuarded, guardStart, guarded, replaceSelection, selectionInTable } from './selection-edit.ts';
+import { blockType } from '../markdown/smart-typography.ts';
+import { focusTableCell } from '../tables/table-dom.ts';
+import { enterTableEdit, syncTableFromDOM } from '../tables/exact-table.ts';
+import { caretAfterGuarded, caretIntoCell, clearTableSelection, deleteAroundBox, guardStart, guarded, replaceSelection, selectionInTable } from './selection-edit.ts';
+import { deleteOverEdge, keepFences } from './keyboard.ts';
+import { cp162SuspendForBlock } from '../editor/containers/projection.ts';
 
 /* ---------- 輸入 / 貼上 ---------- */
 /* CP100b:快照拍攝時點前移 — input 事件觸發時 DOM 已含新字,舊快照因此含首鍵
@@ -46,19 +50,35 @@ export function commitTypedSelection(edit, e){
 /* Native typing may beat selectionchange, or move beyond a local host
    while its own DOM change is suppressing that event. Resolve the current
    caret before the undo snapshot; let the browser insert the text once. */
+/** 換檔留下的是整份文件的起點。只檢查這個預設位置，保留使用者親自放好的游標和跨段選取。 */
+export function hiddenInitialCaret(): boolean {
+  const sel = getSelection();
+  if (!sel?.isCollapsed || sel.anchorNode !== editor || sel.anchorOffset || !scroller.scrollTop) return false;
+  return editor.firstElementChild?.getBoundingClientRect().top < scroller.getBoundingClientRect().top;
+}
 /** 組字開始之前：選取的字先從原稿拿掉；游標所在的地方還沒開啟編輯就開啟。 */
 export function prepareComposition(){
-  if (mouseGesture || tableEdit || settings.srcmode || inPaperMode()) return;
-  selectionInTable();
+  if (mouseGesture || settings.srcmode || inPaperMode()) return;
+  selectionInTable(); clearTableSelection(); caretIntoCell(); keepFences();
   if (!replaceSelection()) openAtCaret(getSelection());
   guardStart();
 }
 /* 程式自己放游標後的那一格畫面會先不理會游標通知（suppressSel），但使用者真的打字了就要開啟。 */
+const blockCellOf = (node: Node): Element | null => (node instanceof Element ? node : node.parentElement)?.closest('td,th') ?? null;
 export function openAtCaret(sel){
   if (!sel?.rangeCount || !sel.isCollapsed || activeIndex >= 0 || mathEditEl || !editor.contains(sel.anchorNode)) return;
+  // 表格外框不是儲存格，瀏覽器直接打在上面的字不會寫進模型。
+  const frame = sel.anchorNode !== editor && !blockCellOf(sel.anchorNode) ? blockElOf(sel.anchorNode) : null, table = frame ? blockIndexOf(frame) : Math.min(sel.anchorOffset, editor.children.length - 1);
+  if ((frame || sel.anchorNode === editor) && blockType(blocks[table] ?? '') === 'table'){
+    enterTableEdit(table, { r: 0, c: 0 });
+    focusTableCell(0, 0, false);
+    return;
+  }
   if (sel.anchorNode === editor){                    // 剛開檔時游標停在整份文件的開頭，還沒進到段落裡
-    const el = editor.children[Math.min(sel.anchorOffset, editor.children.length - 1)];
-    if (el) sel.collapse(el, 0);
+    const i = table, el = editor.children[i];
+    /* 清單與引言畫在第一段的投影裡。先收掉，讓這一段露出自己的畫面再開編輯框；
+       開在投影裡的話，位置會記到別的檔案去，之後在清單裡點哪裡都偏 */
+    if (el) { cp162SuspendForBlock(i); sel.collapse(editor.children[i], 0); }
   }
   const held = suppressSel; setSuppressSel(0); onSelectionChange(); setSuppressSel(suppressSel + held);
 }
@@ -105,14 +125,28 @@ export function prepareParagraphInput(e){
 /* 載入時的動作：由 src/main.ts 依固定順序呼叫一次。 */
 export function init() {
 
+// 組字開始後瀏覽器不一定允許取消輸入。捲離預設位置時先移開焦點，避免把候選字寫進畫面外。
+scroller.addEventListener('scroll', () => {
+  if (document.activeElement === editor && hiddenInitialCaret()){ getSelection().removeAllRanges(); editor.blur(); }
+}, { passive: true });
+
 editor.addEventListener('beforeinput', (e) => {
   typedSelection = null;
   if (composing || e.isComposing) return;
+  if (hiddenInitialCaret()){ e.preventDefault(); return; }
+  caretIntoCell();
   /* 選取的字還是排好的樣子：從原稿改掉，不讓瀏覽器改畫面 */
   if (!e.defaultPrevented && (e.inputType === 'insertText' && e.data ? replaceSelection(e.data) : /^delete/.test(e.inputType) && replaceSelection('', { raw:true }))){ e.preventDefault(); return; }
+  if (!e.defaultPrevented && /^(?:insertText|delete)/.test(e.inputType) && clearTableSelection() && e.inputType !== 'insertText'){ e.preventDefault(); return; }
+  const table = tableEdit;
   typedSelection = prepareParagraphInput(e);
+  if (!table && tableEdit && e.inputType === 'insertText'){ // 剛剛才換成可編輯的表格：原本要放字的地方已經不在了，自己放進格子裡
+    e.preventDefault(); document.execCommand('insertText', false, e.data ?? ''); return;
+  }
   if (typedSelection){ pushUndo(); return; }
   if (e.inputType === 'insertText' && !e.defaultPrevented) guardStart();
+  if (!e.defaultPrevented && /^(?:insertText|delete)/.test(e.inputType) && keepFences() && e.inputType !== 'insertText'){ e.preventDefault(); if (!getSelection().isCollapsed){ pushUndoSoft(); document.execCommand('delete'); } return; }
+  if (!e.defaultPrevented && /^delete/.test(e.inputType) && (mathEditEl ? deleteAroundBox(e) : deleteOverEdge(e))){ e.preventDefault(); return; }
   if (mathEditEl){ ilArmUndo(); return; }            /* T8 v1.1(CP102):il 首次變更前拍快照 */
   pushUndoSoft();
 });
@@ -123,6 +157,7 @@ editor.addEventListener('input', e => {
   if (edit && commitTypedSelection(edit, e)) return;
   if (mathEditEl){                                   // 公式/樣式／結構內容編輯:提交前不動 blocks
     normalizeStructuredSentinel();
+    onEdited();                                      // 但已經是還沒存的修改：狀態、自動存檔、離開警告都要算（存檔讀得到編輯框裡的字）
     if (mathEditInfo && mathEditInfo.isMath) showMathPreview(mathEditEl, mathEditEl.textContent);
     if (guarded()) setTimeout(acOnInput, 0); else acOnInput();   // CP53:行內編輯中的補全重評估；墊的字拿掉之後位置才對
     return;

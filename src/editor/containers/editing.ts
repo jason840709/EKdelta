@@ -33,7 +33,7 @@ import {
   cp162SuspendForBlock,
 } from './projection.ts';
 import { cp191Dispatch } from './view.ts';
-import { pushUndo } from '../history.ts';
+import { markUndoPlace, pushUndo } from '../history.ts';
 import { Editing } from '../../core/services/editing.ts';
 import { structuredCurrentRaw, structuredSelectionOffsets } from '../local-text.ts';
 import { caretFromPoint, paperClientPoint } from '../rendered-mapping.ts';
@@ -51,7 +51,7 @@ function cp162C2Prepare(st){
   setCp162C2EditContext(null);
   if(st.structured){blocks[st.i]=st.raw;commitMathEdit();}
   else{blocks[st.i]=st.raw;deactivate(false);}
-  pushUndo();cp162Suspend();
+  pushUndo();markUndoPlace({i:st.i,off:st.pos});cp162Suspend();
 }
 function cp162C2Set(i,raw){blocks[i]=raw;const el=editor.children[i];if(el){el.className='block';el.innerHTML=renderBlockHTML(raw);}}
 function cp162C2Insert(i,raw){insertBlockAfter(i,raw);}
@@ -195,12 +195,14 @@ editor.addEventListener('mousedown',e=>{
   if(e.button!==0||settings.srcmode||(typeof inPaperMode==='function'&&inPaperMode()))return;
   const t=e.target&&(e.target as HTMLElement).closest?(e.target as HTMLElement).closest('.cp162-container-root'):null;if(!t)return;
   if((e.target as HTMLElement).closest('a,input,button,img,video,audio,.md-math,.md-link'))return;
-  cp162MouseCapture={x:e.clientX,y:e.clientY};setSuppressSel(suppressSel + 1);
+  cp162MouseCapture={x:e.clientX,y:e.clientY,edit:mathEditEl,active:activeIndex};setSuppressSel(suppressSel + 1);
 },true);
 document.addEventListener('mouseup',e=>{
   if(!cp162MouseCapture)return;const cap=cp162MouseCapture;cp162MouseCapture=null;
   const release=()=>requestAnimationFrame(()=>{setSuppressSel(Math.max(0,suppressSel-1));});
   const sel=getSelection();if(sel&&sel.rangeCount&&!sel.isCollapsed){release();return;}
+  /* 這次點擊 activation.ts 已經開好了。畫面跟著動過，同樣的座標底下可能換成別的字，不能再換算一次 */
+  if(mathEditEl?mathEditEl!==cap.edit:activeIndex>=0&&activeIndex!==cap.active){e.preventDefault();release();return;}
   const cp: any=typeof paperClientPoint==='function'?paperClientPoint(e.clientX,e.clientY):(typeof caretFromPoint==='function'?caretFromPoint(e.clientX,e.clientY):null);
   const node=cp&&(cp.node||cp.offsetNode),off=cp&&(cp.off!=null?cp.off:cp.offset);
   const p=node?cp162PointToRaw(node,off):null;

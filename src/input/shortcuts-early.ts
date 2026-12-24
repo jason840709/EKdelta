@@ -96,7 +96,7 @@ editor.addEventListener('compositionstart', () => { prepareComposition(); setCom
 editor.addEventListener('compositionend',   () => {
   setComposing(false);
   if(cp162DEdit)return;
-  if (mathEditEl){ normalizeStructuredSentinel(); if (mathEditInfo && mathEditInfo.isMath) showMathPreview(mathEditEl, mathEditEl.textContent); return; }
+  if (mathEditEl){ normalizeStructuredSentinel(); if (mathEditInfo && mathEditInfo.isMath) showMathPreview(mathEditEl, mathEditEl.textContent); onEdited(); return; }
   if (tableEdit){ syncTableFromDOM(); onEdited(); return; }
   if (activeIndex >= 0 && editor.children[activeIndex])
     blocks[activeIndex] = getRawText(editor.children[activeIndex]);

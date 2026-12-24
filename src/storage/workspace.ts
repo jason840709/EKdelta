@@ -287,6 +287,8 @@ export async function clearInApp(){
 }
 export function saveNow(manual){
   clearTimeout(saveTimer);
+  /* 自動存檔碰到還沒選好的注音：晚一點再存，不必跳提示。 */
+  if (!manual && saveComposing()){ setSaveTimer(setTimeout(saveNow, 1200)); return Promise.resolve(false); }
   const builtin = isBuiltinFile(activeFile());
   const result = persist({manual:!!manual});
   if (builtin){

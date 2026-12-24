@@ -5,7 +5,7 @@ import { getRawText } from '../document/current-text.ts';
 import { activeClassFor } from '../editor/activation.ts';
 import { activate, deactivate, insertBlockAfter, insertBlocksAfter, onEdited, rerender } from '../editor/block-lifecycle.ts';
 import { deleteMulti, multiBlockSelection } from '../editor/cross-block.ts';
-import { pushUndo } from '../editor/history.ts';
+import { pushUndo, pushUndoSoft } from '../editor/history.ts';
 import { ilArmUndo } from '../editor/inline-text-edit.ts';
 import { showMathPreview } from '../editor/math-preview.ts';
 import { blockElOf, blockIndexOf } from '../editor/rendered-mapping.ts';
@@ -15,8 +15,10 @@ import { htmlInlineToMd, htmlToMd, htmlUnescape, restorePasteCodeTokens } from '
 import { blockType } from '../markdown/smart-typography.ts';
 import { buildTableRaw, sheetTextToModel } from '../markdown/table-syntax.ts';
 import { enterTableEdit, syncTableFromDOM } from '../tables/exact-table.ts';
+import { hiddenInitialCaret, openAtCaret } from './input.ts';
 import { placeAtCaret } from './image-place.ts';
-import { replaceSelection, selectionInTable } from './selection-edit.ts';
+import { keepFences } from './keyboard.ts';
+import { clearTableSelection, replaceSelection, selectionInTable } from './selection-edit.ts';
 
 /* ============ CP81:智慧貼上 v2 — HTML 表格 → 表格模型 ============ */
 /* 網頁/郵件/Word 複製的表格(text/html 含 <table>、text/plain 非 TSV/CSV)→ 解析首個
@@ -79,6 +81,8 @@ export function htmlTableToModel(html){
 export function init() {
 editor.addEventListener('paste', e => {
   e.preventDefault();
+  if (hiddenInitialCaret()) return;
+  if (getSelection()?.anchorNode === editor) openAtCaret(getSelection());
   /* 剪貼簿圖片(截圖 / 複製的圖片)→ 存檔並插入連結(CP6) */
   const imgItems = [...((e.clipboardData || {}).items || [])]
     .filter(it => it.kind === 'file' && /^image\//.test(it.type));
@@ -97,6 +101,7 @@ editor.addEventListener('paste', e => {
     return;
   }
   if (tableEdit){                                    // 表格儲存格:貼上純文字(換行轉空白)
+    pushUndoSoft(); clearTableSelection();
     document.execCommand('insertText', false, text.replace(/\s*\n+\s*/g, ' '));
     syncTableFromDOM();
     onEdited();
@@ -118,7 +123,7 @@ editor.addEventListener('paste', e => {
   if (!emptied) pushUndo();
   const multi = multiBlockSelection();
   if (multi) deleteMulti(multi);
-  else if (!getSelection().isCollapsed) document.execCommand('delete');
+  else if (!getSelection().isCollapsed){ keepFences(); if (!getSelection().isCollapsed) document.execCommand('delete'); }
   if (activeIndex < 0){
     const el = blockElOf(getSelection().anchorNode);
     if (el) activate(blockIndexOf(el), null); else return;

@@ -35,7 +35,7 @@ import { cmdRedo, cmdUndo } from '../editor/history.ts';
 import { blockElOf, blockIndexOf } from '../editor/rendered-mapping.ts';
 import { RE } from '../markdown/code-highlight.ts';
 import { noIndentParts } from '../markdown/indent.ts';
-import { persist } from '../storage/workspace.ts';
+import { persist, saveComposing } from '../storage/workspace.ts';
 import { showModal } from '../widgets/modal.ts';
 
 /* ============================================================
@@ -311,6 +311,7 @@ export function tbUpdateHistory(){
   if (r) r.disabled=!native && !redoStack.length;
 }
 export function tbRunHistory(kind){
+  if (typeof saveComposing === 'function' && saveComposing()) return;
   const pe=$('#pe-text'), ae=document.activeElement;
   if (settings.srcmode){
     if (kind==='undo') cmdUndo(); else cmdRedo();

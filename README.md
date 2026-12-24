@@ -12,7 +12,7 @@
 
 <p align="center">
   A single-file academic writing environment for Markdown, Taiwan thesis workflows, and REVTeX 4.2.<br>
-  <strong>v2.0.4 · Browser + Electron desktop · Jason Chen</strong>
+  <strong>v2.0.5 · Browser + Electron desktop · Jason Chen</strong>
 </p>
 
 <table align="center">
@@ -64,7 +64,7 @@ This is the part that matters for journal work. The right side is not an HTML im
 Download this file from the GitHub Release:
 
 ```text
-EKdelta-2.0.4.html
+EKdelta-2.0.5.html
 ```
 
 Open it in Chrome or Edge. That single file is the full Core, not a demo. You can immediately use Markdown, MathLive, images, tables, and the Taiwan thesis workflow without installing a desktop app.
@@ -73,7 +73,7 @@ For long projects, link a storage folder so your Markdown and images also live i
 
 ### Prefer a normal desktop app?
 
-On a Mac with Apple silicon, download `EKdelta-Desktop-2.0.4-mac-arm64.dmg` from the same Release. The app is not signed with an Apple Developer ID, so macOS blocks it the first time; allow it in System Settings → Privacy & Security.
+On a Mac with Apple silicon, download `EKdelta-Desktop-2.0.5-mac-arm64.dmg` from the same Release. The app is not signed with an Apple Developer ID, so macOS blocks it the first time; allow it in System Settings → Privacy & Security.
 
 There is no Windows installer for this version yet. On Windows, use the single HTML file. Maintainers can build the desktop app themselves; see [desktop/README.md](desktop/README.md) (in Chinese). It keeps using an existing EKdelta, Ekdeta or Typora HTML data folder, so documents and settings carry over.
 
@@ -117,7 +117,7 @@ That lets you keep the speed of Markdown while still leaving with normal LaTeX f
 
 Ordinary Markdown, MathLive, and the Taiwan thesis PDF workflow do **not** require the large TeX Engine Pack.
 
-You only need it when EKdelta must actually compile REVTeX / LaTeX. EKdelta 2.0.4 uses the BusyTeX 1.2.3 / TeX Live 2026 recommended assets and validates five files by size and SHA-256:
+You only need it when EKdelta must actually compile REVTeX / LaTeX. EKdelta 2.0.5 uses the BusyTeX 1.2.3 / TeX Live 2026 recommended assets and validates five files by size and SHA-256:
 
 ```text
 busytex.js
@@ -180,6 +180,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the desktop app.
 
 ## Author and license
 
-EKdelta 2.0.4 is developed by **Jason Chen**.
+EKdelta 2.0.5 is developed by **Jason Chen**.
 
 First-party source code and documentation are released under the MIT License. KaTeX, MathLive, PDF.js, REVTeX, Electron, fonts, and the external BusyTeX Engine Pack keep their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
